@@ -39,10 +39,10 @@ const aligned=pg=>pg.evaluate(()=>{const b=DATA.bbox,m=SITEGL.map,nw=m.project([
   // the simulation clock on the campus page, beside the weather row: play/pause, the PHT clock, a scrub bar; one clock with Details
   s=await pg.evaluate(()=>{const tl=document.getElementById('p-tl'),sc=document.querySelector('.p-scen').getBoundingClientRect(),r=tl.getBoundingClientRect(),
     m=document.getElementById('public-map').getBoundingClientRect(),c=document.getElementById('p-scrub').getBoundingClientRect(),p=document.getElementById('p-play').getBoundingClientRect();
-    return {vis:r.width>0,right:r.left>=sc.right-1&&Math.abs(r.bottom-sc.bottom)<4,above:r.bottom<=m.top+1,inMap:r.right<=m.right+1,
+    return {vis:r.width>0,right:r.left>=sc.right-1&&Math.abs(r.bottom-sc.bottom)<4,above:r.bottom<=m.bottom+1,inMap:r.right<=m.right+1,
       scrubW:c.width,tall:p.height>=48&&p.width>=48&&c.height>=44,lbl:document.getElementById('p-play').getAttribute('aria-label'),
       date:document.getElementById('p-clock-date').textContent};});
-  assert(s.vis&&s.right&&s.above&&s.inMap&&s.scrubW>=150&&s.tall,"the timeline sits right of the weather buttons, above the map, fitted to the map's width: "+JSON.stringify(s));
+  assert(s.vis&&s.right&&s.above&&s.inMap&&s.scrubW>=150&&s.tall,"the timeline sits right of the weather buttons, over the map's foot, fitted to the map's width: "+JSON.stringify(s));
   assert(/simulated PHT$/.test(s.date)&&/simulation$/.test(s.lbl),"it says the time is simulated PHT, and the play button has a name: "+JSON.stringify(s));
   await pg.click('#p-play');
   s=await pg.evaluate(()=>({p:playing,d:document.getElementById('play').getAttribute('aria-label'),q:document.getElementById('p-play').getAttribute('aria-label')}));

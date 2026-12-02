@@ -1138,6 +1138,52 @@ header{border-bottom:1px solid var(--line)}
 .zoom-ctl button{width:48px; height:48px}
 [data-view="details"] .to-country{top:222px}
 [data-view="details"] .v3d-btn{top:278px}
+/* 3D view: labels on the sensors, and a compass with turn buttons */
+.v3d-mk{display:flex; align-items:center; gap:6px; pointer-events:none}
+.v3d-mk span{font-size:12.5px; font-weight:700; color:var(--ink); white-space:nowrap; text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 3px var(--panel),0 0 3px var(--panel)}
+.v3d-m{flex:none; display:block}
+.v3d-nav{position:absolute; top:130px; right:12px; z-index:4; display:flex; flex-direction:column; gap:2px; padding:4px; border-radius:14px; background:color-mix(in srgb,var(--panel) 80%,transparent); -webkit-backdrop-filter:blur(16px) saturate(1.6); backdrop-filter:blur(16px) saturate(1.6); border:1px solid var(--edge); box-shadow:var(--shadow)}
+.v3d-nav[hidden]{display:none}
+.v3d-nav button{width:48px; height:48px; border-radius:10px; font-size:20px; color:var(--ink); display:flex; align-items:center; justify-content:center}
+.v3d-nav button:hover{background:var(--panel-2)}
+[data-view="details"] .v3d-nav{top:338px; right:14px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.v3d-nav{background:var(--panel)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.v3d-nav{background:var(--panel); -webkit-backdrop-filter:none; backdrop-filter:none; border-color:var(--ink)}}
+/* how it works: each stop is a card, and the figure sits on the cool page palette */
+@media (min-width:701px){.hm-stop{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:16px 14px 12px; box-shadow:var(--shadow); transition:transform var(--m200) var(--ease-out), box-shadow var(--m200) var(--ease-out)}
+.hm-stop:hover{transform:translateY(-4px); box-shadow:var(--shadow-up)}}
+.hm-fig{--panel:#FFFFFF; --bg:#F5F6F8; --line:#E1E5EA; border-radius:24px; background:#FFFFFF}
+:root[data-theme="dark"] .hm-fig{background:var(--panel)}
+/* simple map view, desktop: the answer and the streets in a left panel, the map filling the right, the weather and
+   timeline as a glass bar over the map (the mockup's "Desktop · Flood map") */
+.p-col-map .p-sec{display:grid; grid-template-columns:minmax(0,1fr)}
+@media (min-width:1100px){
+  body:not([data-try="1"]) #public .p-inner{display:grid; grid-template-columns:minmax(380px,460px) minmax(0,1fr); column-gap:28px; align-content:start}
+  body:not([data-try="1"]) #public .p-inner > *{grid-column:1/-1}
+  body:not([data-try="1"]) #public .p-body{display:contents}
+  body:not([data-try="1"]) #public .p-area{grid-column:1; grid-row:7}
+  body:not([data-try="1"]) #public .p-status{grid-column:1; grid-row:8; grid-template-columns:minmax(0,1fr); border-bottom:0; padding-bottom:0}
+  body:not([data-try="1"]) #public .p-col-list{grid-column:1; grid-row:9}
+  body:not([data-try="1"]) #public .p-col-map{grid-column:2; grid-row:7/span 3; top:16px; height:calc(100vh - 32px); min-height:520px; margin-top:16px}
+  body:not([data-try="1"]) #public .p-fig{min-width:0}
+  body:not([data-try="1"]) #public .p-head-line{min-height:2.4em}
+  body:not([data-try="1"]) #public .p-sub{min-height:1.5em}
+  body:not([data-try="1"]) #public .p-col-map .p-sec{height:100%; grid-template-rows:minmax(0,1fr) auto}
+  body:not([data-try="1"]) #public #public-map{grid-row:1; grid-column:1; min-height:0}
+  body:not([data-try="1"]) #public #public-map #map-wrap{height:100%; min-height:0; margin:0; border-radius:24px}
+  body:not([data-try="1"]) #public .p-ctrl{grid-row:1; grid-column:1; align-self:end; z-index:5; margin:14px; padding:12px 14px; border-radius:20px; background:color-mix(in srgb,var(--panel) 82%,transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); border:1px solid var(--edge); box-shadow:var(--shadow-up)}
+  body:not([data-try="1"]) #public .p-maplegend{grid-row:2}
+  body:not([data-try="1"]) #public #map-wrap .map-attr{top:12px; bottom:auto; left:12px; right:auto; max-width:calc(100% - 190px)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#public .p-ctrl{background:var(--panel) !important}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){#public .p-ctrl{background:var(--panel) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; border-color:var(--ink) !important}}
+/* phone: answer, then the map, then the streets as a sheet that rides up over the map's foot */
+@media (max-width:700px){
+  body:not([data-try="1"]) #public .p-body{display:flex; flex-direction:column}
+  body:not([data-try="1"]) #public #public-map #map-wrap{min-height:440px; border-radius:20px 20px 0 0}
+  body:not([data-try="1"]) #public .p-col-map{order:0}
+  body:not([data-try="1"]) #public .p-col-list{order:1; position:relative; margin:12px -8px 0; padding:6px 16px 8px; background:var(--panel); border:1px solid var(--line); border-radius:24px; box-shadow:0 -10px 28px -14px rgba(15,27,45,.28)}
+}
 /* home: the mockup's hero, three-part story and map previews */
 .hm-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; padding:48px 0 56px}
 .hm-eyebrow{display:flex; align-items:center; gap:12px; font-size:14px; font-weight:600; color:var(--ink-2); margin:0 0 20px}
@@ -1174,7 +1220,8 @@ header{border-bottom:1px solid var(--line)}
 .hm-cards a:hover .hm-pv{transform:scale(1.05)}
 @media (max-width:900px){.hm-hero{grid-template-columns:minmax(0,1fr); gap:28px; padding:28px 0 40px} .hm-hero-v{height:380px} .hm-parts{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){
-  .hm-hero-v,.hm-parts li,.bw-float,.bw-float2,.hm-pv{transition:none}
+  .hm-hero-v,.hm-parts li,.bw-float,.bw-float2,.hm-pv,.hm-stop{transition:none}
+  .hm-stop:hover{transform:none}
   .hm-hero-v:hover,.hm-parts li:hover,.hm-parts li:hover .bw-float,.hm-parts li:hover .bw-float2,.hm-cards a:hover .hm-pv{transform:none}
   button,a.hm-btn,.hm-cards a,.hm-team li,.hm-stats li,.nat-btn,.route-btn,.site-tabs button{transition:none}
   .hm-cards a:hover,.hm-team li:hover,.hm-stats li:hover{transform:none}
@@ -1301,7 +1348,7 @@ header{border-bottom:1px solid var(--line)}
   <section class="hm-sec" id="hm-parts" aria-labelledby="hm-parts-h">
     <h2 id="hm-parts-h">Three parts. One answer.</h2>
     <ul class="hm-parts">
-      <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il1" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF3F9"/><stop offset="1" stop-color="#D9E4F1"/></linearGradient></defs><rect width="320" height="160" fill="url(#il1g)"/><rect x="18" y="86" width="46" height="60" rx="4" fill="#CBD7E6"/><rect x="206" y="62" width="44" height="84" rx="4" fill="#CBD7E6"/><rect x="254" y="84" width="52" height="62" rx="4" fill="#C0CEE0"/><rect x="104" y="0" width="9" height="160" fill="#45505F"/><path d="M150 60 L126 124 L174 124 Z" fill="#385F96" fill-opacity="0.16"/><path d="M0 120 C 30 112 50 128 80 120 S 130 112 160 120 S 210 128 240 120 S 290 112 320 120 V160 H0 Z" fill="#9EB8DB"/><path d="M0 134 C 30 127 55 141 85 134 S 135 127 165 134 S 215 141 245 134 S 295 127 320 134 V160 H0 Z" fill="#6F8FBE" fill-opacity="0.92"/><g class="bw-float"><g filter="url(#il1)"><rect x="104" y="26" width="80" height="36" rx="9" fill="#0F1B2D"/><rect x="110" y="30" width="68" height="7" rx="3.5" fill="#FFFFFF" fill-opacity="0.14"/><circle cx="170" cy="48" r="4" fill="#E7B800"/></g></g><g class="bw-float2"><g filter="url(#il1)"><rect x="198" y="92" width="86" height="32" rx="16" fill="#FFFFFF"/><text x="241" y="113" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#2D4E7D">22 cm</text></g></g></svg><div><small>01 · The sensor</small><h3>Measures the water on your street</h3><p>A small unit on a post points down at the road. It sends the water depth every 10 to 15 minutes over long-range LoRa radio, so there is no SIM plan to lapse.</p></div></li>
+      <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il1" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF3F9"/><stop offset="1" stop-color="#D9E4F1"/></linearGradient></defs><rect width="320" height="160" fill="url(#il1g)"/><rect x="18" y="86" width="46" height="60" rx="4" fill="#CBD7E6"/><rect x="206" y="62" width="44" height="84" rx="4" fill="#CBD7E6"/><rect x="254" y="84" width="52" height="62" rx="4" fill="#C0CEE0"/><rect x="104" y="0" width="9" height="160" fill="#45505F"/><path d="M131 86 L107 124 L155 124 Z" fill="#385F96" fill-opacity="0.16"/><path d="M0 120 C 30 112 50 128 80 120 S 130 112 160 120 S 210 128 240 120 S 290 112 320 120 V160 H0 Z" fill="#9EB8DB"/><path d="M0 134 C 30 127 55 141 85 134 S 135 127 165 134 S 215 141 245 134 S 295 127 320 134 V160 H0 Z" fill="#6F8FBE" fill-opacity="0.92"/><rect x="102" y="0" width="13" height="7" rx="2" fill="#0030A0"/><g class="bw-float"><g filter="url(#il1)"><rect x="119" y="20" width="24" height="64" rx="3" fill="#FFFFFF" stroke="#B8C4D4" stroke-width="1.5"/><rect x="116" y="16" width="30" height="10" rx="3" fill="#FFFFFF" stroke="#B8C4D4" stroke-width="1.5"/><rect x="116" y="78" width="30" height="10" rx="3" fill="#FFFFFF" stroke="#B8C4D4" stroke-width="1.5"/></g><rect x="101" y="36" width="45" height="5" rx="2" fill="#0F1B2D"/><rect x="101" y="62" width="45" height="5" rx="2" fill="#0F1B2D"/><g fill="none" stroke="#385F96" stroke-width="2.5" stroke-linecap="round"><path d="M125 95 q6 4 12 0"/><path d="M121 102 q10 6 20 0"/><path d="M117 109 q14 8 28 0"/></g></g><g class="bw-float2"><g filter="url(#il1)"><rect x="198" y="92" width="86" height="32" rx="16" fill="#FFFFFF"/><text x="241" y="113" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#2D4E7D">22 cm</text></g></g></svg><div><small>01 · The sensor</small><h3>Measures the water on your street</h3><p>A white pipe strapped to a post points down at the road. It sends the water depth every 10 to 15 minutes over long-range LoRa radio, so there is no SIM plan to lapse.</p></div></li>
       <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il2" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCF6DE"/><stop offset="1" stop-color="#F4E7B4"/></linearGradient></defs><rect width="320" height="160" fill="url(#il2g)"/><rect x="150" y="0" width="20" height="160" fill="#45505F"/><rect x="150" y="0" width="6" height="160" fill="#FFFFFF" fill-opacity="0.12"/><g class="bw-float"><g filter="url(#il2)" transform="rotate(-3 160 76)"><rect x="52" y="26" width="216" height="98" rx="12" fill="#FFFFFF"/><circle cx="68" cy="42" r="3.5" fill="#9AA5B1"/><circle cx="252" cy="42" r="3.5" fill="#9AA5B1"/><text x="160" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#0F1B2D">This sensor provides</text><text x="160" y="86" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#0F1B2D">your flood warning.</text><text x="160" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#45505F">Cared for by [CAMPUS NAME]</text></g></g><g class="bw-float2"><g filter="url(#il2)" transform="translate(-40 0)"><rect x="176" y="114" width="150" height="32" rx="16" fill="#0F1B2D"/><path d="M191 130l5 5 9-10" fill="none" stroke="#E7B800" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="213" y="134.5" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Target: 7-day fix</text></g></g></svg><div><small>02 · The caretaker</small><h3>Keeps every sensor running</h3><p>Each sensor has a named local caretaker. Usually it is a partner campus with a faculty champion and a student team. Our target is every fault fixed within 7 days, with parts bought locally.</p></div></li>
       <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il3" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDF1EA"/><stop offset="1" stop-color="#F6D9CA"/></linearGradient></defs><rect width="320" height="160" fill="url(#il3g)"/><g filter="url(#il3)" transform="rotate(-5 90 92)"><rect x="30" y="44" width="124" height="92" rx="12" fill="#FFFFFF"/><path d="M30 76h124M30 108h124M70 44v92M114 44v92" stroke="#DCE2E9" stroke-width="6"/><path d="M78 84c14-9 36-5 42 8s-8 24-24 24-30-20-18-32z" fill="#6F8FBE" fill-opacity="0.85"/></g><g class="bw-float"><g filter="url(#il3)"><rect x="124" y="16" width="92" height="180" rx="18" fill="#FFFFFF" stroke="#0F1B2D" stroke-width="3"/><polygon points="170,40 184,54 170,68 156,54" fill="#CF5921"/><text x="170" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="34" fill="#B44A17">Oo</text><rect x="144" y="122" width="52" height="7" rx="3.5" fill="#D5DBE2"/><rect x="152" y="136" width="36" height="7" rx="3.5" fill="#D5DBE2"/></g></g><g class="bw-float2"><g filter="url(#il3)"><rect x="194" y="88" width="112" height="32" rx="16" fill="#0F1B2D"/><text x="250" y="108.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Cannot pass</text></g></g></svg><div><small>03 · The answer</small><h3>Says it plainly</h3><p>The dashboard combines readings with terrain and Project NOAH hazard maps. It tells you how deep the water is and whether a motorcycle or car can pass.</p></div></li>
     </ul>
@@ -2257,6 +2304,11 @@ header{border-bottom:1px solid var(--line)}
     <div class="map-attr">Map data © OpenStreetMap contributors · Terrain: Copernicus GLO-30 © ESA/DLR/Airbus via OpenTopography · Hazard: UP Project NOAH (ODbL)</div>
     <div class="map-note"><span class="tt" data-term="the map controls"><span class="tt-t">Map help</span>Scroll or pinch to zoom, drag to pan, and point at the water for its depth. Keys: + and − zoom, the arrow keys pan, 0 resets the view.</span></div>
     <button id="v3d-btn" class="v3d-btn" aria-pressed="false" aria-label="3D buildings view" hidden>3D</button>
+    <div class="v3d-nav" id="v3d-nav" role="group" aria-label="3D view direction" hidden>
+      <button id="v3d-north" aria-label="Point north up"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g id="v3d-needle"><path d="M12 3l4.5 9h-9z" fill="var(--alert)"/><path d="M12 21l-4.5-9h9z" fill="var(--edge)"/></g></svg></button>
+      <button id="v3d-left" aria-label="Turn the view left">↺</button>
+      <button id="v3d-right" aria-label="Turn the view right">↻</button>
+    </div>
     <div class="zoom-ctl" aria-label="Map zoom">
       <button id="zoom-in" aria-label="Zoom in">+</button>
       <button id="zoom-out" aria-label="Zoom out">−</button>
@@ -2849,11 +2901,11 @@ function v3dPaint(){
   if(!glOn()||ROUTE!=="site"||liveSimple()){v3dSet(false);return;}
   const src=SITEGL.map.getSource("bw-flood");
   if(src&&src.play){src.play();clearTimeout(V3D.t);V3D.t=setTimeout(()=>{try{src.pause();}catch(e){}},400);}
-  V3D.marks.forEach((mk,i)=>{const s=HOUSEHOLD[i];if(s)mk.getElement().dataset.st=s.status||"ok";});
+  V3D.marks.forEach((mk,i)=>{const s=HOUSEHOLD[i];if(s)mk.getElement().firstChild.dataset.st=s.status||"ok";});
 }
 function v3dSet(on){
   on=!!on;if(on===V3D.on)return;const m=SITEGL.map,btn=$("v3d-btn");if(on&&!v3dOK())return;
-  V3D.on=on;$("map-wrap").classList.toggle("v3d",on);btn.setAttribute("aria-pressed",on?"true":"false");btn.textContent=on?"2D":"3D";
+  V3D.on=on;$("map-wrap").classList.toggle("v3d",on);$("v3d-nav").hidden=!on;btn.setAttribute("aria-pressed",on?"true":"false");btn.textContent=on?"2D":"3D";
   btn.setAttribute("aria-label",on?"Back to the flat map":"3D buildings view");
   if(on){
     const b=DATA.bbox,dark=curTheme()==="dark",sym=m.getStyle().layers.find(l=>l.type==="symbol"),before=sym&&sym.id;
@@ -2862,10 +2914,12 @@ function v3dSet(on){
     if(m.getSource("site-"+SITE))m.addLayer({id:"bw-3d",type:"fill-extrusion",source:"site-"+SITE,"source-layer":"buildings",minzoom:13,
       paint:{"fill-extrusion-color":dark?"#4A5568":"#E3E7ED","fill-extrusion-height":["coalesce",["get","height"],8],"fill-extrusion-base":0,"fill-extrusion-opacity":0.88}},before);
     V3D_H.forEach(h=>{if(m[h])m[h].enable();});if(m.touchZoomRotate)m.touchZoomRotate.enableRotation();
+    if(!V3D.hooked){V3D.hooked=1;m.on("rotate",v3dNeedle);}
     m.easeTo({pitch:55,bearing:-20,zoom:m.getZoom()+0.5,duration:reducedMotion?0:300});
     bwLoadMapLibre().then(lib=>{if(!V3D.on)return;const bb=DATA.bbox;
-      V3D.marks=HOUSEHOLD.map(s=>{const el=document.createElement("div");el.className="v3d-m";el.dataset.st=s.status||"ok";if(s.name)el.title=s.name;
-        return new lib.Marker({element:el}).setLngLat([bb[0]+s.x/W*(bb[2]-bb[0]),bb[3]-s.y/H*(bb[3]-bb[1])]).addTo(m);});v3dPaint();});
+      V3D.marks=HOUSEHOLD.map(s=>{const el=document.createElement("div"),sh=document.createElement("i"),lb=document.createElement("span");el.className="v3d-mk";sh.className="v3d-m";sh.dataset.st=s.status||"ok";
+        lb.textContent=VIEW!=="public"?s.id:(s.short||(s.bld?s.bld:(s.hn?s.hn+" ":"")+(s.street||"").replace(" Street","").replace(" Road","").replace(" Avenue","")));el.append(sh,lb);
+        return new lib.Marker({element:el,anchor:"left",offset:[-10,0]}).setLngLat([bb[0]+s.x/W*(bb[2]-bb[0]),bb[3]-s.y/H*(bb[3]-bb[1])]).addTo(m);});v3dPaint();});
     v3dPaint();
   }else{
     V3D.marks.forEach(k=>k.remove());V3D.marks=[];clearTimeout(V3D.t);
@@ -2874,6 +2928,9 @@ function v3dSet(on){
     applyView();drawMap();drawOverlayCanvas();
   }
 }
+const v3dNeedle=()=>{if(SITEGL.map)$("v3d-needle").setAttribute("transform",`rotate(${(-SITEGL.map.getBearing()).toFixed(1)} 12 12)`);};
+const v3dTurn=d=>{const m=SITEGL.map;if(!V3D.on||!m)return;m.easeTo({bearing:d===0?0:m.getBearing()+d,duration:reducedMotion?0:300});};
+document.getElementById("v3d-north").addEventListener("click",()=>v3dTurn(0));document.getElementById("v3d-left").addEventListener("click",()=>v3dTurn(-45));document.getElementById("v3d-right").addEventListener("click",()=>v3dTurn(45));
 window.v3dSet=v3dSet;window.V3D=V3D;
 document.getElementById("v3d-btn").addEventListener("click",()=>v3dSet(!V3D.on));
 function siteGLStart(){
@@ -4751,6 +4808,7 @@ document.querySelectorAll('.site-tabs [role="tab"]').forEach(b=>{
     if(j<0)return;e.preventDefault();tabs[j].click();tabs[j].focus();
   });
 });
+{const l=document.getElementById("p-col-list"),m=document.querySelector("#public .p-col-map");if(l&&m)l.parentNode.insertBefore(m,l);}
 /* "Places" opens the row of demo places. On a place page the row stays open, so it doubles as the place switcher. */
 const ST_PLACES=["ph","tv","sjq","berkeley"],ST_WIDE=matchMedia("(min-width:700px)");
 document.querySelectorAll('.site-tabs').forEach(n=>{
