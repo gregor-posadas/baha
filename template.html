@@ -9,8 +9,7 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon-64.png" sizes="64x64" type="image/png">
 <meta name="theme-color" content="#232120">
-<link rel="preload" href="shared/fonts/atkinson/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="shared/fonts/atkinson/AtkinsonHyperlegibleNext-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="shared/fonts/inter/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Atkinson Hyperlegible Next (Braille Institute), for readers with low vision (Gregor, 2026-09-29); the files are the
    Braille Institute's own, unaltered. Glyphs it lacks (☾ ☀ ▾ ⌂) fall back to the system font. */
@@ -1000,6 +999,113 @@ body[data-try="1"] #map-wrap{margin:0; height:min(60vh,480px); min-height:320px;
       .p-rep-btns button,.p-where button,.p-pick button,.try-row button,.nat-btn,.route-btn,[id=nat-theme],.nat-zoom button,
       [id=theme-toggle],.zoom-unit,[id=play],.tl-play):is(:active,.rz-press),
   .p-scen button.active,.try-row button[aria-pressed="true"],.nat-btn[aria-pressed="true"]{transform:none; box-shadow:1px 1px 0 var(--ink)}}
+
+/* ============================================================================================================
+   December 2026 redesign skin (see .ux-profile.md). It sits last so it overrides the rules above. Calm, modern,
+   layered: Inter, ink on a cool off-white ground, white cards with soft shadows, rounded controls, press and hover
+   feedback. Durations are 100/150/200/300 ms, transform and opacity only, and all of it stops under reduced motion.
+   ============================================================================================================ */
+@font-face{font-family:"Inter"; src:url("shared/fonts/inter/InterVariable.woff2") format("woff2"); font-weight:100 900; font-style:normal; font-display:swap}
+@font-face{font-family:"Inter"; src:url("shared/fonts/inter/InterVariable-Italic.woff2") format("woff2"); font-weight:100 900; font-style:italic; font-display:swap}
+:root{
+  --font:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --bg:#F5F6F8; --panel:#FFFFFF; --panel-2:#EEF1F5; --ink:#0F1B2D; --ink-2:#45505F; --line:#E1E5EA;
+  --edge:#748194; --fig-ink:#111111; --ans-ink-2:#45505F; --marker-fill:#FFFFFF;
+  --r:16px; --r-sm:12px;
+  --shadow:0 1px 2px rgba(15,27,45,.06), 0 10px 28px -14px rgba(15,27,45,.28);
+  --shadow-up:0 2px 4px rgba(15,27,45,.06), 0 24px 48px -20px rgba(15,27,45,.32);
+  --m100:100ms; --m150:150ms; --m200:200ms; --m300:300ms; --ease-out:cubic-bezier(.16,1,.3,1);
+}
+:root[data-theme="dark"]{
+  --bg:#0E151F; --panel:#17202C; --panel-2:#1F2A38; --ink:#F2F5F9; --ink-2:#A9B4C2; --line:#2A3645;
+  --edge:#6E7B8C; --fig-ink:#F2F5F9; --ans-ink-2:#A9B4C2; --marker-fill:#17202C;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.6);
+  --shadow-up:0 2px 4px rgba(0,0,0,.3), 0 24px 48px -20px rgba(0,0,0,.7);
+}
+body{font-feature-settings:"cv11","ss03"; letter-spacing:-0.006em}
+h1,h2,h3{letter-spacing:-0.025em}
+/* boxes that had a 2 px ink frame become soft cards */
+.map-busy,
+#hm-theme,
+.hm-btn,
+.hm-stats,
+.hm-quote,
+.hm-fig,
+.hm-cards a,
+.hm-team li,
+.hm-team img,
+.hm-in,
+.hm-logos a,
+.hm-ask,
+.hm-mail,
+.hm-copy,
+.hm-hear,
+.gl-fig img,
+.flow-st,
+.ab-tbl,
+.ab-table tr,
+.nat-talks,
+.nat-btn,
+.nat-q,
+.route-btn{border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow)}
+/* hard offset shadows become soft ones */
+.hm-cards a,
+.hm-cards a:hover,
+.hm-cards a:active,
+:is([id=hm-theme],.hm-hear,.hm-btn,.hm-in,.hm-copy,.hm-logos a,[id=ab-theme],[id=ax-theme],[id=hi-theme],[id=p-theme],.p-link,.p-scen button,
+    .p-rep-btns button,.p-where button,.p-pick button,.try-row button,.nat-btn,.route-btn,[id=nat-theme],.nat-zoom button,
+    [id=theme-toggle],.zoom-unit,[id=play],.tl-play,[id=p-lang],[id=nat-lang]),
+:is([id=hm-theme],.hm-hear,.hm-btn,.hm-in,.hm-copy,.hm-logos a,[id=ab-theme],[id=ax-theme],[id=hi-theme],[id=p-theme],.p-link,.p-scen button,
+      .p-rep-btns button,.p-where button,.p-pick button,.try-row button,.nat-btn,.route-btn,[id=nat-theme],.nat-zoom button,
+      [id=theme-toggle],.zoom-unit,[id=play],.tl-play):is(:active,.rz-press),
+  .p-scen button.active,.try-row button[aria-pressed="true"],.nat-btn[aria-pressed="true"]{box-shadow:var(--shadow)}
+header{border-bottom:1px solid var(--line)}
+/* controls: rounded, with a visible edge (3:1), and they answer a press */
+.hm-btn,.nat-btn,.route-btn,#hm-theme,.hm-hear,.hm-copy,.hm-mail,.hm-ask,.p-tools button,.p-tools select,.pick-btn,#p-pick,.sim-btn,.wx button,#p-choose{border:1px solid var(--edge); border-radius:999px; box-shadow:none}
+.hm-btn-p,.nat-btn-p{background:var(--ink); color:var(--panel); border-color:var(--ink)}
+button,a.hm-btn,.hm-cards a,.nat-btn,.route-btn{transition:transform var(--m150) var(--ease-out), box-shadow var(--m200) var(--ease-out), background-color var(--m150) var(--ease-out), color var(--m150) var(--ease-out)}
+button:active,a.hm-btn:active,.nat-btn:active,.route-btn:active{transform:scale(.96); transition-duration:var(--m100)}
+/* cards rise on hover */
+.hm-cards a,.hm-team li,.hm-stats li{transition:transform var(--m200) var(--ease-out), box-shadow var(--m200) var(--ease-out)}
+.hm-cards a:hover,.hm-team li:hover,.hm-stats li:hover{transform:translateY(-4px); box-shadow:var(--shadow-up)}
+/* tabs */
+.site-tabs{column-gap:4px; border-bottom:1px solid var(--line); padding:6px 0}
+.site-tabs button{font-weight:600; padding:8px 12px; border-bottom:0; margin-bottom:0; border-radius:999px; min-height:40px; transition:background-color var(--m150) var(--ease-out), color var(--m150) var(--ease-out)}
+.site-tabs button:hover{background:var(--panel-2)}
+.site-tabs button[aria-selected="true"]{background:var(--ink); color:var(--panel)}
+/* home */
+.hm-hero h1{color:var(--ink); font-size:clamp(40px,6vw,64px); font-weight:800; letter-spacing:-0.04em; line-height:1}
+.hm-stats{border:0; background:none; box-shadow:none; gap:12px}
+.hm-stats li,.hm-stats li:first-child{border:1px solid var(--line); border-radius:var(--r); background:var(--panel); box-shadow:var(--shadow)}
+.hm-stats b{font-size:40px; font-weight:800; letter-spacing:-0.035em}
+.hm-quote{border-left:1px solid var(--line)}
+/* heavy rules become hairlines; remaining framed boxes and buttons get the same soft edge */
+.ab-table thead th,
+.nat-top,
+header{border-bottom:1px solid var(--line)}
+.flow-n{border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow)}
+#ab-theme,#ax-theme,#hi-theme,
+.ab-note,
+#src-tip,
+.tt-p,
+#nat-theme,
+.nat-map,
+.nat-zoom button,
+.p-scen button{border-color:var(--edge); border-radius:var(--r-sm)}
+.ax-nodata,
+.nat-box,
+.country-box{border-radius:var(--r)}
+:is([id=hm-theme],.hm-hear,.hm-btn,.hm-in,.hm-copy,[id=ab-theme],[id=ax-theme],[id=hi-theme],[id=p-theme],.p-link,.p-scen button,.p-rep-btns button,.p-where button,.p-pick button,.try-row button,.nat-btn,.route-btn,[id=nat-theme],.nat-zoom button,[id=theme-toggle],.zoom-unit,[id=p-lang],[id=nat-lang]){border:1px solid var(--edge); border-radius:999px; box-shadow:none}
+.p-scen button.active,.try-row button[aria-pressed="true"],.nat-btn[aria-pressed="true"]{background:var(--ink); color:var(--panel); border-color:var(--ink); transform:none}
+/* the old "sink into the offset shadow" press becomes a small dip */
+:is([id=hm-theme],.hm-hear,.hm-btn,.hm-in,.hm-copy,.hm-logos a,[id=ab-theme],[id=ax-theme],[id=hi-theme],[id=p-theme],.p-link,.p-scen button,.p-rep-btns button,.p-where button,.p-pick button,.try-row button,.nat-btn,.route-btn,[id=nat-theme],.nat-zoom button,[id=theme-toggle],.zoom-unit,[id=play],.tl-play):is(:active,.rz-press){transform:scale(.96)}
+.hm-cards a:active{transform:scale(.99)}
+#map-wrap,#nat-map{border:1px solid var(--line); border-radius:var(--r); overflow:hidden}
+@media (prefers-reduced-motion:reduce){
+  button,a.hm-btn,.hm-cards a,.hm-team li,.hm-stats li,.nat-btn,.route-btn,.site-tabs button{transition:none}
+  .hm-cards a:hover,.hm-team li:hover,.hm-stats li:hover{transform:none}
+  button:active,a.hm-btn:active,.nat-btn:active,.route-btn:active{transform:none}
+}
 </style>
 </head>
 <body data-view="public">
@@ -4054,7 +4160,7 @@ function figureSVG(){
   for(let ft=1;ft<=5;ft++){const y=cmY(ft*30.48);ruler.push(`<line class="ft" x1="${FIG.rulerX}" x2="${FIG.rulerX+5}" y1="${y}" y2="${y}" stroke="${ink}" stroke-width="1"/><text class="ft" x="${FIG.rulerX+8}" y="${y+3.6}" font-size="11" fill="${dim}">${ft} ft</text>`);}
   return `<svg viewBox="-46 0 812 250" role="img" aria-labelledby="fig-title fig-desc" focusable="false">
     <title id="fig-title"></title><desc id="fig-desc"></desc>
-    <g font-family="Atkinson Hyperlegible Next, Helvetica, Arial, sans-serif">
+    <g font-family="Inter, Helvetica, Arial, sans-serif">
       <text id="fig-adult-w" x="${FIG.adultX}" y="${aHeadC-aHeadR-14}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}"></text>
       <text x="${FIG.adultX}" y="${aHeadC-aHeadR-4}" text-anchor="middle" font-size="11" fill="${dim}">1.60 m · ${ftIn(160)}</text>
       <text id="fig-child-w" x="${FIG.childX}" y="${cHeadC-cHeadR-14}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}"></text>
@@ -4068,7 +4174,7 @@ function figureSVG(){
     <g id="fig-bike" fill="var(--panel-2)" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
       ${bikeSVG(ink)}
     </g>
-    <g id="fig-bike-ticks" font-family="Atkinson Hyperlegible Next, Helvetica, Arial, sans-serif" font-size="13">
+    <g id="fig-bike-ticks" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13">
       ${[[15,"engine 6″"],[30,"exhaust 12″"]].map(([cm,lab])=>`<line x1="${FIG.bikeX-45}" x2="${FIG.bikeX-37}" y1="${cmY(cm)}" y2="${cmY(cm)}" stroke="${ink}" stroke-width="1"/><text x="${FIG.bikeX-48}" y="${cmY(cm)+3.6}" text-anchor="end" fill="${dim}" data-bike="${cm}">${lab}</text>`).join("")}
       <text id="fig-bike-w" x="${FIG.bikeX}" y="${cmY(121)-19}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}"></text>
       <text x="${FIG.bikeX}" y="${cmY(121)-9}" text-anchor="middle" font-size="11" fill="${dim}">1.06 m · ${ftIn(106)}</text>
@@ -4079,15 +4185,15 @@ function figureSVG(){
     <g id="fig-face-child" data-mood="happy" transform="translate(${FIG.childX},${cHeadC})" fill="${ink}" stroke="${ink}" stroke-width="1.5" stroke-linecap="round">
       <circle cx="-3.5" cy="-2.5" r="1.2" stroke="none"/><circle cx="3.5" cy="-2.5" r="1.2" stroke="none"/><path class="mouth" fill="none" d="M-3.5 2.5 q3.5 3.5 7 0"/>
     </g>
-    <g id="fig-ticks" font-family="Atkinson Hyperlegible Next, Helvetica, Arial, sans-serif" font-size="10.5">
+    <g id="fig-ticks" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5">
       ${words.map(([cm,i])=>`<line x1="${FIG.adultX-40}" x2="${FIG.adultX-30}" y1="${cmY(cm)}" y2="${cmY(cm)}" stroke="${ink}" stroke-width="1"/><text x="${FIG.adultX-43}" y="${cmY(cm)+3.2}" text-anchor="end" data-mark="${i}"></text>`).join("")}
     </g>
-    <g id="fig-car-ticks" font-family="Atkinson Hyperlegible Next, Helvetica, Arial, sans-serif" font-size="13">
+    <g id="fig-car-ticks" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13">
       ${[[15,"clr"],[33,"half-tire 13″"],[66,"tire 26″"],[75,"clr"]].map(([cm,lab])=>`<line x1="${FIG.carX+FIG.carW/2+4}" x2="${FIG.carX+FIG.carW/2+12}" y1="${cmY(cm)}" y2="${cmY(cm)}" stroke="${ink}" stroke-width="1"/><text x="${FIG.carX+FIG.carW/2+15}" y="${cmY(cm)+3.2}" fill="${dim}" data-car="${cm}">${lab==="clr"?"":lab}</text>`).join("")}
       <text id="fig-car-w" x="${FIG.carX}" y="${cmY(147)-14}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}"></text>
       <text x="${FIG.carX}" y="${cmY(147)-4}" text-anchor="middle" font-size="11" fill="${dim}">1.47 m · ${ftIn(147)}</text>
     </g>
-    <g id="fig-ruler" font-family="Atkinson Hyperlegible Next, Helvetica, Arial, sans-serif">
+    <g id="fig-ruler" font-family="Inter, Helvetica, Arial, sans-serif">
       <line x1="${FIG.rulerX}" x2="${FIG.rulerX}" y1="${cmY(160)}" y2="${FIG.groundY}" stroke="${ink}" stroke-width="1.2"/>
       ${ruler.join("")}
       <text x="${FIG.rulerX-8}" y="${cmY(160)-2}" text-anchor="end" font-size="11" font-weight="700" fill="${ink}">cm</text>
