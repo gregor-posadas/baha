@@ -25,7 +25,7 @@ const ready=(pg,v)=>pg.waitForFunction(x=>document.body.dataset.ready===x,v,{tim
   assert(s.cards.length===8&&s.cards.every(h=>h>=44)&&s.grid>=4*44,"details view: the eight unit cards are shown, not squeezed to nothing by the side panel (grid "+s.grid+" px)");
   await pg.click('header + .site-tabs [data-site="try"]');await pg.waitForTimeout(300);
   assert(await pg.evaluate(()=>[...document.querySelectorAll('[data-cbar]')].every(b=>b.hidden)),"Try reporting: no campus bar");
-  await pg.click('#public .site-tabs [data-site="tv"]');await pg.waitForTimeout(300);
+  await pg.click('#public .site-tabs .st-toggle');await pg.click('#public .site-tabs [data-site="tv"]');await pg.waitForTimeout(300);
   assert(await pg.evaluate(()=>[...document.querySelectorAll('[data-cbar]')].every(b=>b.hidden)),"a pilot site: no campus bar");
   // ▾ opens the national list with the search box focused; ‹ All campuses opens the map
   await pg.goto(U+'#xu');await ready(pg,"xu");

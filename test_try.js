@@ -57,7 +57,7 @@ const ans=pg=>pg.evaluate(()=>({a:document.getElementById('p-answer').dataset.an
   assert(!s.flood&&s.markers===1&&s.inTry,"map: no simulated flood layer, only the Malingap sensor, inside the tab");
   assert(net.length===0,"no network requests from the tab: "+net.join(","));
   await pg.click('#p-rep [data-ans="oo"]');await pg.waitForTimeout(100);   // leave inside the 10 s Undo window
-  await pg.click('#public .site-tabs [data-site="tv"]');await pg.waitForTimeout(300);
+  await pg.click('#public .site-tabs .st-toggle');await pg.click('#public .site-tabs [data-site="tv"]');await pg.waitForTimeout(300);
   s=await pg.evaluate(()=>({msg:document.getElementById('p-rep-msg').textContent,undo:document.getElementById('p-rep-undo').hidden}));
   assert(s.msg===""&&s.undo,"leaving the tab clears the Try 'Thanks, recorded.' and its Undo (nothing claimed for your own place): "+s.msg);
   assert(net.length===0,"still no network requests after leaving the tab: "+net.join(","));
@@ -116,7 +116,7 @@ const ans=pg=>pg.evaluate(()=>({a:document.getElementById('p-answer').dataset.an
   await pg5.route('https://api.test.local/**',r=>r.fulfill({status:503,body:'{}'}));
   await pg5.goto(BASE+'_bw_try_live.html#tv/live');await pg5.waitForFunction(()=>document.body.dataset.ready);await pg5.waitForTimeout(400);
   await pg5.click('#public .site-tabs [data-site="try"]');await pg5.waitForTimeout(200);
-  await pg5.click('#public .site-tabs [data-site="tv"]');await pg5.waitForTimeout(300);
+  await pg5.click('#public .site-tabs .st-toggle');await pg5.click('#public .site-tabs [data-site="tv"]');await pg5.waitForTimeout(300);
   s=await pg5.evaluate(()=>({live:LIVE,hash:location.hash,playing,flag:document.body.dataset.live}));
   assert(s.live&&s.hash==="#tv/live"&&!s.playing&&s.flag==="1","live build: Try then back returns to live mode (#tv/live, no storm): "+JSON.stringify(s));
   assert(errs.length===0,"no page errors: "+errs.join("; "));

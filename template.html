@@ -1074,10 +1074,10 @@ button:active,a.hm-btn:active,.nat-btn:active,.route-btn:active{transform:scale(
 .site-tabs button:hover{background:var(--panel-2)}
 .site-tabs button[aria-selected="true"]{background:var(--ink); color:var(--panel)}
 /* home */
-.hm-hero h1{color:var(--ink); font-size:clamp(40px,6vw,64px); font-weight:800; letter-spacing:-0.04em; line-height:1}
+.hm-hero h1{color:var(--ink); font-size:clamp(40px,6vw,64px); font-weight:700; letter-spacing:-0.04em; line-height:1}
 .hm-stats{border:0; background:none; box-shadow:none; gap:12px}
 .hm-stats li,.hm-stats li:first-child{border:1px solid var(--line); border-radius:var(--r); background:var(--panel); box-shadow:var(--shadow)}
-.hm-stats b{font-size:40px; font-weight:800; letter-spacing:-0.035em}
+.hm-stats b{font-size:40px; font-weight:700; letter-spacing:-0.035em}
 .hm-quote{border-left:1px solid var(--line)}
 /* heavy rules become hairlines; remaining framed boxes and buttons get the same soft edge */
 .ab-table thead th,
@@ -1101,9 +1101,84 @@ header{border-bottom:1px solid var(--line)}
 :is([id=hm-theme],.hm-hear,.hm-btn,.hm-in,.hm-copy,.hm-logos a,[id=ab-theme],[id=ax-theme],[id=hi-theme],[id=p-theme],.p-link,.p-scen button,.p-rep-btns button,.p-where button,.p-pick button,.try-row button,.nat-btn,.route-btn,[id=nat-theme],.nat-zoom button,[id=theme-toggle],.zoom-unit,[id=play],.tl-play):is(:active,.rz-press){transform:scale(.96)}
 .hm-cards a:active{transform:scale(.99)}
 #map-wrap,#nat-map{border:1px solid var(--line); border-radius:var(--r); overflow:hidden}
+/* navigation: one short row. The four demo places sit behind "Places" and show as a second row on a place page */
+.site-tabs{align-items:center}
+.site-tabs::after{content:""; flex-basis:100%; order:2}
+.site-tabs button{order:1}
+.site-tabs [data-site="home"]{order:0}
+.site-tabs :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"]){order:3; display:none; font-size:13px; min-height:40px; background:var(--panel-2)}
+.site-tabs.st-open :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"]){display:inline-flex; align-items:center; margin-top:6px}
+@media (min-width:700px){.site-tabs.st-place :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"]){display:inline-flex; align-items:center; margin-top:6px}}
+.site-tabs :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"])[aria-selected="true"]{background:var(--ink)}
+.site-tabs .st-toggle{display:inline-flex; align-items:center; gap:6px}
+.site-tabs .st-toggle::after{content:"▾"; font-size:12px; transition:transform var(--m150) var(--ease-out)}
+.site-tabs .st-toggle[aria-expanded="true"]::after{transform:rotate(180deg)}
+.site-tabs.st-place .st-toggle{color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--ink)}
+@media (min-width:700px){.site-tabs [data-site="access"]{margin-left:auto}}
+@media (max-width:560px){.site-tabs{column-gap:0} .site-tabs button{padding:8px 10px}}
+/* map: floating controls are glass; the optional 3D view */
+.zoom-ctl,.v3d-btn{background:color-mix(in srgb,var(--panel) 80%,transparent); -webkit-backdrop-filter:blur(16px) saturate(1.6); backdrop-filter:blur(16px) saturate(1.6); border:1px solid var(--edge); box-shadow:var(--shadow)}
+.zoom-ctl{border-radius:14px; padding:4px}
+.zoom-ctl button{width:44px; height:44px; border-radius:10px}
+.v3d-btn{position:absolute; top:70px; right:12px; z-index:4; width:52px; height:52px; border-radius:14px; font-size:15px; font-weight:700; color:var(--ink)}
+[data-view="details"] .v3d-btn{right:14px}
+.v3d-btn[aria-pressed="true"]{background:var(--ink); color:var(--panel); border-color:var(--ink)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.zoom-ctl,.v3d-btn{background:var(--panel)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.zoom-ctl,.v3d-btn{background:var(--panel); -webkit-backdrop-filter:none; backdrop-filter:none; border-color:var(--ink)}}
+#map-wrap.v3d :is(#map,#overlay,#site-pins,#map-tooltip,.p-coach){visibility:hidden}
+#map-wrap.v3d #site-gl{pointer-events:auto; opacity:1; touch-action:none}
+.v3d-m{width:18px; height:18px; border-radius:50%; background:var(--ok,#008f68); border:2.5px solid #fff; box-shadow:0 1px 4px rgba(15,27,45,.5)}
+.v3d-m[data-st="warn"]{border-radius:0; border:0; width:22px; height:20px; background:var(--warn,#bd7a00); clip-path:polygon(50% 0,100% 100%,0 100%)}
+.v3d-m[data-st="alert"]{border-radius:3px; background:var(--alert,#d55e00)}
+.p-head,header{border-bottom:1px solid var(--line)}
+[data-view="details"] .to-country{top:210px}
+[data-view="details"] .v3d-btn{top:266px}
+.hm-sec h2{border-bottom:0; padding-bottom:0; margin-bottom:20px; font-size:clamp(26px,3vw,34px); letter-spacing:-0.03em}
+.site-tabs button,.site-tabs :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"]){min-height:48px}
+.zoom-ctl button{width:48px; height:48px}
+[data-view="details"] .to-country{top:222px}
+[data-view="details"] .v3d-btn{top:278px}
+/* home: the mockup's hero, three-part story and map previews */
+.hm-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; padding:48px 0 56px}
+.hm-eyebrow{display:flex; align-items:center; gap:12px; font-size:14px; font-weight:600; color:var(--ink-2); margin:0 0 20px}
+.hm-logo{width:56px; height:56px; flex:none}
+.hm-hero h1{font-size:clamp(44px,6vw,80px); margin:0 0 20px}
+.hm-hero h1 span{display:block; color:var(--ink-2); font-weight:700}
+.hm-tag{font-size:20px; line-height:1.5; color:var(--ink-2); max-width:34em}
+.hm-hero-v{position:relative; display:block; height:520px; border-radius:28px; overflow:hidden; background:var(--panel-2); box-shadow:var(--shadow-up); color:var(--ink); text-decoration:none; transition:transform var(--m200) var(--ease-out)}
+.hm-hero-v:hover{transform:translateY(-4px)}
+.hm-hero-v img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:45% 80%; filter:grayscale(1) brightness(1.04)}
+:root[data-theme="dark"] .hm-hero-v img{filter:grayscale(1) invert(.92) hue-rotate(180deg) brightness(.9)}
+.hm-hero-place,.hm-hero-card{position:absolute; left:16px; background:color-mix(in srgb,var(--panel) 82%,transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); border:1px solid var(--edge); box-shadow:var(--shadow)}
+.hm-hero-place{top:16px; padding:8px 14px; border-radius:999px; font-size:14px; font-weight:600}
+.hm-hero-card{bottom:16px; width:min(360px,calc(100% - 32px)); padding:18px; border-radius:20px; display:flex; flex-direction:column; gap:10px}
+.hm-hero-ans{display:flex; align-items:center; gap:10px; font-size:26px; letter-spacing:-0.02em}
+.hm-hero-where{font-size:17px; font-weight:600}
+.hm-hero-chips{display:flex; flex-wrap:wrap; gap:6px}
+.hm-hero-chips span{padding:5px 10px; border-radius:10px; background:var(--panel-2); font-size:13px; font-weight:600}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.hm-hero-place,.hm-hero-card{background:var(--panel)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.hm-hero-place,.hm-hero-card{background:var(--panel); -webkit-backdrop-filter:none; backdrop-filter:none; border-color:var(--ink)}}
+.hm-parts{list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+.hm-parts li{background:var(--panel); border:1px solid var(--line); border-radius:24px; overflow:hidden; box-shadow:var(--shadow); transition:transform var(--m200) var(--ease-out), box-shadow var(--m200) var(--ease-out)}
+.hm-parts li:hover{transform:translateY(-6px); box-shadow:var(--shadow-up)}
+.hm-parts svg{display:block; width:100%}
+.hm-parts li>div{padding:22px 24px 26px}
+.hm-parts small{font-size:13px; font-weight:700; color:var(--brand)}
+.hm-parts h3{font-size:21px; margin:8px 0 8px}
+.hm-parts p{font-size:16px !important; line-height:1.55; color:var(--ink-2); margin:0 !important}
+.bw-float,.bw-float2{transition:transform var(--m300) var(--ease-out)}
+.hm-parts li:hover .bw-float{transform:translateY(-5px)}
+.hm-parts li:hover .bw-float2{transform:translate(5px,-10px)}
+.hm-cards a{overflow:hidden}
+.hm-pv{display:block; width:calc(100% + 2*var(--pv-pad,20px)); max-width:none; height:140px; object-fit:cover; margin:calc(-1*var(--pv-pad,20px)) calc(-1*var(--pv-pad,20px)) 14px; transition:transform var(--m300) var(--ease-out)}
+.hm-cards a:hover .hm-pv{transform:scale(1.05)}
+@media (max-width:900px){.hm-hero{grid-template-columns:minmax(0,1fr); gap:28px; padding:28px 0 40px} .hm-hero-v{height:380px} .hm-parts{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){
+  .hm-hero-v,.hm-parts li,.bw-float,.bw-float2,.hm-pv{transition:none}
+  .hm-hero-v:hover,.hm-parts li:hover,.hm-parts li:hover .bw-float,.hm-parts li:hover .bw-float2,.hm-cards a:hover .hm-pv{transform:none}
   button,a.hm-btn,.hm-cards a,.hm-team li,.hm-stats li,.nat-btn,.route-btn,.site-tabs button{transition:none}
   .hm-cards a:hover,.hm-team li:hover,.hm-stats li:hover{transform:none}
+  button:active,a:active{transform:none !important; opacity:.75}
   button:active,a.hm-btn:active,.nat-btn:active,.route-btn:active{transform:none}
 }
 </style>
@@ -1200,9 +1275,9 @@ header{border-bottom:1px solid var(--line)}
 </nav>
 
   <div class="hm-hero">
-    <img loading="lazy" class="hm-logo" src="shared/home/logo-mark.png" alt="BahaWatch logo: an eye inside a sun, half under water" width="160" height="160">
     <div class="hm-hero-t">
-      <h1 id="hm-h">BahaWatch</h1>
+      <p class="hm-eyebrow"><img class="hm-logo" src="shared/home/logo-mark.png" alt="BahaWatch logo: an eye inside a sun, half under water" width="56" height="56"><span>BahaWatch · a community-run flood warning network for the Philippines</span></p>
+      <h1 id="hm-h">Babaha ba? <span>Will it flood on your street?</span></h1>
       <p class="hm-tag">Low-cost, open-source, locally operated flood sensing for Philippine communities (and beyond).</p>
       <p class="hm-say"><span><i>Baha</i> (ba-HA) means “flood” in Tagalog and Cebuano.</span>
         <button class="hm-hear" id="hm-hear" aria-label="Listen: how to say “baha”" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z"/><path d="M16 9 Q18.5 12 16 15 M18.5 6.5 Q23 12 18.5 17.5" class="hm-hear-w"/></svg><span>Listen</span></button></p>
@@ -1212,7 +1287,25 @@ header{border-bottom:1px solid var(--line)}
       </div>
       <p class="hm-demo">The dashboard is a working demo: real maps and terrain, simulated sensor readings.</p>
     </div>
+    <a class="hm-hero-v" href="#tv" aria-label="Open the Teachers Village demo: a simulated typhoon, with flooding at 96 V. Luna">
+      <img src="shared/home/hero-map.jpg" alt="" width="1100" height="900">
+      <span class="hm-hero-place">Teachers Village, Quezon City · simulated typhoon</span>
+      <span class="hm-hero-card">
+        <span class="hm-hero-ans"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2" fill="var(--alert)"/></svg><b>Flooding now</b></span>
+        <span class="hm-hero-where">Half-knee deep at 96 V. Luna</span>
+        <span class="hm-hero-chips"><span>37 cm (15 in)</span><span>Motorcycles cannot pass</span><span>Light cars cannot pass</span></span>
+      </span>
+    </a>
   </div>
+
+  <section class="hm-sec" id="hm-parts" aria-labelledby="hm-parts-h">
+    <h2 id="hm-parts-h">Three parts. One answer.</h2>
+    <ul class="hm-parts">
+      <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il1" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF3F9"/><stop offset="1" stop-color="#D9E4F1"/></linearGradient></defs><rect width="320" height="160" fill="url(#il1g)"/><rect x="18" y="86" width="46" height="60" rx="4" fill="#CBD7E6"/><rect x="206" y="62" width="44" height="84" rx="4" fill="#CBD7E6"/><rect x="254" y="84" width="52" height="62" rx="4" fill="#C0CEE0"/><rect x="104" y="0" width="9" height="160" fill="#45505F"/><path d="M150 60 L126 124 L174 124 Z" fill="#385F96" fill-opacity="0.16"/><path d="M0 120 C 30 112 50 128 80 120 S 130 112 160 120 S 210 128 240 120 S 290 112 320 120 V160 H0 Z" fill="#9EB8DB"/><path d="M0 134 C 30 127 55 141 85 134 S 135 127 165 134 S 215 141 245 134 S 295 127 320 134 V160 H0 Z" fill="#6F8FBE" fill-opacity="0.92"/><g class="bw-float"><g filter="url(#il1)"><rect x="104" y="26" width="80" height="36" rx="9" fill="#0F1B2D"/><rect x="110" y="30" width="68" height="7" rx="3.5" fill="#FFFFFF" fill-opacity="0.14"/><circle cx="170" cy="48" r="4" fill="#E7B800"/></g></g><g class="bw-float2"><g filter="url(#il1)"><rect x="198" y="92" width="86" height="32" rx="16" fill="#FFFFFF"/><text x="241" y="113" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#2D4E7D">22 cm</text></g></g></svg><div><small>01 · The sensor</small><h3>Measures the water on your street</h3><p>A small unit on a post points down at the road. It sends the water depth every 10 to 15 minutes over long-range LoRa radio, so there is no SIM plan to lapse.</p></div></li>
+      <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il2" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCF6DE"/><stop offset="1" stop-color="#F4E7B4"/></linearGradient></defs><rect width="320" height="160" fill="url(#il2g)"/><rect x="150" y="0" width="20" height="160" fill="#45505F"/><rect x="150" y="0" width="6" height="160" fill="#FFFFFF" fill-opacity="0.12"/><g class="bw-float"><g filter="url(#il2)" transform="rotate(-3 160 76)"><rect x="52" y="26" width="216" height="98" rx="12" fill="#FFFFFF"/><circle cx="68" cy="42" r="3.5" fill="#9AA5B1"/><circle cx="252" cy="42" r="3.5" fill="#9AA5B1"/><text x="160" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#0F1B2D">This sensor provides</text><text x="160" y="86" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#0F1B2D">your flood warning.</text><text x="160" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#45505F">Cared for by [CAMPUS NAME]</text></g></g><g class="bw-float2"><g filter="url(#il2)" transform="translate(-40 0)"><rect x="176" y="114" width="150" height="32" rx="16" fill="#0F1B2D"/><path d="M191 130l5 5 9-10" fill="none" stroke="#E7B800" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="213" y="134.5" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Target: 7-day fix</text></g></g></svg><div><small>02 · The caretaker</small><h3>Keeps every sensor running</h3><p>Each sensor has a named local caretaker. Usually it is a partner campus with a faculty champion and a student team. Our target is every fault fixed within 7 days, with parts bought locally.</p></div></li>
+      <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il3" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDF1EA"/><stop offset="1" stop-color="#F6D9CA"/></linearGradient></defs><rect width="320" height="160" fill="url(#il3g)"/><g filter="url(#il3)" transform="rotate(-5 90 92)"><rect x="30" y="44" width="124" height="92" rx="12" fill="#FFFFFF"/><path d="M30 76h124M30 108h124M70 44v92M114 44v92" stroke="#DCE2E9" stroke-width="6"/><path d="M78 84c14-9 36-5 42 8s-8 24-24 24-30-20-18-32z" fill="#6F8FBE" fill-opacity="0.85"/></g><g class="bw-float"><g filter="url(#il3)"><rect x="124" y="16" width="92" height="180" rx="18" fill="#FFFFFF" stroke="#0F1B2D" stroke-width="3"/><polygon points="170,40 184,54 170,68 156,54" fill="#CF5921"/><text x="170" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="34" fill="#B44A17">Oo</text><rect x="144" y="122" width="52" height="7" rx="3.5" fill="#D5DBE2"/><rect x="152" y="136" width="36" height="7" rx="3.5" fill="#D5DBE2"/></g></g><g class="bw-float2"><g filter="url(#il3)"><rect x="194" y="88" width="112" height="32" rx="16" fill="#0F1B2D"/><text x="250" y="108.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Cannot pass</text></g></g></svg><div><small>03 · The answer</small><h3>Says it plainly</h3><p>The dashboard combines readings with terrain and Project NOAH hazard maps. It tells you how deep the water is and whether a motorcycle or car can pass.</p></div></li>
+    </ul>
+  </section>
 
   <section class="hm-sec hm-fade" id="hm-why" aria-labelledby="hm-why-h">
     <h2 id="hm-why-h">Why BahaWatch</h2>
@@ -1406,11 +1499,11 @@ header{border-bottom:1px solid var(--line)}
   <section class="hm-sec hm-fade" id="hm-explore" aria-labelledby="hm-explore-h">
     <h2 id="hm-explore-h">Explore the demo</h2>
     <ul class="hm-cards">
-      <li><a href="#ph"><b>PhilDev campuses</b><span>26 partner universities across the Philippines, each with eight proposed sensor spots.</span></a></li>
-      <li><a href="#tv"><b>Teachers Village</b><span>A neighbourhood pilot in Quezon City, with a simulated typhoon.</span></a></li>
-      <li><a href="#sjq"><b>San Joaquin</b><span>A barangay (neighbourhood) pilot in Mabalacat City, Pampanga.</span></a></li>
+      <li><a href="#ph"><img class="hm-pv" src="shared/home/pv-ph.jpg" alt="" width="560" height="300"><b>PhilDev campuses</b><span>26 partner universities across the Philippines, each with eight proposed sensor spots.</span></a></li>
+      <li><a href="#tv"><img class="hm-pv" src="shared/home/pv-tv.jpg" alt="" width="560" height="300"><b>Teachers Village</b><span>A neighbourhood pilot in Quezon City, with a simulated typhoon.</span></a></li>
+      <li><a href="#sjq"><img class="hm-pv" src="shared/home/pv-sjq.jpg" alt="" width="560" height="300"><b>San Joaquin</b><span>A barangay (neighbourhood) pilot in Mabalacat City, Pampanga.</span></a></li>
       <li><a href="#try"><b>Try reporting</b><span>Report flooding the way a resident would, on a pretend phone.</span></a></li>
-      <li><a href="#berkeley"><b>UC Berkeley</b><span>An experiment: the same method on very accurate lidar terrain.</span></a></li>
+      <li><a href="#berkeley"><img class="hm-pv" src="shared/home/pv-ucb.jpg" alt="" width="560" height="300"><b>UC Berkeley</b><span>An experiment: the same method on very accurate lidar terrain.</span></a></li>
       <li><a href="#about"><b>About</b><span>The data, the model’s limits, sensor assumptions and an FAQ.</span></a></li>
     </ul>
   </section>
@@ -2163,6 +2256,7 @@ header{border-bottom:1px solid var(--line)}
     <div class="p-coach" id="p-coach" role="note"></div>
     <div class="map-attr">Map data © OpenStreetMap contributors · Terrain: Copernicus GLO-30 © ESA/DLR/Airbus via OpenTopography · Hazard: UP Project NOAH (ODbL)</div>
     <div class="map-note"><span class="tt" data-term="the map controls"><span class="tt-t">Map help</span>Scroll or pinch to zoom, drag to pan, and point at the water for its depth. Keys: + and − zoom, the arrow keys pan, 0 resets the view.</span></div>
+    <button id="v3d-btn" class="v3d-btn" aria-pressed="false" aria-label="3D buildings view" hidden>3D</button>
     <div class="zoom-ctl" aria-label="Map zoom">
       <button id="zoom-in" aria-label="Zoom in">+</button>
       <button id="zoom-out" aria-label="Zoom out">−</button>
@@ -2253,6 +2347,7 @@ const DATA_BASE="data/";             // one file per site, fetched when the site
 const DATA_ALL={};                   // site id → its parsed data file (loadSiteData fills it)
 const dataInflight={};
 function loadSiteData(id){
+  if(window.v3dSet)window.v3dSet(false);
   if(DATA_ALL[id])return Promise.resolve(DATA_ALL[id]);
   if(!dataInflight[id]){busy("data:"+id,true);dataInflight[id]=fetch(DATA_BASE+id+".json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
     .then(d=>{DATA_ALL[id]=d;PLACES.sites[id]=d.places||[];delete dataInflight[id];busy("data:"+id,false);return d;},e=>{delete dataInflight[id];busy("data:"+id,false);throw e;});}
@@ -2588,6 +2683,7 @@ function applyView(){
   const zl=document.getElementById("zoom-lvl");if(zl)zl.textContent=(Math.round(ZOOM.z*10)/10)+"×";
 }
 function zoomAt(factor,sx,sy){
+  if(window.V3D&&V3D.on){SITEGL.map.easeTo({zoom:SITEGL.map.getZoom()+Math.log2(factor),duration:reducedMotion?0:200});return;}
   if(!glOn()&&factor<1&&ZOOM.z<=ZOOM.min+1e-6&&countryPullBy(factor))return;   // spec §6.1 (only without the detailed map)
   if(factor>1)countryPull=1;
   zoomAnim=0;
@@ -2626,12 +2722,51 @@ function siteFade(){
   return Math.max(0,Math.min(1,(box-0.12)/(0.45-0.12)));
 }
 function siteGLSync(){
-  if(!glOn()||!view.w)return;
+  if(!glOn()||!view.w||V3D.on)return;
   const b=DATA.bbox,lon=b[0]+ZOOM.cx/W*(b[2]-b[0]),lat=b[3]-ZOOM.cy/H*(b[3]-b[1]);
   const mpp=siteMpu()/view.sc,z=Math.log2(40075016.686*Math.cos(lat*Math.PI/180)/(512*mpp));
   SITEGL.map.jumpTo({center:[lon,lat],zoom:z});
   sitePinsSoon();
 }
+/* ---------- optional 3D view: the same map tilted, buildings raised, the flood layer drawn inside the map ----------
+   Building heights are one assumed height (8 m) until a measured height dataset is wired in. The flood is the point:
+   the buildings are context. The 2D canvases are hidden while 3D is on, and the detailed map takes the gestures. */
+const V3D={on:false,marks:[],t:0};
+const V3D_H=["dragPan","scrollZoom","touchZoomRotate","doubleClickZoom","dragRotate","keyboard","touchPitch"];
+const v3dOK=()=>glOn()&&ROUTE==="site"&&!liveSimple()&&siteFade()>=1;
+function v3dPaint(){
+  const btn=$("v3d-btn");if(!btn)return;
+  if(!V3D.on){btn.hidden=!v3dOK();return;}
+  if(!glOn()||ROUTE!=="site"||liveSimple()){v3dSet(false);return;}
+  const src=SITEGL.map.getSource("bw-flood");
+  if(src&&src.play){src.play();clearTimeout(V3D.t);V3D.t=setTimeout(()=>{try{src.pause();}catch(e){}},400);}
+  V3D.marks.forEach((mk,i)=>{const s=HOUSEHOLD[i];if(s)mk.getElement().dataset.st=s.status||"ok";});
+}
+function v3dSet(on){
+  on=!!on;if(on===V3D.on)return;const m=SITEGL.map,btn=$("v3d-btn");if(on&&!v3dOK())return;
+  V3D.on=on;$("map-wrap").classList.toggle("v3d",on);btn.setAttribute("aria-pressed",on?"true":"false");btn.textContent=on?"2D":"3D";
+  btn.setAttribute("aria-label",on?"Back to the flat map":"3D buildings view");
+  if(on){
+    const b=DATA.bbox,dark=curTheme()==="dark",sym=m.getStyle().layers.find(l=>l.type==="symbol"),before=sym&&sym.id;
+    m.addSource("bw-flood",{type:"canvas",canvas:floodCv,animate:false,coordinates:[[b[0],b[3]],[b[2],b[3]],[b[2],b[1]],[b[0],b[1]]]});
+    m.addLayer({id:"bw-flood",type:"raster",source:"bw-flood",paint:{"raster-fade-duration":0,"raster-opacity":0.92}},before);
+    if(m.getSource("site-"+SITE))m.addLayer({id:"bw-3d",type:"fill-extrusion",source:"site-"+SITE,"source-layer":"buildings",minzoom:13,
+      paint:{"fill-extrusion-color":dark?"#4A5568":"#E3E7ED","fill-extrusion-height":["coalesce",["get","height"],8],"fill-extrusion-base":0,"fill-extrusion-opacity":0.88}},before);
+    V3D_H.forEach(h=>{if(m[h])m[h].enable();});if(m.touchZoomRotate)m.touchZoomRotate.enableRotation();
+    m.easeTo({pitch:55,bearing:-20,zoom:m.getZoom()+0.5,duration:reducedMotion?0:300});
+    bwLoadMapLibre().then(lib=>{if(!V3D.on)return;const bb=DATA.bbox;
+      V3D.marks=HOUSEHOLD.map(s=>{const el=document.createElement("div");el.className="v3d-m";el.dataset.st=s.status||"ok";if(s.name)el.title=s.name;
+        return new lib.Marker({element:el}).setLngLat([bb[0]+s.x/W*(bb[2]-bb[0]),bb[3]-s.y/H*(bb[3]-bb[1])]).addTo(m);});v3dPaint();});
+    v3dPaint();
+  }else{
+    V3D.marks.forEach(k=>k.remove());V3D.marks=[];clearTimeout(V3D.t);
+    try{if(m.getLayer("bw-3d"))m.removeLayer("bw-3d");if(m.getLayer("bw-flood"))m.removeLayer("bw-flood");if(m.getSource("bw-flood"))m.removeSource("bw-flood");}catch(e){}
+    V3D_H.forEach(h=>{if(m[h])m[h].disable();});m.stop();m.jumpTo({pitch:0,bearing:0});
+    applyView();drawMap();drawOverlayCanvas();
+  }
+}
+window.v3dSet=v3dSet;window.V3D=V3D;
+document.getElementById("v3d-btn").addEventListener("click",()=>v3dSet(!V3D.on));
 function siteGLStart(){
   if(SITEGL.state!=="none")return;
   if(window.BW_SITE_NO_GL){SITEGL.state="off";return;}   // test hook: the flood map alone, as without WebGL
@@ -2644,7 +2779,7 @@ function siteGLStart(){
 function siteGLStyle(){
   $("map-wrap").classList.toggle("gl",glOn());
   if(!glOn())return;const t=curTheme(),set=countrySet();
-  if(t!==SITEGL.theme||set!==SITEGL.set){SITEGL.map.setStyle(bwStyleUrl(t,set));SITEGL.theme=t;SITEGL.set=set;}
+  if(t!==SITEGL.theme||set!==SITEGL.set){v3dSet(false);SITEGL.map.setStyle(bwStyleUrl(t,set));SITEGL.theme=t;SITEGL.set=set;}
 }
 // a smooth zoom (log-scale) to z around world point (x,y); instant under reduced motion
 function animZoom(z,x,y,ms,done){
@@ -2769,6 +2904,7 @@ function drawMap(){
     ctx.save();ctx.globalAlpha=1-fade;ctx.setLineDash([6,4]);ctx.lineWidth=2;ctx.strokeStyle=P.markerInk;
     ctx.strokeRect(view.ox,view.oy,W*view.sc,H*view.sc);ctx.restore();
   }
+  if(window.V3D)v3dPaint();
 }
 // What the last draw put on the map (read by tests, like drawnReports): the simulated flood layer, how many
 // status-coloured sensor markers, and whether the picked place's neutral marker was drawn.
@@ -2969,7 +3105,7 @@ ovCv.addEventListener("keydown",e=>{
 });
 document.getElementById("zoom-in").addEventListener("click",()=>zoomAt(1.5,view.w/2,view.h/2));
 document.getElementById("zoom-out").addEventListener("click",()=>zoomAt(1/1.5,view.w/2,view.h/2));
-document.getElementById("zoom-reset").addEventListener("click",resetView);
+document.getElementById("zoom-reset").addEventListener("click",()=>{if(window.V3D&&V3D.on){SITEGL.map.fitBounds(siteLL(),{pitch:55,bearing:-20,padding:-80,duration:reducedMotion?0:300});return;}resetView();});
 document.getElementById("f-zoom").addEventListener("click",()=>{
   const f=selected||HOUSEHOLD[1];
   if(!selected)selectSensor(f);
@@ -4431,7 +4567,8 @@ function writeHash(){
   try{localStorage.setItem("bw-last-hash",h);}catch(e){}   // Add to Home Screen: relaunch (?source=pwa, no hash) restores this
 }
 function syncTabs(){const cur=ROUTE==="home"||READ[ROUTE]?ROUTE:TRY?"try":(ROUTE==="ph"||isCampus(SITE))?"ph":SITE;
-  document.querySelectorAll('.site-tabs [role="tab"]').forEach(b=>{const on=b.dataset.site===cur;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;});}
+  document.querySelectorAll('.site-tabs [role="tab"]').forEach(b=>{const on=b.dataset.site===cur;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;});
+  if(typeof syncPlaces==="function")syncPlaces(cur);}
 document.querySelectorAll('.site-tabs [role="tab"]').forEach(b=>{
   b.addEventListener("click",()=>selectTab(b.dataset.site));
   b.addEventListener("keydown",e=>{
@@ -4440,6 +4577,15 @@ document.querySelectorAll('.site-tabs [role="tab"]').forEach(b=>{
     if(j<0)return;e.preventDefault();tabs[j].click();tabs[j].focus();
   });
 });
+/* "Places" opens the row of demo places. On a place page the row stays open, so it doubles as the place switcher. */
+const ST_PLACES=["ph","tv","sjq","berkeley"],ST_WIDE=matchMedia("(min-width:700px)");
+document.querySelectorAll('.site-tabs').forEach(n=>{
+  const t=document.createElement("button");t.type="button";t.className="st-toggle";t.textContent="Places";t.setAttribute("aria-expanded","false");
+  n.insertBefore(t,n.querySelector('[data-site="ph"]'));
+  t.addEventListener("click",()=>{if(n.classList.contains("st-place")&&ST_WIDE.matches)return;const o=n.classList.toggle("st-open");t.setAttribute("aria-expanded",o?"true":"false");});
+});
+function syncPlaces(cur){document.querySelectorAll('.site-tabs').forEach(n=>{const p=ST_PLACES.includes(cur);n.classList.toggle("st-place",p);n.classList.remove("st-open");
+  n.querySelector(".st-toggle").setAttribute("aria-expanded",p&&ST_WIDE.matches?"true":"false");});}
 /* Strings for the national map, campus pages and loading: i18n/nat.json (English, and five languages drafted by
    Claude and marked _review for native-speaker review). */
 const NAT_LANGS=__NAT_I18N__;

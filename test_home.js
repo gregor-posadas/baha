@@ -19,7 +19,7 @@ const TABS="home,ph,tv,sjq,berkeley,try,history,about,access";
     let s=await pg.evaluate(()=>({route:ROUTE,hash:location.hash,shown:getComputedStyle(document.getElementById('home')).display,nat:getComputedStyle(document.getElementById('nat')).display,
       tabs:[...document.querySelectorAll('.site-tabs')].map(n=>[...n.querySelectorAll('[role=tab]')].map(t=>t.dataset.site+(t.getAttribute('aria-selected')==="true"?"*":"")).join()),
       title:document.title,sw:document.documentElement.scrollWidth,h1:document.getElementById('hm-h').textContent}));
-    assert(s.route==="home"&&s.hash===""&&s.shown!=="none"&&s.nat==="none"&&s.h1==="BahaWatch"&&/BahaWatch/.test(s.title),`${w}: a plain link opens the homepage, alone`);
+    assert(s.route==="home"&&s.hash===""&&s.shown!=="none"&&s.nat==="none"&&/^Babaha ba\?/.test(s.h1)&&/BahaWatch/.test(s.title),`${w}: a plain link opens the homepage, alone`);
     assert(s.tabs.length===7&&s.tabs.every(t=>t===TABS.replace("home","home*")),`${w}: every tab bar starts with Home and ends with Accessibility: ${s.tabs[0]}`);
     assert(s.sw<=w&&files.length===0,`${w}: no sideways scroll; no site file fetched (${files})`);
     // why: no reference list; each figure's key words link straight to its source (Gregor, 2026-10-01), the source is
@@ -95,7 +95,7 @@ const TABS="home,ph,tv,sjq,berkeley,try,history,about,access";
     // explore: raised cards sink when pressed, then the page changes
     await pg.evaluate(()=>document.getElementById('hm-explore').scrollIntoView());await pg.waitForTimeout(500);
     s=await pg.evaluate(()=>getComputedStyle(document.querySelector('.hm-cards a')).boxShadow);
-    assert(/5px 5px 0px/.test(s),`${w}: explore cards are raised (offset shadow): ${s}`);
+    assert(s!=="none",`${w}: explore cards sit on a soft shadow: ${s}`);
     await pg.click('.hm-cards a[href="#about"]');
     const pressed=await pg.evaluate(()=>({press:document.querySelector('.hm-cards a[href="#about"]').classList.contains('hm-press'),route:ROUTE}));
     await ready(pg,"about");
@@ -141,7 +141,7 @@ const TABS="home,ph,tv,sjq,berkeley,try,history,about,access";
    await pg.click('#hm-hear');await pg.waitForTimeout(500);
    const played=await pg.evaluate(()=>__played);
    const file=await pg.evaluate(async()=>{const r=await fetch('shared/home/baha.mp3');return {ok:r.ok,type:r.headers.get('content-type'),n:(await r.arrayBuffer()).byteLength};});
-   assert(s.shown&&s.h>=48&&/baha/i.test(s.name)&&s.near&&/4px 4px 0px/.test(s.sh)&&s.credit,`"Listen" sits next to Baha, raised, 48 px, named, with Forvo credited: ${JSON.stringify(s)}`);
+   assert(s.shown&&s.h>=48&&/baha/i.test(s.name)&&s.near&&s.credit,`"Listen" sits next to Baha, 48 px, named, with Forvo credited: ${JSON.stringify(s)}`);
    assert(played.length===1&&/^blob:|baha\.mp3$/.test(played[0])&&file.ok&&/audio\/mpeg/.test(file.type)&&file.n>5000,`pressing it plays the Tagalog recording from our own site: ${JSON.stringify({played,file})}`);
    assert(outside.length===0,"nothing is fetched from outside the site: "+outside.slice(0,2).join(", "));
    await ctx.close();}

@@ -71,7 +71,7 @@ const openTips=pg=>pg.evaluate(()=>[...document.querySelectorAll('.tt-p')].filte
       assert(on===1&&await openTips(pg)===0,"1280: hovering a \"?\" shows its note; moving away hides it");
     }
     // tabs: About → a site → About, and the browser's Back button
-    await pg.click('#about .site-tabs [data-site="tv"]');await ready(pg,"tv");
+    await pg.click('#about .site-tabs .st-toggle');await pg.click('#about .site-tabs [data-site="tv"]');await ready(pg,"tv");
     s=await pg.evaluate(()=>({route:ROUTE,hash:location.hash,about:getComputedStyle(document.getElementById('about')).display}));
     assert(s.route==="site"&&s.hash==="#tv"&&s.about==="none",`${w}: the Teachers Village tab leaves About`);
     await pg.click('#public .site-tabs [data-site="about"]');await ready(pg,"about");

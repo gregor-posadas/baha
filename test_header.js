@@ -23,7 +23,7 @@ const U=BASE+'bahawatch_dashboard.html';
         return {size:cs.fontSize,weight:cs.fontWeight,rule:tb.borderBottomWidth+" "+tb.borderBottomStyle+" "+tb.borderBottomColor,logo:!!(logo&&logo.complete&&logo.naturalWidth>0&&logo.getBoundingClientRect().width>=32)};});
       seen.push((h||'#home')+": "+JSON.stringify(s));
       assert(s&&s.size==="20px"&&s.weight==="700",`${w} ${h||'#home'}: "BahaWatch" is 20 px bold: ${JSON.stringify(s)}`);
-      assert(s&&s.rule==="3px solid rgb(35, 33, 32)",`${w} ${h||'#home'}: a thick black rule closes the top of the page: ${s&&s.rule}`);
+      assert(s&&/^1px solid/.test(s.rule),`${w} ${h||'#home'}: a hairline rule closes the top of the page: ${s&&s.rule}`);
       assert(s&&s.logo,`${w} ${h||'#home'}: the logo sits beside the name`);
     }
     // Choose my street: centred on the "My street" row, its shadow inside the column
