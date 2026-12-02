@@ -1108,7 +1108,7 @@ header{border-bottom:1px solid var(--line)}
 .site-tabs [data-site="home"]{order:0}
 .site-tabs :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"]){order:3; display:none; font-size:13px; min-height:40px; background:var(--panel-2)}
 .site-tabs.st-open :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"]){display:inline-flex; align-items:center; margin-top:6px}
-@media (min-width:700px){.site-tabs.st-place :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"]){display:inline-flex; align-items:center; margin-top:6px}}
+
 .site-tabs :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"])[aria-selected="true"]{background:var(--ink)}
 .site-tabs .st-toggle{display:inline-flex; align-items:center; gap:6px}
 .site-tabs .st-toggle::after{content:"▾"; font-size:12px; transition:transform var(--m150) var(--ease-out)}
@@ -1164,7 +1164,7 @@ header{border-bottom:1px solid var(--line)}
   body:not([data-try="1"]) #public .p-area{grid-column:1; grid-row:7}
   body:not([data-try="1"]) #public .p-status{grid-column:1; grid-row:8; grid-template-columns:minmax(0,1fr); border-bottom:0; padding-bottom:0}
   body:not([data-try="1"]) #public .p-col-list{grid-column:1; grid-row:9}
-  body:not([data-try="1"]) #public .p-col-map{grid-column:2; grid-row:7/span 3; top:16px; height:calc(100vh - 32px); min-height:520px; margin-top:16px}
+  body:not([data-try="1"]) #public .p-col-map{grid-column:2; grid-row:7/span 3; top:16px; height:calc(100vh - 116px); min-height:520px; margin-top:16px}
   body:not([data-try="1"]) #public .p-fig{min-width:0}
   body:not([data-try="1"]) #public .p-head-line{min-height:2.4em}
   body:not([data-try="1"]) #public .p-sub{min-height:1.5em}
@@ -1183,6 +1183,56 @@ header{border-bottom:1px solid var(--line)}
   body:not([data-try="1"]) #public #public-map #map-wrap{min-height:440px; border-radius:20px 20px 0 0}
   body:not([data-try="1"]) #public .p-col-map{order:0}
   body:not([data-try="1"]) #public .p-col-list{order:1; position:relative; margin:12px -8px 0; padding:6px 16px 8px; background:var(--panel); border:1px solid var(--line); border-radius:24px; box-shadow:0 -10px 28px -14px rgba(15,27,45,.28)}
+}
+/* ---- simple map view, second pass to the "Desktop · Flood map" mockup ---- */
+/* passability rows under the depth figure */
+.p-pass{list-style:none; margin:10px 0 0; padding:0; width:100%; display:flex; flex-direction:column; gap:8px}
+.p-pass li{display:flex; align-items:center; gap:12px; padding:10px 14px; min-height:56px; background:var(--panel); border:1px solid var(--line); border-radius:16px; font-size:16px; color:var(--ink)}
+.p-fig .p-pass svg{flex:none; width:24px; height:24px; max-width:none; padding:6px; box-sizing:content-box; border-radius:10px; background:var(--panel-2)}
+.p-pass b{font-weight:600}
+.p-pass span{margin-left:auto; padding:4px 10px; border-radius:10px; font-size:14px; font-weight:700; text-align:right}
+.p-pass span[data-tone="ok"]{background:var(--panel-2); color:var(--ink)}
+.p-pass span[data-tone="warn"]{background:var(--warn-bg); color:var(--warn-ink)}
+.p-pass span[data-tone="alert"]{background:var(--alert-bg); color:var(--alert-ink)}
+.p-fig .f-cap small{display:none}
+/* the area answer is a tinted card with the status shape */
+#p-top-area .p-area{padding:20px 22px; border-radius:24px; background:var(--panel); border:1px solid var(--line)}
+#p-top-area .p-area::before{content:"Babaha ba?"; display:block; font-size:14px; font-weight:600; color:var(--ink-2); margin-bottom:10px}
+#p-top-area .p-area.tier-warn{background:var(--warn-bg); border-color:transparent}
+#p-top-area .p-area.tier-alert{background:var(--alert-bg); border-color:transparent}
+#p-top-area .p-area .p-head-line{display:flex; gap:14px; align-items:flex-start; font-size:clamp(24px,2.2vw,30px); line-height:1.15; letter-spacing:-0.03em}
+#p-top-area .p-area .p-head-line::before{content:""; flex:none; width:26px; height:26px; margin-top:4px; box-sizing:border-box; border:6px solid var(--ok); border-radius:50%}
+#p-top-area .p-area.tier-warn .p-head-line::before{border:0; border-radius:0; background:var(--warn); clip-path:polygon(50% 0,100% 100%,0 100%)}
+#p-top-area .p-area.tier-alert .p-head-line::before{border:0; border-radius:4px; background:var(--alert); transform:rotate(45deg) scale(.86)}
+#p-top-area .p-area.tier-alert .p-head-line{color:var(--alert-ink)}
+#p-top-area .p-area .p-sub{margin-top:10px}
+#public .p-left #p-top-area{order:-1}
+#p-top-area .p-area{margin-top:0}
+/* map layers panel (glass, over the map) */
+.p-layers{display:none}
+[data-view="public"] body:not([data-try="1"]) .p-layers,body[data-view="public"]:not([data-try="1"]) .p-layers{display:flex}
+.p-layers{position:absolute; top:12px; left:12px; z-index:5; flex-direction:column; gap:2px; margin:0; padding:10px 12px; min-width:0; border-radius:18px; background:color-mix(in srgb,var(--panel) 82%,transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); border:1px solid var(--edge); box-shadow:var(--shadow)}
+.p-layers legend{float:left; width:100%; padding:0 0 4px; font-size:14px; font-weight:700; color:var(--ink)}
+.p-layers label{display:flex; align-items:center; gap:10px; min-height:48px; font-size:15px; font-weight:600; color:var(--ink); cursor:pointer}
+.p-layers input{width:22px; height:22px; accent-color:var(--ink); flex:none}
+#map-wrap.v3d #lay-noah,#map-wrap.v3d #lay-noah + span{opacity:.45}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.p-layers{background:var(--panel)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.p-layers{background:var(--panel); -webkit-backdrop-filter:none; backdrop-filter:none; border-color:var(--ink)}}
+.p-layers legend button{font:inherit; color:inherit; padding:0; text-align:left; cursor:default}
+.p-pass span{display:inline-block}
+.p-pass span::first-letter{text-transform:uppercase}
+@media (min-width:701px){.p-layers legend button{pointer-events:none}}
+@media (max-width:700px){.p-layers{padding:0 12px} .p-layers legend{padding:0} .p-layers legend button{min-height:48px; cursor:pointer} .p-layers legend button::after{content:" ▾"} .p-layers.closed label{display:none} .p-layers label{font-size:14px}}
+/* one top bar on wide screens: brand, place picker and pages on the left, tools on the right */
+@media (min-width:1240px){
+  body:not([data-try="1"]) #public .p-inner{position:relative}
+  body:not([data-try="1"]) #public .p-head{min-height:68px; padding:10px 0}
+  body:not([data-try="1"]) #public .p-place{display:none}
+  body:not([data-try="1"]) #public .site-tabs{position:absolute; top:10px; left:196px; z-index:20; max-width:680px; border:0; padding:0 8px 8px; border-radius:0 0 20px 20px; background:var(--bg)}
+  body:not([data-try="1"]) #public .site-tabs.st-open{box-shadow:var(--shadow-up)}
+  body:not([data-try="1"]) #public .site-tabs .st-toggle{order:0; margin-right:8px; padding:8px 16px; background:var(--panel); box-shadow:inset 0 0 0 1px var(--edge); color:var(--ink)}
+  body:not([data-try="1"]) #public .site-tabs [data-site="home"]{order:1}
+  body:not([data-try="1"]) #public .site-tabs [data-site="access"]{margin-left:0}
 }
 /* home: the mockup's hero, three-part story and map previews */
 .hm-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; padding:48px 0 56px}
@@ -2167,6 +2217,7 @@ header{border-bottom:1px solid var(--line)}
     <figure class="p-fig" id="p-fig">
       <div id="p-figure"></div>
       <figcaption class="f-cap" id="p-fig-cap"></figcaption>
+      <ul class="p-pass" id="p-pass" aria-label="Who can pass"></ul>
       <span class="sr-only" id="p-fig-h"></span>
     </figure>
     <section class="try-panel" id="try-panel" aria-label="Try reporting" hidden>
@@ -2304,6 +2355,11 @@ header{border-bottom:1px solid var(--line)}
     <div class="map-attr">Map data © OpenStreetMap contributors · Terrain: Copernicus GLO-30 © ESA/DLR/Airbus via OpenTopography · Hazard: UP Project NOAH (ODbL)</div>
     <div class="map-note"><span class="tt" data-term="the map controls"><span class="tt-t">Map help</span>Scroll or pinch to zoom, drag to pan, and point at the water for its depth. Keys: + and − zoom, the arrow keys pan, 0 resets the view.</span></div>
     <button id="v3d-btn" class="v3d-btn" aria-pressed="false" aria-label="3D buildings view" hidden>3D</button>
+    <fieldset class="p-layers closed" id="p-layers"><legend><button type="button" id="lay-btn" aria-expanded="false" aria-controls="p-layers">Map layers</button></legend>
+      <label><input type="checkbox" id="lay-flood" checked><span>Flood depth</span></label>
+      <label><input type="checkbox" id="lay-sensors" checked><span>Sensors</span></label>
+      <label><input type="checkbox" id="lay-noah"><span>NOAH 100-year hazard</span></label>
+    </fieldset>
     <div class="v3d-nav" id="v3d-nav" role="group" aria-label="3D view direction" hidden>
       <button id="v3d-north" aria-label="Point north up"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g id="v3d-needle"><path d="M12 3l4.5 9h-9z" fill="var(--alert)"/><path d="M12 21l-4.5-9h9z" fill="var(--edge)"/></g></svg></button>
       <button id="v3d-left" aria-label="Turn the view left">↺</button>
@@ -2792,7 +2848,8 @@ function v3dPaint(){
   if(!glOn()||ROUTE!=="site"||liveSimple()){v3dSet(false);return;}
   const src=SITEGL.map.getSource("bw-flood");
   if(src&&src.play){src.play();clearTimeout(V3D.t);V3D.t=setTimeout(()=>{try{src.pause();}catch(e){}},400);}
-  V3D.marks.forEach((mk,i)=>{const s=HOUSEHOLD[i];if(s)mk.getElement().firstChild.dataset.st=s.status||"ok";});
+  V3D.marks.forEach((mk,i)=>{const s=HOUSEHOLD[i];if(s)mk.getElement().firstChild.dataset.st=s.status||"ok";mk.getElement().style.display=VIEW==="public"&&!LAY.sensors?"none":"";});
+  if(SITEGL.map.getLayer("bw-flood"))SITEGL.map.setLayoutProperty("bw-flood","visibility",VIEW==="public"&&!LAY.flood?"none":"visible");
 }
 function v3dSet(on){
   on=!!on;if(on===V3D.on)return;const m=SITEGL.map,btn=$("v3d-btn");if(on&&!v3dOK())return;
@@ -2824,12 +2881,21 @@ const v3dTurn=d=>{const m=SITEGL.map;if(!V3D.on||!m)return;m.easeTo({bearing:d==
 document.getElementById("v3d-north").addEventListener("click",()=>v3dTurn(0));document.getElementById("v3d-left").addEventListener("click",()=>v3dTurn(-45));document.getElementById("v3d-right").addEventListener("click",()=>v3dTurn(45));
 window.v3dSet=v3dSet;window.V3D=V3D;
 document.getElementById("v3d-btn").addEventListener("click",()=>v3dSet(!V3D.on));
+// The redesign's basemap is neutral grey, so the only colour on the map is the flood and the sensor status.
+function mapGrey(m){
+  let st;try{st=m.getStyle();}catch(e){return;}if(!st||!st.layers)return;
+  const g=v=>{let r,gg,b,a=1,x;if((x=/^#([0-9a-f]{3})$/i.exec(v)))[r,gg,b]=x[1].split("").map(c=>parseInt(c+c,16));else if((x=/^#([0-9a-f]{6})$/i.exec(v)))[r,gg,b]=[0,2,4].map(i=>parseInt(x[1].slice(i,i+2),16));
+    else if((x=/^rgba?\(([^)]+)\)$/i.exec(v))){const p=x[1].split(",").map(Number);[r,gg,b]=p;if(p.length>3)a=p[3];}else return null;
+    const y=Math.round(0.2126*r+0.7152*gg+0.0722*b);return `rgba(${y},${y},${y},${a})`;};
+  for(const l of st.layers){if(l.id.startsWith("bw-"))continue;const p=l.paint||{};
+    for(const k of ["background-color","fill-color","fill-outline-color","line-color","text-color","text-halo-color"]){const v=p[k];if(typeof v==="string"){const c=g(v);if(c)try{m.setPaintProperty(l.id,k,c);}catch(e){}}}}
+}
 function siteGLStart(){
   if(SITEGL.state!=="none")return;
   if(window.BW_SITE_NO_GL){SITEGL.state="off";return;}   // test hook: the flood map alone, as without WebGL
   SITEGL.state="loading";const th=curTheme(),set=countrySet();if(ROUTE==="site")busy("map:site",true);
   bwLoadMapLibre().then(lib=>bwOpenMap(lib,$("site-gl"),{bounds:siteLL(),theme:th,reduced:true,padding:0,minZoom:1,maxZoom:21,styleSet:set,interactive:false}))
-    .then(map=>{SITEGL.map=map;SITEGL.state="on";SITEGL.theme=th;SITEGL.set=set;siteGLStyle();map.on("idle",footLoad);busy("map:site",false);busyMap(map,"map:site");
+    .then(map=>{SITEGL.map=map;SITEGL.state="on";SITEGL.theme=th;SITEGL.set=set;mapGrey(map);map.on("style.load",()=>mapGrey(map));siteGLStyle();map.on("idle",footLoad);busy("map:site",false);busyMap(map,"map:site");
       $("map-wrap").classList.add("gl");syncCountryUI();applyView();drawMap();drawOverlayCanvas();},
       ()=>{SITEGL.state="off";busy("map:site",false);});
 }
@@ -2952,9 +3018,9 @@ function drawMap(){
   }
   ctx.globalAlpha=fade;
   drawStreetHighlight(ctx,P);
-  if(VIEW!=="public")ctx.drawImage(noahCv,view.ox,view.oy,W*view.sc,H*view.sc);
+  if(VIEW!=="public"||LAY.noah)ctx.drawImage(noahCv,view.ox,view.oy,W*view.sc,H*view.sc);
   // LIVE simple view: the flood layer is the SIMULATED storm — never draw it under a live answer
-  mapDrawn.flood=!liveSimple();
+  mapDrawn.flood=!liveSimple()&&(VIEW!=="public"||LAY.flood);
   if(mapDrawn.flood)ctx.drawImage(floodCv,view.ox,view.oy,W*view.sc,H*view.sc);
   ctx.globalAlpha=1;
   if(gl&&fade<1){                                // the simulated box, as the flood layer fades out
@@ -2966,6 +3032,12 @@ function drawMap(){
 // What the last draw put on the map (read by tests, like drawnReports): the simulated flood layer, how many
 // status-coloured sensor markers, and whether the picked place's neutral marker was drawn.
 const mapDrawn={flood:false,statusMarkers:0,placeMarker:false};
+// the simple view's "Map layers" switches
+const LAY={flood:true,sensors:true,noah:false};
+document.getElementById("lay-btn").addEventListener("click",e=>{const c=document.getElementById("p-layers").classList.toggle("closed");e.currentTarget.setAttribute("aria-expanded",c?"false":"true");});
+for(const k of ["flood","sensors","noah"])document.getElementById("lay-"+k).addEventListener("change",e=>{LAY[k]=e.target.checked;
+  if(k==="noah"){const b=document.querySelector('.noah-chips [data-noah="'+(LAY.noah?"100":"off")+'"]');if(b)b.click();}
+  drawMap();drawOverlayCanvas();});
 window.mapDrawn=mapDrawn;
 const liveSimple=()=>(LIVE||TRY)&&VIEW==="public";   // no simulated storm under a live or Try-tab answer
 const STATUS_COL_LIGHT={ok:"#008f68",warn:"#bd7a00",alert:"#d55e00"};
@@ -3047,6 +3119,7 @@ function drawOverlayInner(ctx){
       drawPlaceMarker(ctx,wx(w.x),wy(w.y),P,p.name);mapDrawn.placeMarker=true;}
     return;
   }
+  if(VIEW==="public"&&!LAY.sensors)return;
   for(const s of HOUSEHOLD){
     mapDrawn.statusMarkers++;
     const X=wx(s.x),Y=wy(s.y),col=STATUS_COL[s.status],R=9;
@@ -4430,6 +4503,9 @@ function renderFigure(s){
   const bikeLine=cm>=5?`${esc(L.bike)}: ${esc(L.bikeAt[bikePart(s.depth)])} · ${esc(L.bikePass[bikeIdx(s.depth)])}`:"";
   const carLine=cm>=5?`${esc(L.car)}: ${esc(L.carAt[carPart(s.depth)])} · ${esc(L.carPass?L.carPass[passIdx(s.depth)]:L.pass[passIdx(s.depth)])}`:"";
   $("fig-car-w").textContent=L.car;$("fig-bike-w").textContent=L.bike;
+  {const tone=(i,n)=>i<=0?"ok":i>=n?"alert":"warn",ic={walk:'<circle cx="13" cy="4.5" r="2"/><path d="M12 8l-3 4 3 2v6M12 8l3 3 3 1M9 20l2-4"/>',bike:'<circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l4-6h5l4 6M14 7h3l1.5 3.5"/>',car:'<path d="M3 16v-3l2-5h14l2 5v3zM5 16v2M19 16v2M3.5 12.5h17"/>'};
+   const rows=[["walk",L.walk||"Walking",L.tier[t],tone(t,3)],["bike",L.bike,L.bikePass[bikeIdx(s.depth)],tone(bikeIdx(s.depth),3)],["car",L.car,L.carPass?L.carPass[passIdx(s.depth)]:L.pass[passIdx(s.depth)],tone(passIdx(s.depth)-1,2)]];
+   $("p-pass").innerHTML=rows.map(r=>`<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[r[0]]}</svg><b>${esc(r[1])}</b><span data-tone="${r[3]}">${esc(r[2])}</span></li>`).join("");}
   $("p-fig-cap").innerHTML=`${esc(L.tier[t])} · ${fmtDepth(cm)} · ${where}<small>${[childLine,bikeLine,carLine].filter(Boolean).join(" · ")}</small>`;
   $("p-fig-h").textContent=L.figTitle;
 }
@@ -4640,10 +4716,10 @@ const ST_PLACES=["ph","tv","sjq","berkeley"],ST_WIDE=matchMedia("(min-width:700p
 document.querySelectorAll('.site-tabs').forEach(n=>{
   const t=document.createElement("button");t.type="button";t.className="st-toggle";t.textContent="Places";t.setAttribute("aria-expanded","false");
   n.insertBefore(t,n.querySelector('[data-site="ph"]'));
-  t.addEventListener("click",()=>{if(n.classList.contains("st-place")&&ST_WIDE.matches)return;const o=n.classList.toggle("st-open");t.setAttribute("aria-expanded",o?"true":"false");});
+  t.addEventListener("click",()=>{const o=n.classList.toggle("st-open");t.setAttribute("aria-expanded",o?"true":"false");});
 });
 function syncPlaces(cur){document.querySelectorAll('.site-tabs').forEach(n=>{const p=ST_PLACES.includes(cur);n.classList.toggle("st-place",p);n.classList.remove("st-open");
-  n.querySelector(".st-toggle").setAttribute("aria-expanded",p&&ST_WIDE.matches?"true":"false");});}
+  const tg=n.querySelector(".st-toggle"),b=p&&n.querySelector('[data-site="'+cur+'"]');tg.textContent=b?b.textContent:"Places";tg.setAttribute("aria-expanded","false");});}
 /* Strings for the national map, campus pages and loading: i18n/nat.json (English, and five languages drafted by
    Claude and marked _review for native-speaker review). */
 const NAT_LANGS=__NAT_I18N__;

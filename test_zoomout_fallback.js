@@ -80,7 +80,7 @@ async function wheelOut(pg){
   await wheelOut(pg);await glReady(pg);
   s=await pg.evaluate(()=>({out:siteZoomedOut,own:!!document.querySelector('#country-pins .pin-sel[data-id="upd"]')||[...document.querySelectorAll('#country-pins .pin-cluster')].some(c=>c.dataset.ids.split(",").includes("upd"))}));
   assert(s.out&&s.own,"UP Diliman zooms out too; its own pin is marked (or inside a cluster)");
-  await pg.click('.site-tabs [data-site="ph"]:visible');await pg.waitForFunction(()=>ROUTE==="ph");
+  await pg.locator('.site-tabs .st-toggle:visible').first().click();await pg.click('.site-tabs [data-site="ph"]:visible');await pg.waitForFunction(()=>ROUTE==="ph");
   await pg.goto(U+'#upd');await up(pg);
   assert(await pg.evaluate(()=>!siteZoomedOut&&document.getElementById('country').hidden),"after the national map and back, UP Diliman starts on its flood map");
   await wheelOut(pg);await glReady(pg);

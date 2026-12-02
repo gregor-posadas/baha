@@ -159,7 +159,7 @@ const U=BASE+'bahawatch_dashboard.html#tv';
   await pg.evaluate(()=>{showAnswer({answer:"oo",reason:{key:"sensor_now",vars:{name:"22 Malingap St",cm:50}},updatedAt:Date.now(),etaMin:0});});
   s=await pg.evaluate(()=>document.getElementById('p-ans-announce').textContent);
   assert(/Malingap/.test(s),"setup: announcement names the tv street before switching sites: "+s);
-  await pg.click('#public .site-tabs [data-site="berkeley"]');await pg.waitForTimeout(300);
+  await pg.click('#public  .site-tabs .st-toggle');await pg.click('#public .site-tabs [data-site="berkeley"]');await pg.waitForTimeout(300);
   s=await pg.evaluate(()=>({text:document.getElementById('p-ans-announce').textContent,pick:ANS_LANGS.en.pick,place:myPlace}));
   assert(!/Malingap/.test(s.text)&&s.text===s.pick&&s.place===null,"switching to a no-place site clears the previous site's announcement to the pick-your-place prompt: "+JSON.stringify(s));
   // ticking on the no-place site must not repeatedly rewrite the pick-your-place announcement

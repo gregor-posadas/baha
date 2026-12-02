@@ -23,12 +23,12 @@ const assert=(c,m)=>{if(!c){console.error("FAIL:",m);process.exitCode=1;}else co
   assert(s.site==="berkeley"&&s.view==="public","malformed view suffix → public view of that site");
   // clicking tabs
   await pg.goto(U+'#tv');await pg.waitForFunction(()=>document.body.dataset.ready);await pg.waitForTimeout(400);
-  await pg.click('#public .site-tabs [data-site="berkeley"]');await pg.waitForFunction(()=>document.body.dataset.ready==="berkeley");await pg.waitForTimeout(200);
+  await pg.click('#public  .site-tabs .st-toggle');await pg.click('#public .site-tabs [data-site="berkeley"]');await pg.waitForFunction(()=>document.body.dataset.ready==="berkeley");await pg.waitForTimeout(200);
   s=await pg.evaluate(()=>({site:SITE,hash:location.hash,rows:document.querySelectorAll('#p-all .p-row').length}));
   assert(s.site==="berkeley"&&s.hash==="#berkeley"&&s.rows===9,"tab click switches site and writes the hash");
   // per-site my-street memory; stale id falls back
   await pg.evaluate(()=>{localStorage.setItem("bw-street:upd","BW-UPD-04");localStorage.setItem("bw-street:tv","BW-GONE");});
-  await pg.click('#public .site-tabs [data-site="tv"]');await pg.waitForTimeout(300);
+  await pg.click('#public  .site-tabs .st-toggle');await pg.click('#public .site-tabs [data-site="tv"]');await pg.waitForTimeout(300);
   s=await pg.evaluate(()=>({my:myStreet,btn:document.getElementById("p-my-btn").textContent}));
   assert(s.my===null&&/Choose/.test(s.btn),"stale stored street id → choose again");
   await pg.goto(U+'#upd');await pg.waitForFunction(()=>document.body.dataset.ready==="upd");await pg.waitForTimeout(200);
@@ -37,11 +37,11 @@ const assert=(c,m)=>{if(!c){console.error("FAIL:",m);process.exitCode=1;}else co
   // keyboard: on a campus page the PhilDev campuses tab is selected; ArrowRight moves to Teachers Village
   s=await pg.evaluate(()=>document.querySelector('#public .site-tabs [aria-selected="true"]').dataset.site);
   assert(s==="ph","a campus page selects the 'PhilDev campuses' tab: "+s);
-  await pg.focus('#public .site-tabs [aria-selected="true"]');await pg.keyboard.press('ArrowRight');await pg.waitForTimeout(300);
+  await pg.click('#public .site-tabs .st-toggle');await pg.focus('#public .site-tabs [aria-selected="true"]');await pg.keyboard.press('ArrowRight');await pg.waitForTimeout(300);
   s=await pg.evaluate(()=>SITE);
   assert(s==="tv","ArrowRight moves to the next tab");
   // the PhilDev campuses tab opens the national map; Back returns to the site
-  await pg.click('#public .site-tabs [data-site="ph"]');await pg.waitForFunction(()=>document.body.dataset.ready==="ph");
+  await pg.click('#public  .site-tabs .st-toggle');await pg.click('#public .site-tabs [data-site="ph"]');await pg.waitForFunction(()=>document.body.dataset.ready==="ph");
   s=await pg.evaluate(()=>({route:ROUTE,sel:document.querySelector('#nat .site-tabs [aria-selected="true"]').dataset.site}));
   assert(s.route==="ph"&&s.sel==="ph","'PhilDev campuses' tab opens the national map");
   await pg.goBack();await pg.waitForFunction(()=>document.body.dataset.ready==="tv");
@@ -49,7 +49,7 @@ const assert=(c,m)=>{if(!c){console.error("FAIL:",m);process.exitCode=1;}else co
   // wording profile + units + language rules on Berkeley
   await pg.goto(U+'#tv');await pg.waitForFunction(()=>document.body.dataset.ready);await pg.waitForTimeout(300);
   await pg.selectOption('#p-lang','fil');await pg.waitForTimeout(100);
-  await pg.click('#public .site-tabs [data-site="berkeley"]');await pg.waitForTimeout(300);
+  await pg.click('#public  .site-tabs .st-toggle');await pg.click('#public .site-tabs [data-site="berkeley"]');await pg.waitForTimeout(300);
   await pg.evaluate(()=>{playing=false;for(const s of HOUSEHOLD){s.depth=0;s.rate=0;s.status="ok";}HOUSEHOLD[3].depth=0.40;HOUSEHOLD[3].status=statusOf(HOUSEHOLD[3]);computeFlood(0);renderFlood();drawMap();renderPublic();});
   s=await pg.evaluate(()=>({lang:LANG,menu:getComputedStyle(document.getElementById('p-lang')).display,
      head:document.getElementById('p-headline').textContent,row:document.querySelector('#p-all .p-row .r-pass').textContent,
@@ -64,25 +64,25 @@ const assert=(c,m)=>{if(!c){console.error("FAIL:",m);process.exitCode=1;}else co
   assert(s.noahChips==="none","no hazard chips on a site without a layer");
   s=await pg.evaluate(()=>({lg:getComputedStyle(document.querySelector('.noah-lg')).display,nh:getComputedStyle(document.getElementById('f-nh-wrap')).display}));
   assert(s.lg==="none"&&s.nh==="none","legend hazard bands and per-unit NOAH class hidden too");
-  await pg.click('#public .site-tabs [data-site="tv"]');await pg.waitForTimeout(300);
+  await pg.click('#public  .site-tabs .st-toggle');await pg.click('#public .site-tabs [data-site="tv"]');await pg.waitForTimeout(300);
   s=await pg.evaluate(()=>({lang:LANG,menu:getComputedStyle(document.getElementById('p-lang')).display}));
   assert(s.lang==="fil"&&s.menu!=="none","Teachers Village restores Filipino and shows the menu");
   // ---- final-review fix pass ----
   // picker left open across a switch
   await pg.goto(U+'#tv');await pg.waitForFunction(()=>document.body.dataset.ready);await pg.waitForTimeout(300);
   await pg.click('#p-my-btn');await pg.waitForTimeout(100);
-  await pg.click('#public .site-tabs [data-site="berkeley"]');await pg.waitForTimeout(300);
+  await pg.click('#public  .site-tabs .st-toggle');await pg.click('#public .site-tabs [data-site="berkeley"]');await pg.waitForTimeout(300);
   s=await pg.evaluate(()=>({disp:document.getElementById('p-pick').style.display,n:document.querySelectorAll('#p-pick button').length,pm:pickMode}));
   assert(s.disp==="none"&&s.n===0&&s.pm===false,"street picker closes and empties on switch");
   // story ended, then switch: the new site must play
   await pg.evaluate(()=>{tMin=T_END-1;step(0,true);step(2000,true);});
   s=await pg.evaluate(()=>playing);
   assert(s===false,"precondition: story ended pauses playback");
-  await pg.click('#public .site-tabs [data-site="tv"]');await pg.waitForTimeout(300);
+  await pg.click('#public  .site-tabs .st-toggle');await pg.click('#public .site-tabs [data-site="tv"]');await pg.waitForTimeout(300);
   s=await pg.evaluate(()=>({playing,t:tMin}));
   assert(s.playing===true&&s.t<60,"switch after the story ended restarts playback");
   // screen-reader map description names the site and profile
-  await pg.click('#public .site-tabs [data-site="berkeley"]');await pg.waitForTimeout(300);
+  await pg.click('#public  .site-tabs .st-toggle');await pg.click('#public .site-tabs [data-site="berkeley"]');await pg.waitForTimeout(300);
   s=await pg.evaluate(()=>document.getElementById('map-desc').textContent);
   assert(/UC Berkeley/.test(s)&&!/Teachers Village/.test(s)&&/path/.test(s),"map description is per site: "+s.slice(0,80));
   // Berkeley details chrome: no Philippine time zone or MMDA wording

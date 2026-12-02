@@ -100,7 +100,7 @@ const openTips=pg=>pg.evaluate(()=>[...document.querySelectorAll('.tt-p')].filte
   // San Joaquin (Mabalacat City, Pampanga), next to Teachers Village in the tabs: its own site with eight units inside the barangay
   {const ctx=await b.newContext({viewport:{width:1280,height:900}});await ctx.addInitScript(()=>{try{localStorage.setItem("bw-asked:sjq","1");}catch(e){}});
    const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));
-   await pg.goto(U+'#tv');await ready(pg,"tv");await pg.click('#public .site-tabs [data-site="sjq"]');await ready(pg,"sjq");
+   await pg.goto(U+'#tv');await ready(pg,"tv");await pg.click('#public  .site-tabs .st-toggle');await pg.click('#public .site-tabs [data-site="sjq"]');await ready(pg,"sjq");
    const s=await pg.evaluate(()=>({site:SITE,place:document.getElementById('p-place').textContent,units:HOUSEHOLD.length,ids:HOUSEHOLD.map(h=>h.id).join(),inside:DATA.sensors.every(u=>/San Joaquin/.test(u.brgy||u.bld||"")),
      sel:document.querySelector('#public .site-tabs [aria-selected=true]').dataset.site,noah:["5","25","100"].every(k=>DATA.noah&&DATA.noah[k])}));
    assert(s.site==="sjq"&&s.sel==="sjq"&&/San Joaquin/.test(s.place)&&/Mabalacat/.test(s.place),"the San Joaquin tab opens Brgy. San Joaquin, Mabalacat City: "+s.place);
