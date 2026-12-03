@@ -164,11 +164,17 @@ def main():
     res = {"version": 1, "sensors": {}, "sites": {}}
     for site, f in data_files().items():
         d = json.load(open(f, encoding="utf-8"))
-        d.pop("places", None)
-        places = build_site(site, d)
+        old = d.pop("places", None)
+        if barangays_path(site) is None and any(p.get("kind") == "barangay" for p in old or ()):
+            # the site's barangay polygons are not on this machine (cdm on the Windows PC, 2026-12-03): keep what was
+            # built where they were, rather than drop every barangay
+            places = old; d["places"] = old
+            print(site, "kept: no barangays.geojson here")
+        else:
+            places = build_site(site, d)
+            d["places"] = places
+            json.dump(d, open(f, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
         res["sites"][site] = places
-        d["places"] = places
-        json.dump(d, open(f, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
         for s in d["sensors"]:
             name = s.get("bld") or ((s.get("hn") + " " if s.get("hn") else "") + s["street"])
             res["sensors"][s["id"]] = {"site": site, "name": name, "lat": s["lat"], "lon": s["lon"]}

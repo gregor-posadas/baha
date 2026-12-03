@@ -105,7 +105,7 @@ if SEA.any(): print(f"  sea: {int(SEA.sum())} cells")
 
 # ------------------------------------------------------------------ 2. OSM
 print("2/5 osm: streets, creeks, buildings ...")
-osm=json.load(open(INPUT_OSM))
+osm=json.load(open(INPUT_OSM,encoding="utf-8"))   # named: on Windows the default is cp1252, which garbles ñ
 def clip(pts): return [(x,y) for x,y in pts if LON0-0.001<=x<=LON1+0.001 and LAT0-0.001<=y<=LAT1+0.001]
 roads=[]; waters=[]; blds=[]; addressed=[]; named=[]; name_ways={}; bridges=[]
 # Elevated roads and rail (2026-12-03): flyovers, bridges, skyways and the LRT/MRT stand above the water. They are kept
@@ -369,7 +369,17 @@ def reuse_units(prev):
     for u in prev["sensors"]:
         gx=min(int(u["x"]/W*GW),GW-1); gy=min(int(u["y"]/H*GH),GH-1)
         cell=nearest_cell(street&~SEA,gx,gy,R=40); assert cell, f"{u['id']}: no street cell near"
-        v=dict(u); v["cx"],v["cy"]=int(cell[0]),int(cell[1]); v["g"]=round(float(elev[cell[1],cell[0]]),2); out.append(v)
+        v=dict(u); v["cx"],v["cy"]=int(cell[0]),int(cell[1]); v["g"]=round(float(elev[cell[1],cell[0]]),2)
+        # a unit named after a way that is now elevated (BW-MAPUA-06, Binondo-Intramuros Bridge, 2026-12-03) takes the
+        # nearest ground street's name; its house, id and place stay. The bridge's short ground approaches keep its name in
+        # the street model, so the test is distance, not presence.
+        old=v.get("street"); dn,st=nearest_other_street(v["x"],v["y"],"") if old and not v.get("hn") else (0,None)
+        if st and st!=old and dist_to_street(v["x"],v["y"],old)>dn+10:
+            v["street"]=st
+            if v.get("short")==shortSt(old): v["short"]=shortSt(st)
+            if isinstance(v.get("bld"),str): v["bld"]=v["bld"].replace("near "+shortSt(old),"near "+shortSt(st),1)
+            print(f"  {v['id']}: {old} is elevated or gone here; now {st} ({dn:.0f} m)")
+        out.append(v)
     bfeats=json.load(open(CFG["barangays"],encoding="utf-8"))["features"]
     bgrid=grids.label_polys([f["geometry"] for f in bfeats],(LON0,LAT0,LON1,LAT1),GW,GH)
     geom=shape(json.load(open(CFG["outline"],encoding="utf-8"))["features"][0]["geometry"])
