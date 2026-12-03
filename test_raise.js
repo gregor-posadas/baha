@@ -16,6 +16,7 @@ const flat=t=>t==="none"||t==="matrix(1, 0, 0, 1, 0, 0)";
     await ctx.addInitScript(()=>{try{for(const k of ["tv","sjq"])localStorage.setItem("bw-asked:"+k,"1");}catch(e){}});
     const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));
     await pg.goto(U+'#tv');await ready(pg,"tv");
+    if(!(await pg.locator('#p-theme').isVisible()))await pg.click('#p-menu');
     const box=await pg.locator('#p-theme').boundingBox();
     await pg.mouse.move(box.x+box.width/2,box.y+box.height/2);await pg.mouse.down();await pg.waitForTimeout(350);
     const down=await tf(pg,'#p-theme');await pg.mouse.up();await pg.waitForTimeout(350);const up=await tf(pg,'#p-theme');

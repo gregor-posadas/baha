@@ -1154,36 +1154,6 @@ header{border-bottom:1px solid var(--line)}
 .hm-stop:hover{transform:translateY(-4px); box-shadow:var(--shadow-up)}}
 .hm-fig{--panel:#FFFFFF; --bg:#F5F6F8; --line:#E1E5EA; border-radius:24px; background:#FFFFFF}
 :root[data-theme="dark"] .hm-fig{background:var(--panel)}
-/* simple map view, desktop: the answer and the streets in a left panel, the map filling the right, the weather and
-   timeline as a glass bar over the map (the mockup's "Desktop · Flood map") */
-.p-col-map .p-sec{display:grid; grid-template-columns:minmax(0,1fr)}
-@media (min-width:1100px){
-  body:not([data-try="1"]) #public .p-inner{display:grid; grid-template-columns:minmax(380px,460px) minmax(0,1fr); column-gap:28px; align-content:start}
-  body:not([data-try="1"]) #public .p-inner > *{grid-column:1/-1}
-  body:not([data-try="1"]) #public .p-body{display:contents}
-  body:not([data-try="1"]) #public .p-area{grid-column:1; grid-row:7}
-  body:not([data-try="1"]) #public .p-status{grid-column:1; grid-row:8; grid-template-columns:minmax(0,1fr); border-bottom:0; padding-bottom:0}
-  body:not([data-try="1"]) #public .p-col-list{grid-column:1; grid-row:9}
-  body:not([data-try="1"]) #public .p-col-map{grid-column:2; grid-row:7/span 3; top:16px; height:calc(100vh - 116px); min-height:520px; margin-top:16px}
-  body:not([data-try="1"]) #public .p-fig{min-width:0}
-  body:not([data-try="1"]) #public .p-head-line{min-height:2.4em}
-  body:not([data-try="1"]) #public .p-sub{min-height:1.5em}
-  body:not([data-try="1"]) #public .p-col-map .p-sec{height:100%; grid-template-rows:minmax(0,1fr) auto}
-  body:not([data-try="1"]) #public #public-map{grid-row:1; grid-column:1; min-height:0}
-  body:not([data-try="1"]) #public #public-map #map-wrap{height:100%; min-height:0; margin:0; border-radius:24px}
-  body:not([data-try="1"]) #public .p-ctrl{grid-row:1; grid-column:1; align-self:end; z-index:5; margin:14px; padding:12px 14px; border-radius:20px; background:color-mix(in srgb,var(--panel) 82%,transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); border:1px solid var(--edge); box-shadow:var(--shadow-up)}
-  body:not([data-try="1"]) #public .p-maplegend{grid-row:2}
-  body:not([data-try="1"]) #public #map-wrap .map-attr{top:12px; bottom:auto; left:12px; right:auto; max-width:calc(100% - 190px)}
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#public .p-ctrl{background:var(--panel) !important}}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){#public .p-ctrl{background:var(--panel) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; border-color:var(--ink) !important}}
-/* phone: answer, then the map, then the streets as a sheet that rides up over the map's foot */
-@media (max-width:700px){
-  body:not([data-try="1"]) #public .p-body{display:flex; flex-direction:column}
-  body:not([data-try="1"]) #public #public-map #map-wrap{min-height:440px; border-radius:20px 20px 0 0}
-  body:not([data-try="1"]) #public .p-col-map{order:0}
-  body:not([data-try="1"]) #public .p-col-list{order:1; position:relative; margin:12px -8px 0; padding:6px 16px 8px; background:var(--panel); border:1px solid var(--line); border-radius:24px; box-shadow:0 -10px 28px -14px rgba(15,27,45,.28)}
-}
 /* ---- simple map view, second pass to the "Desktop · Flood map" mockup ---- */
 /* passability rows under the depth figure */
 .p-pass{list-style:none; margin:10px 0 0; padding:0; width:100%; display:flex; flex-direction:column; gap:8px}
@@ -1221,19 +1191,160 @@ header{border-bottom:1px solid var(--line)}
 .p-layers legend button{font:inherit; color:inherit; padding:0; text-align:left; cursor:default}
 .p-pass span{display:inline-block}
 .p-pass span::first-letter{text-transform:uppercase}
-@media (min-width:701px){.p-layers legend button{pointer-events:none}}
-@media (max-width:700px){.p-layers{padding:0 12px} .p-layers legend{padding:0} .p-layers legend button{min-height:48px; cursor:pointer} .p-layers legend button::after{content:" ▾"} .p-layers.closed label{display:none} .p-layers label{font-size:14px}}
-/* one top bar on wide screens: brand, place picker and pages on the left, tools on the right */
-@media (min-width:1240px){
-  body:not([data-try="1"]) #public .p-inner{position:relative}
-  body:not([data-try="1"]) #public .p-head{min-height:68px; padding:10px 0}
-  body:not([data-try="1"]) #public .p-place{display:none}
-  body:not([data-try="1"]) #public .site-tabs{position:absolute; top:10px; left:196px; z-index:20; max-width:680px; border:0; padding:0 8px 8px; border-radius:0 0 20px 20px; background:var(--bg)}
-  body:not([data-try="1"]) #public .site-tabs.st-open{box-shadow:var(--shadow-up)}
-  body:not([data-try="1"]) #public .site-tabs .st-toggle{order:0; margin-right:8px; padding:8px 16px; background:var(--panel); box-shadow:inset 0 0 0 1px var(--edge); color:var(--ink)}
-  body:not([data-try="1"]) #public .site-tabs [data-site="home"]{order:1}
-  body:not([data-try="1"]) #public .site-tabs [data-site="access"]{margin-left:0}
+.p-layers{padding:0 14px} .p-layers legend{padding:0} .p-layers legend button{min-height:48px; cursor:pointer} .p-layers legend button::after{content:" ▾"} .p-layers.closed label{display:none}
+#map-wrap > .p-maplegend{display:none}
+/* ================= simple view: the map is the page; everything else floats on it as glass =================
+   Material (after Apple's Liquid Glass, in plain CSS): a blurred, saturated backdrop; a bright inner top edge and a
+   faint inner ring for the lens edge; a hairline outer ring and a soft drop shadow for lift. The text panel is the
+   most opaque so body text keeps 4.5:1 over deep flood blue. Opaque fallbacks: no backdrop-filter, reduced
+   transparency, more contrast. */
+:root{--g64:rgba(255,255,255,.64); --g72:rgba(255,255,255,.72); --g80:rgba(255,255,255,.8); --glass:var(--g80); --glass-thin:var(--g64);
+  --glass-blur:blur(26px) saturate(1.8);
+  --glass-edge:inset 0 1px 0 rgba(255,255,255,.75), inset 0 0 0 1px rgba(255,255,255,.3), 0 0 0 1px rgba(15,27,45,.13), 0 18px 48px -14px rgba(15,27,45,.34), 0 2px 8px rgba(15,27,45,.08);
+  --fm-gap:12px; --fm-top:84px; --fm-panel:420px; --fm-peek:188px}
+:root[data-theme="dark"]{--g64:rgba(23,32,44,.64); --g72:rgba(23,32,44,.72); --g80:rgba(23,32,44,.8); --glass-edge:inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(255,255,255,.07), 0 0 0 1px rgba(0,0,0,.55), 0 18px 48px -14px rgba(0,0,0,.7)}
+.p-menu,.p-grab{display:none}
+body[data-try="1"] :is(.p-panel,.p-panel-in){display:contents}
+.p-area-v{display:none}
+body[data-view="public"]:not([data-try="1"]) :is(.p-bar,.p-panel,.p-ctrl,.p-layers,.p-maplegend,.to-country,.v3d-btn,.v3d-nav){background:var(--glass-thin); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); border:0; box-shadow:var(--glass-edge)}
+body[data-view="public"]:not([data-try="1"]) .p-panel{background:var(--glass)}
+body[data-view="public"]:not([data-try="1"]) .v3d-btn[aria-pressed="true"]{background:var(--ink); color:var(--panel)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body[data-view="public"]:not([data-try="1"]) :is(.p-bar,.p-panel,.p-ctrl,.p-layers,.p-maplegend,.to-country,.v3d-btn,.v3d-nav){background:var(--panel)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){body[data-view="public"]:not([data-try="1"]) :is(.p-bar,.p-panel,.p-ctrl,.p-layers,.p-maplegend,.to-country,.v3d-btn,.v3d-nav){background:var(--panel); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 0 0 1.5px var(--ink)}}
+/* the map fills the window */
+body[data-route="site"][data-view="public"]:not([data-try="1"]){overflow:hidden}
+body[data-view="public"]:not([data-try="1"]) #public{min-height:0; height:100vh; height:100dvh}
+body[data-view="public"]:not([data-try="1"]) #public .p-inner{max-width:none; padding:0; display:block}
+body[data-view="public"]:not([data-try="1"]) #public .p-body{display:block}
+body[data-view="public"]:not([data-try="1"]) #public .p-col-map{position:fixed; inset:0; z-index:0; top:0; margin:0; height:auto}
+body[data-view="public"]:not([data-try="1"]) #public .p-col-map .p-sec{padding:0; display:block}
+body[data-view="public"]:not([data-try="1"]) #public #public-map,body[data-view="public"]:not([data-try="1"]) #public #public-map #map-wrap{position:absolute; inset:0; height:auto; min-height:0; margin:0; border:0; border-radius:0}
+body[data-view="public"]:not([data-try="1"]) #map-wrap .map-attr{display:block; position:absolute; left:auto; right:8px; top:auto; bottom:6px; z-index:4; max-width:min(62%,560px); padding:2px 8px; border-radius:8px; font-size:12px; line-height:1.3; color:var(--ink); background:var(--g80)}
+body[data-view="public"]:not([data-try="1"]) .p-coach{display:none}
+/* top bar */
+body[data-view="public"]:not([data-try="1"]) .p-bar{position:fixed; z-index:30; top:var(--fm-gap); left:var(--fm-gap); right:var(--fm-gap); min-height:60px; padding:6px 10px 6px 14px; border-radius:30px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px}
+body[data-view="public"]:not([data-try="1"]) .p-bar .p-head{display:contents}
+body[data-view="public"]:not([data-try="1"]) .p-bar .p-head img{width:40px; height:40px; flex:none}
+body[data-view="public"]:not([data-try="1"]) .p-bar .p-name{font-size:20px; letter-spacing:-0.02em}
+body[data-view="public"]:not([data-try="1"]) .p-bar .p-place{display:none}
+body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs{flex:1 1 0; min-width:0; border:0; padding:0; margin:0 0 0 4px; column-gap:2px}
+body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs button{background:none; color:var(--ink-2); min-height:48px}
+body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent); color:var(--ink)}
+body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs .st-toggle{order:0; margin-right:6px; padding:8px 16px; color:var(--ink); background:var(--g72); box-shadow:inset 0 0 0 1px rgba(15,27,45,.16)}
+body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs [data-site="home"]{order:1}
+body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs [data-site="access"]{margin-left:0}
+body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"]){background:var(--g72); color:var(--ink); margin:2px 0 6px}
+body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"])[aria-selected="true"]{background:var(--ink); color:var(--panel)}
+body[data-view="public"]:not([data-try="1"]) .p-bar .p-tools{margin-left:auto; order:3}
+body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs{order:2}
+body[data-view="public"]:not([data-try="1"]) .p-bar #p-theme{width:48px; height:48px; padding:0; border:0; border-radius:50%}
+body[data-view="public"]:not([data-try="1"]) .p-bar .p-tools select,body[data-view="public"]:not([data-try="1"]) .p-bar .p-tools button{min-height:48px; border-radius:999px; border:0; background:var(--g72); box-shadow:inset 0 0 0 1px rgba(15,27,45,.16)}
+body[data-view="public"]:not([data-try="1"]) .p-bar .p-tools select{padding:6px 12px}
+/* the panel: one scrolling column of answer, figure, who can pass, streets */
+body[data-view="public"]:not([data-try="1"]) .p-panel{z-index:20; display:flex; flex-direction:column; overflow:hidden}
+body[data-view="public"]:not([data-try="1"]) .p-panel-in{flex:1; min-height:0; overscroll-behavior:contain; scrollbar-width:thin}
+body[data-view="public"]:not([data-try="1"]) .p-status{display:flex; flex-direction:column; gap:12px; padding:0; border:0}
+body[data-view="public"]:not([data-try="1"]) .p-left{gap:10px; max-width:none}
+body[data-view="public"]:not([data-try="1"]) .p-fig{min-width:0; padding:12px 10px 10px; border-radius:22px; background:var(--g72); box-shadow:inset 0 0 0 1px rgba(15,27,45,.07)}
+body[data-view="public"]:not([data-try="1"]) .p-fig > #p-figure svg{width:100%}
+body[data-view="public"]:not([data-try="1"]) .p-fig svg .ft{display:inline}
+body[data-view="public"]:not([data-try="1"]) .p-fig svg :is(#fig-adult-w,#fig-child-w,#fig-bike-w,#fig-car-w){font-size:18px}
+body[data-view="public"]:not([data-try="1"]) .p-fig svg text[font-size="11"][text-anchor="middle"]:not([font-weight]){display:none}
+body[data-view="public"]:not([data-try="1"]) .p-fig svg #fig-ruler text{font-size:20px}
+body[data-view="public"]:not([data-try="1"]) .p-fig svg #fig-car-ticks text,body[data-view="public"]:not([data-try="1"]) .p-fig svg #fig-bike-ticks text{font-size:16px}
+body[data-view="public"]:not([data-try="1"]) .p-fig svg #fig-ticks text{font-size:13px}
+body[data-view="public"]:not([data-try="1"]) .p-pass li{background:var(--g80); border-color:transparent; box-shadow:inset 0 0 0 1px rgba(15,27,45,.07)}
+body[data-view="public"]:not([data-try="1"]) .p-col-list{padding:0 6px}
+body[data-view="public"]:not([data-try="1"]) .p-row{border-top-color:rgba(15,27,45,.1)}
+body[data-view="public"]:not([data-try="1"]) .p-foot{margin-top:14px; border-top:1px solid rgba(15,27,45,.1)}
+body[data-view="public"]:not([data-try="1"]) .p-foot-in{grid-template-columns:minmax(0,1fr); padding:12px 6px 0}
+body[data-view="public"]:not([data-try="1"]) .p-foot .p-attr{text-align:left}
+/* the answer card */
+body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area{padding:18px 20px; border-radius:22px; border:0; background:var(--g80); box-shadow:inset 0 0 0 1px rgba(15,27,45,.07)}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area.tier-warn{background:var(--warn-bg)}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area.tier-alert{background:var(--alert-bg)}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area-v{display:flex; align-items:center; gap:14px; margin-bottom:8px; min-height:64px}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area-shape{flex:none; width:34px; height:34px; box-sizing:border-box; border:8px solid var(--ok); border-radius:50%}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .tier-warn .p-area-shape{border:0; border-radius:0; background:var(--warn); clip-path:polygon(50% 0,100% 100%,0 100%)}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .tier-alert .p-area-shape{border:0; border-radius:5px; background:var(--alert); transform:rotate(45deg) scale(.82)}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area-word{font-size:64px; line-height:1; font-weight:800; letter-spacing:-0.04em; color:var(--ok-ink)}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .tier-warn .p-area-word{color:var(--warn-ink)}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .tier-alert .p-area-word{color:var(--alert-ink)}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area-word:empty{display:none}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area .p-head-line{display:block; min-height:2.4em; font-size:21px; line-height:1.2; letter-spacing:-0.02em; color:var(--ink)}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area .p-head-line::before{display:none}
+body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area .p-sub{margin-top:4px; min-height:1.4em; font-size:15px}
+body[data-view="public"]:not([data-try="1"]) #p-bottom-area .p-head-line{font-size:17px}
+body[data-view="public"]:not([data-try="1"]) #p-bottom-area .p-upd{font-size:12px}
+body[data-view="public"]:not([data-try="1"]) .p-answer{border-radius:22px; padding:18px 20px}
+body[data-view="public"]:not([data-try="1"]) .p-answer:not([data-answer="nodata"]){border:0}
+body[data-view="public"]:not([data-try="1"]) .p-ans-word{font-size:56px; font-weight:800; letter-spacing:-0.04em; line-height:1}
+body[data-view="public"]:not([data-try="1"]) .p-ans-shape{width:32px; height:32px}
+body[data-view="public"]:not([data-try="1"]) .p-ans-row{gap:12px}
+body[data-view="public"]:not([data-try="1"]) .p-answer #p-ans-demo{border:0; padding:5px 12px; background:var(--g80); box-shadow:inset 0 0 0 1px rgba(15,27,45,.16)}
+body[data-view="public"]:not([data-try="1"]) .p-answer[data-answer="hindi"]{background:var(--g80); box-shadow:inset 0 0 0 1px rgba(15,27,45,.07)}
+body[data-view="public"]:not([data-try="1"]) .p-answer[data-answer="nodata"]:has(#p-ans-pick:not([hidden])){display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:0; border:0; background:none}
+body[data-view="public"]:not([data-try="1"]) .p-answer[data-answer="nodata"]:has(#p-ans-pick:not([hidden])) > :not(#p-ans-pick):not(#p-ans-demo):not(#p-ans-announce){display:none}
+body[data-view="public"]:not([data-try="1"]) .p-answer[data-answer="nodata"] #p-ans-demo{margin:0; border:0; padding:6px 12px; font-size:14px; background:var(--g80); box-shadow:inset 0 0 0 1px rgba(15,27,45,.16)}
+body[data-view="public"]:not([data-try="1"]) .p-answer[data-answer="nodata"] #p-ans-pick{margin:0 0 0 auto}
+/* floating map controls */
+body[data-view="public"]:not([data-try="1"]) .p-ctrl{position:absolute; z-index:6; margin:0 auto; padding:12px 16px; border-radius:26px}
+body[data-view="public"]:not([data-try="1"]) .to-country{top:var(--fm-top); right:var(--fm-gap); box-shadow:var(--glass-edge)}
+body[data-view="public"]:not([data-try="1"]) .v3d-btn{top:calc(var(--fm-top) + 58px); right:var(--fm-gap); border-radius:50%}
+body[data-view="public"]:not([data-try="1"]) .v3d-nav{top:calc(var(--fm-top) + 120px); right:var(--fm-gap); border-radius:26px}
+body[data-view="public"]:not([data-try="1"]) .v3d-nav button{border-radius:50%}
+body[data-view="public"]:not([data-try="1"]) .p-layers{top:var(--fm-top); border-radius:22px; max-width:300px}
+body[data-view="public"]:not([data-try="1"]) #map-wrap > .p-maplegend{display:flex; position:absolute; z-index:4; top:var(--fm-top); margin:0; padding:6px 18px; min-height:48px; box-sizing:border-box; align-items:center; gap:4px 16px; font-size:14px; color:var(--ink); border-radius:24px}
+body[data-view="public"]:not([data-try="1"]) .p-where{z-index:40; border:0; border-radius:28px 28px 0 0}
+body[data-view="public"]:not([data-try="1"]) .p-panel .c-bar{padding:0 8px 8px}
+.c-pick{transition-property:transform,box-shadow,background-color}
+body[data-view="public"]:not([data-try="1"]) .p-panel .c-sim{border-radius:14px; padding:8px 12px}
+@media (min-width:900px){
+  body[data-view="public"]:not([data-try="1"]) .p-panel{position:fixed; top:var(--fm-top); left:var(--fm-gap); bottom:var(--fm-gap); width:var(--fm-panel); border-radius:30px}
+  body[data-view="public"]:not([data-try="1"]) .p-panel-in{overflow-y:auto; padding:12px 12px 16px}
+  body[data-view="public"]:not([data-try="1"]) .p-ctrl{left:calc(var(--fm-panel) + 2*var(--fm-gap)); right:var(--fm-gap); bottom:44px; max-width:720px}
+  body[data-view="public"]:not([data-try="1"]) .p-layers{left:calc(var(--fm-panel) + 2*var(--fm-gap))}
+  body[data-view="public"]:not([data-try="1"]) #map-wrap > .p-maplegend{left:calc(var(--fm-panel) + 2*var(--fm-gap) + 132px); max-width:calc(100% - var(--fm-panel) - 2*var(--fm-gap) - 132px - 164px); column-gap:12px}
 }
+@media (max-width:899px){
+  :root{--fm-gap:8px; --fm-top:76px; --fm-peek:216px}
+  body[data-view="public"]:not([data-try="1"]) .p-bar{padding:6px 8px 6px 10px; border-radius:30px; align-items:flex-start}
+  body[data-view="public"]:not([data-try="1"]) .p-bar .p-head img{margin-top:4px}
+  body[data-view="public"]:not([data-try="1"]) .p-bar .p-name{display:none}
+  body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs{margin:0}
+  body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs > button[role="tab"]:not([data-site="ph"]):not([data-site="tv"]):not([data-site="sjq"]):not([data-site="berkeley"]){display:none; order:4}
+  body[data-view="public"]:not([data-try="1"]) .p-bar.open .site-tabs > button[role="tab"]:not([data-site="ph"]):not([data-site="tv"]):not([data-site="sjq"]):not([data-site="berkeley"]){display:inline-flex; align-items:center}
+  body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs .st-toggle{flex:1 1 auto; justify-content:space-between; margin:0; min-width:0; overflow:hidden; text-overflow:ellipsis}
+  body[data-view="public"]:not([data-try="1"]) .p-menu{order:4; display:inline-flex; align-items:center; justify-content:center; flex:none; width:48px; height:48px; border-radius:50%; color:var(--ink)}
+  body[data-view="public"]:not([data-try="1"]) .p-menu[aria-expanded="true"]{background:var(--ink); color:var(--panel)}
+  body[data-view="public"]:not([data-try="1"]) .p-bar .p-tools{display:none; flex-basis:100%; order:9; margin:0; padding:4px 0 6px; flex-wrap:wrap}
+  body[data-view="public"]:not([data-try="1"]) .p-bar.open .p-tools{display:flex}
+  /* bottom sheet */
+  body[data-view="public"]:not([data-try="1"]) .p-panel{position:fixed; left:0; right:0; bottom:0; height:calc(100vh - var(--fm-top) - 8px); height:calc(100dvh - var(--fm-top) - 8px); border-radius:30px 30px 0 0; transform:translateY(calc(100% - var(--fm-peek))); transition:transform var(--m300) var(--ease-out); touch-action:pan-y}
+  body[data-view="public"]:not([data-try="1"]) .p-panel.open{transform:none}
+  body[data-view="public"]:not([data-try="1"]) .p-grab{display:flex; align-items:center; justify-content:center; flex:none; width:100%; height:32px; min-height:32px; padding:0; border-radius:0; background:none; touch-action:none}
+  body[data-view="public"]:not([data-try="1"]) .p-grab{position:relative}
+  body[data-view="public"]:not([data-try="1"]) .p-grab::before{content:""; width:44px; height:5px; border-radius:3px; background:var(--edge)}
+  body[data-view="public"]:not([data-try="1"]) .p-grab::after{content:""; position:absolute; inset:-8px 0}
+  body[data-view="public"]:not([data-try="1"]) .p-panel-in{overflow:hidden; padding:0 12px calc(18px + env(safe-area-inset-bottom,0px))}
+  body[data-view="public"]:not([data-try="1"]) .p-panel.open .p-panel-in{overflow-y:auto}
+  body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area-word{font-size:52px}
+  body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area-v{min-height:52px}
+  body[data-view="public"]:not([data-try="1"]) .p-ctrl{left:var(--fm-gap); right:var(--fm-gap); bottom:calc(var(--fm-peek) + 56px); padding:8px 10px; border-radius:24px; gap:6px}
+  body[data-view="public"]:not([data-try="1"]) .p-scen-l{display:none}
+  body[data-view="public"]:not([data-try="1"]) .p-scen{flex:1 1 100%; flex-wrap:nowrap; gap:4px}
+  body[data-view="public"]:not([data-try="1"]) .p-scen button{flex:1 1 0; min-width:0; min-height:48px; padding:4px 6px; font-size:14px; line-height:1.15; white-space:normal}
+  body[data-view="public"]:not([data-try="1"]) .p-tl{flex:1 1 100%; flex-wrap:nowrap; gap:8px}
+  body[data-view="public"]:not([data-try="1"]) .p-tl .t-clock{display:flex; flex-direction:column; flex:none; line-height:1.15}
+  body[data-view="public"]:not([data-try="1"]) .p-tl .t-clock l{font-size:12px; margin:0}
+  body[data-view="public"]:not([data-try="1"]) .p-tl .scrub{flex:1 1 0; min-width:0}
+  body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area{padding:14px 16px}
+  body[data-view="public"]:not([data-try="1"]) #map-wrap > .p-maplegend{left:var(--fm-gap); top:calc(var(--fm-top) + 204px); flex-direction:column; align-items:flex-start; padding:10px 14px; border-radius:20px}
+  body[data-view="public"]:not([data-try="1"]) #map-wrap > .p-layers.closed ~ .p-maplegend{display:none}
+  body[data-view="public"]:not([data-try="1"]) #map-wrap .map-attr{bottom:calc(var(--fm-peek) + 4px); max-width:calc(100% - 16px)}
+  body[data-view="public"]:not([data-try="1"]) .p-layers{left:var(--fm-gap)}
+}
+@media (prefers-reduced-motion:reduce){body[data-view="public"]:not([data-try="1"]) .p-panel{transition:none}}
 /* home: the mockup's hero, three-part story and map previews */
 .hm-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; padding:48px 0 56px}
 .hm-eyebrow{display:flex; align-items:center; gap:12px; font-size:14px; font-weight:600; color:var(--ink-2); margin:0 0 20px}
@@ -2141,6 +2252,7 @@ header{border-bottom:1px solid var(--line)}
 </section>
 <section id="public" aria-label="Flood status">
  <div class="p-inner">
+  <div class="p-bar" id="p-bar">
   <div class="p-head">
     <img src="data:image/png;base64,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" alt="BahaWatch logo">
     <div><div class="p-name">BahaWatch</div><div class="p-place" id="p-place">Teachers Village, Quezon City</div></div>
@@ -2162,12 +2274,11 @@ header{border-bottom:1px solid var(--line)}
   <button role="tab" data-site="about" aria-selected="false">About</button>
   <button role="tab" data-site="access" aria-selected="false">Accessibility</button>
 </nav>
-<div class="c-bar" data-cbar hidden>
-  <a href="#ph" class="c-back"></a><span aria-hidden="true">·</span><button class="c-pick"></button>
-  <p class="c-sim"></p>
-</div>
+  <button class="p-menu" id="p-menu" aria-expanded="false" aria-controls="p-bar" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
   <p class="try-sim" id="try-sim" hidden></p>
   <div class="p-area" id="p-area" role="status" aria-live="polite">
+    <div class="p-area-v"><span class="p-area-shape" aria-hidden="true"></span><span class="p-area-word" id="p-area-word"></span></div>
     <h1 class="p-head-line" id="p-headline">—</h1>
     <div class="p-sub" id="p-subline"></div>
     <div class="p-upd" id="p-updated"></div>
@@ -2181,7 +2292,13 @@ header{border-bottom:1px solid var(--line)}
     <p class="p-where-msg" id="p-where-msg" role="status" aria-live="polite"></p>
     <div class="p-where-list" id="p-where-list" hidden></div>
   </div>
-  <div class="p-review" id="p-review"></div>
+  <div class="p-panel" id="p-panel" role="region" aria-label="Flood answer">
+   <button class="p-grab" id="p-grab" aria-expanded="false" aria-controls="p-panel-in" aria-label="Show more"></button>
+   <div class="p-panel-in" id="p-panel-in">
+<div class="c-bar" data-cbar hidden>
+  <a href="#ph" class="c-back"></a><span aria-hidden="true">·</span><button class="c-pick"></button>
+  <p class="c-sim"></p>
+</div>
   <div class="p-status" id="p-status">
     <div class="p-left">
       <section class="p-answer" id="p-answer" data-answer="nodata" aria-labelledby="p-ans-q">
@@ -2232,7 +2349,6 @@ header{border-bottom:1px solid var(--line)}
       <div class="try-log"><h2 id="try-log-h"></h2><ul id="try-log"></ul></div>
     </section>
   </div>
-  <div class="p-body">
     <div class="p-col-list" id="p-col-list">
       <div class="p-sec">
         <div class="p-sec-h"><h2 id="p-my-h">My street</h2><button class="p-link" id="p-my-btn" aria-controls="p-pick">Choose my street</button></div>
@@ -2245,6 +2361,14 @@ header{border-bottom:1px solid var(--line)}
       </div>
       <div id="p-bottom-area"></div>
     </div>
+  <div class="p-review" id="p-review"></div>
+  <footer class="p-foot"><div class="p-foot-in">
+    <div><b id="p-demo"></b> <span id="p-emerg"></span></div>
+    <div class="p-attr" id="p-attr">Map data © OpenStreetMap contributors · Terrain: Copernicus GLO-30 © ESA · Hazard reference: UP Project NOAH</div>
+  </div></footer>
+   </div>
+  </div>
+  <div class="p-body">
     <div class="p-col-map">
       <div class="p-sec">
         <div class="p-ctrl">
@@ -2267,10 +2391,6 @@ header{border-bottom:1px solid var(--line)}
     </div>
   </div>
  </div>
-  <footer class="p-foot"><div class="p-foot-in">
-    <div><b id="p-demo"></b> <span id="p-emerg"></span></div>
-    <div class="p-attr" id="p-attr">Map data © OpenStreetMap contributors · Terrain: Copernicus GLO-30 © ESA · Hazard reference: UP Project NOAH</div>
-  </div></footer>
 </section>
 
 <header>
@@ -2781,6 +2901,8 @@ function applyView(){
   const hw=view.w/2/view.sc,hh=view.h/2/view.sc;
   if(glOn()){                                    // one map: pan anywhere in the country, within reason
     const r=W*2500;ZOOM.cx=Math.max(-r,Math.min(W+r,ZOOM.cx));ZOOM.cy=Math.max(-r,Math.min(H+r,ZOOM.cy));
+  }else if(fullMap()){                           // floating panels cover the edges, so the box may sit off-centre
+    ZOOM.cx=Math.max(W/2-hw,Math.min(W/2+hw,ZOOM.cx));ZOOM.cy=Math.max(H/2-hh,Math.min(H/2+hh,ZOOM.cy));
   }else{
   ZOOM.cx=(W*view.sc<=view.w)?W/2:Math.max(hw,Math.min(W-hw,ZOOM.cx));
   ZOOM.cy=(H*view.sc<=view.h)?H/2:Math.max(hh,Math.min(H-hh,ZOOM.cy));
@@ -2863,6 +2985,7 @@ function v3dSet(on){
       paint:{"fill-extrusion-color":dark?"#4A5568":"#E3E7ED","fill-extrusion-height":["coalesce",["get","height"],8],"fill-extrusion-base":0,"fill-extrusion-opacity":0.88}},before);
     V3D_H.forEach(h=>{if(m[h])m[h].enable();});if(m.touchZoomRotate)m.touchZoomRotate.enableRotation();
     if(!V3D.hooked){V3D.hooked=1;m.on("rotate",v3dNeedle);}
+    {const I=viewInset();m.setPadding({left:I.l,right:I.r,top:I.t,bottom:I.b});}
     m.easeTo({pitch:55,bearing:-20,zoom:m.getZoom()+0.5,duration:reducedMotion?0:300});
     bwLoadMapLibre().then(lib=>{if(!V3D.on)return;const bb=DATA.bbox;
       V3D.marks=HOUSEHOLD.map(s=>{const el=document.createElement("div"),sh=document.createElement("i"),lb=document.createElement("span");el.className="v3d-mk";sh.className="v3d-m";sh.dataset.st=s.status||"ok";
@@ -2872,7 +2995,7 @@ function v3dSet(on){
   }else{
     V3D.marks.forEach(k=>k.remove());V3D.marks=[];clearTimeout(V3D.t);
     try{if(m.getLayer("bw-3d"))m.removeLayer("bw-3d");if(m.getLayer("bw-flood"))m.removeLayer("bw-flood");if(m.getSource("bw-flood"))m.removeSource("bw-flood");}catch(e){}
-    V3D_H.forEach(h=>{if(m[h])m[h].disable();});m.stop();m.jumpTo({pitch:0,bearing:0});
+    V3D_H.forEach(h=>{if(m[h])m[h].disable();});m.stop();m.setPadding({left:0,right:0,top:0,bottom:0});m.jumpTo({pitch:0,bearing:0});
     applyView();drawMap();drawOverlayCanvas();
   }
 }
@@ -2884,18 +3007,26 @@ document.getElementById("v3d-btn").addEventListener("click",()=>v3dSet(!V3D.on))
 // The redesign's basemap is neutral grey, so the only colour on the map is the flood and the sensor status.
 function mapGrey(m){
   let st;try{st=m.getStyle();}catch(e){return;}if(!st||!st.layers)return;
-  const g=v=>{let r,gg,b,a=1,x;if((x=/^#([0-9a-f]{3})$/i.exec(v)))[r,gg,b]=x[1].split("").map(c=>parseInt(c+c,16));else if((x=/^#([0-9a-f]{6})$/i.exec(v)))[r,gg,b]=[0,2,4].map(i=>parseInt(x[1].slice(i,i+2),16));
-    else if((x=/^rgba?\(([^)]+)\)$/i.exec(v))){const p=x[1].split(",").map(Number);[r,gg,b]=p;if(p.length>3)a=p[3];}else return null;
-    const y=Math.round(0.2126*r+0.7152*gg+0.0722*b);return `rgba(${y},${y},${y},${a})`;};
+  const lum=(r,gg,b,a)=>{const y=Math.round(0.2126*r+0.7152*gg+0.0722*b);return `rgba(${y},${y},${y},${a})`;};
+  const g=v=>{let x;
+    if((x=/^#([0-9a-f]{3})$/i.exec(v))){const c=x[1].split("").map(h=>parseInt(h+h,16));return lum(c[0],c[1],c[2],1);}
+    if((x=/^#([0-9a-f]{6})$/i.exec(v))){const c=[0,2,4].map(i=>parseInt(x[1].slice(i,i+2),16));return lum(c[0],c[1],c[2],1);}
+    if((x=/^rgba?\(([^)]+)\)$/i.exec(v))){const p=x[1].split(/[,\s\/]+/).filter(Boolean).map(parseFloat);if(p.length<3||p.some(isNaN))return null;return lum(p[0],p[1],p[2],p.length>3?p[3]:1);}
+    if((x=/^hsla?\(([^)]+)\)$/i.exec(v))){const p=x[1].split(/[,\s\/]+/).filter(Boolean).map(parseFloat);if(p.length<3||p.some(isNaN))return null;
+      const h=((p[0]%360)+360)%360/360,s=p[1]/100,l=p[2]/100,q=l<0.5?l*(1+s):l+s-l*s,pp=2*l-q,f=tt=>{tt=(tt+1)%1;return tt<1/6?pp+(q-pp)*6*tt:tt<1/2?q:tt<2/3?pp+(q-pp)*(2/3-tt)*6:pp;};
+      return lum(f(h+1/3)*255,f(h)*255,f(h-1/3)*255,p.length>3?p[3]:1);}
+    return null;};
+  const conv=v=>typeof v==="string"?(g(v)||v):Array.isArray(v)?v.map(conv):(v&&typeof v==="object")?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,conv(x)])):v;
   for(const l of st.layers){if(l.id.startsWith("bw-"))continue;const p=l.paint||{};
-    for(const k of ["background-color","fill-color","fill-outline-color","line-color","text-color","text-halo-color"]){const v=p[k];if(typeof v==="string"){const c=g(v);if(c)try{m.setPaintProperty(l.id,k,c);}catch(e){}}}}
+    for(const k of ["background-color","fill-color","fill-outline-color","line-color","text-color","text-halo-color"]){const v=p[k];if(v==null)continue;
+      const c=conv(v);if(JSON.stringify(c)!==JSON.stringify(v))try{m.setPaintProperty(l.id,k,c);}catch(e){}}}
 }
 function siteGLStart(){
   if(SITEGL.state!=="none")return;
   if(window.BW_SITE_NO_GL){SITEGL.state="off";return;}   // test hook: the flood map alone, as without WebGL
   SITEGL.state="loading";const th=curTheme(),set=countrySet();if(ROUTE==="site")busy("map:site",true);
   bwLoadMapLibre().then(lib=>bwOpenMap(lib,$("site-gl"),{bounds:siteLL(),theme:th,reduced:true,padding:0,minZoom:1,maxZoom:21,styleSet:set,interactive:false}))
-    .then(map=>{SITEGL.map=map;SITEGL.state="on";SITEGL.theme=th;SITEGL.set=set;mapGrey(map);map.on("style.load",()=>mapGrey(map));siteGLStyle();map.on("idle",footLoad);busy("map:site",false);busyMap(map,"map:site");
+    .then(map=>{SITEGL.map=map;SITEGL.state="on";SITEGL.theme=th;SITEGL.set=set;{let dirty=true;const run=()=>{if(dirty&&map.isStyleLoaded()){dirty=false;mapGrey(map);}};map.on("styledata",()=>{dirty=true;});map.on("idle",run);run();}siteGLStyle();if(fitUntouched())fitSensors();map.on("idle",footLoad);busy("map:site",false);busyMap(map,"map:site");
       $("map-wrap").classList.add("gl");syncCountryUI();applyView();drawMap();drawOverlayCanvas();},
       ()=>{SITEGL.state="off";busy("map:site",false);});
 }
@@ -2937,6 +3068,17 @@ document.getElementById("site-pins").addEventListener("click",e=>{
   const w=lonLatToWorld(lon,lat);animZoom(ZOOM.z*6,w.x,w.y,700);
 });
 document.getElementById("site-pins").addEventListener("wheel",e=>{e.preventDefault();const r=ovCv.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*0.0016),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+// Full-screen map: how much of each edge the floating bar, panel and timeline cover (px). Zero in every other layout.
+const fullMap=()=>document.body.dataset.view==="public"&&document.body.dataset.try!=="1";
+function viewInset(){
+  if(!fullMap())return {l:0,r:0,t:0,b:0};
+  const wide=innerWidth>=900,bar=document.getElementById("p-bar").getBoundingClientRect(),t=(bar.height?Math.min(bar.bottom,90):72)+8;
+  const c=document.querySelector("#public .p-ctrl").getBoundingClientRect(),b=c.height&&view.h?Math.max(40,view.h-c.top+10):(wide?150:380);
+  if(wide){const p=document.getElementById("p-panel").getBoundingClientRect();return {l:(p.width?p.right:432)+12,r:76,t:t+56,b};}
+  return {l:0,r:60,t:t+52,b:Math.min(view.h*0.62,b)};
+}
+const fitUntouched=()=>fullMap()&&!!FITZ&&!(window.V3D&&V3D.on)&&Math.abs(ZOOM.z-FITZ.z)<1e-6&&Math.abs(ZOOM.cx-FITZ.cx)<1e-6&&Math.abs(ZOOM.cy-FITZ.cy)<1e-6;
+let FITZ=null;   // the camera the last fit set; an untouched camera is refitted when the map box changes
 function fitSensors(){
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   const grow=(x,y)=>{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;};
@@ -2946,9 +3088,11 @@ function fitSensors(){
   // world height as a result, so a fixed padY alone can crop a named street that runs past it (fix round 1)
   for(const r of DATA.roads)if(streets.has(r.n))for(const p of r.p)grow(p[0],p[1]);
   const padX=210,padY=70;x0-=padX;x1+=padX;y0-=padY;y1+=padY;
-  const fit=Math.min(view.w/W,view.h/H);
-  const z=Math.min(view.w/(x1-x0),view.h/(y1-y0))/fit;
-  zoomTo((x0+x1)/2,(y0+y1)/2,Math.max(ZOOM.min,Math.min(z,3.5)));   // never opens zoomed out past the simulated box
+  const fit=Math.min(view.w/W,view.h/H),I=viewInset();
+  const uw=Math.max(140,view.w-I.l-I.r),uh=Math.max(140,view.h-I.t-I.b);
+  const z=Math.max(ZOOM.min,Math.min(Math.min(uw/(x1-x0),uh/(y1-y0))/fit,3.5)),sc=fit*z;
+  zoomTo((x0+x1)/2-(I.l-I.r)/2/sc,(y0+y1)/2-(I.t-I.b)/2/sc,z);
+  FITZ={z:ZOOM.z,cx:ZOOM.cx,cy:ZOOM.cy};   // never opens zoomed out past the simulated box
 }
 function resetView(){if(TRY&&VIEW==="public"){const h=HOUSEHOLD.find(s=>s.id===TRY_SENSOR);if(h&&view.w){zoomTo(h.x,h.y,tryZoom());return;}}if(VIEW==="public"&&view.w){fitSensors();return;}ZOOM.z=1;ZOOM.cx=W/2;ZOOM.cy=H/2;applyView();drawMap();}
 function resize(){
@@ -2958,6 +3102,7 @@ function resize(){
   for(const c of[mapCv,ovCv]){c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);}
   Object.assign(view,{dpr,w:cw,h:ch});
   if(SITEGL.map)SITEGL.map.resize();
+  if(fitUntouched()){fitSensors();return;}
   applyView();
   drawMap();
 }
@@ -3032,6 +3177,21 @@ function drawMap(){
 // What the last draw put on the map (read by tests, like drawnReports): the simulated flood layer, how many
 // status-coloured sensor markers, and whether the picked place's neutral marker was drawn.
 const mapDrawn={flood:false,statusMarkers:0,placeMarker:false};
+// full-map layout: the legend lives with the layer switches; the phone sheet and the phone menu open and close
+{const lg=document.querySelector(".p-maplegend"),fs=document.getElementById("p-layers");if(lg&&fs)fs.after(lg);
+ const pn=document.getElementById("p-panel"),gr=document.getElementById("p-grab"),setSheet=o=>{pn.classList.toggle("open",o);gr.setAttribute("aria-expanded",o?"true":"false");gr.setAttribute("aria-label",o?"Show the map":"Show more");};
+ let y0=null,moved=false;
+ gr.addEventListener("click",()=>{if(!moved)setSheet(!pn.classList.contains("open"));moved=false;});
+ pn.addEventListener("pointerdown",e=>{if(innerWidth<900&&(e.target===gr||!pn.classList.contains("open"))){y0=e.clientY;moved=false;}});
+ window.addEventListener("pointerup",e=>{if(y0==null)return;const d=e.clientY-y0;y0=null;if(Math.abs(d)>36){moved=e.target===gr;setSheet(d<0);}});
+ document.getElementById("p-panel-in").addEventListener("focusin",()=>{if(innerWidth<900&&!pn.classList.contains("open")&&document.querySelector(":focus-visible"))setSheet(true);});
+ const bar=document.getElementById("p-bar"),mb=document.getElementById("p-menu");
+ const setMenu=o=>{bar.classList.toggle("open",o);mb.setAttribute("aria-expanded",o?"true":"false");};
+ mb.addEventListener("click",()=>setMenu(!bar.classList.contains("open")));
+ window.addEventListener("hashchange",()=>setMenu(false));
+ bar.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b!==mb&&!b.classList.contains("st-toggle")&&b.id!=="p-theme")setMenu(false);});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bar.classList.contains("open")){setMenu(false);mb.focus();}});
+ window.bwSheet=setSheet;}
 // the simple view's "Map layers" switches
 const LAY={flood:true,sensors:true,noah:false};
 document.getElementById("lay-btn").addEventListener("click",e=>{const c=document.getElementById("p-layers").classList.toggle("closed");e.currentTarget.setAttribute("aria-expanded",c?"false":"true");});
@@ -4523,6 +4683,7 @@ function renderPublic(){
   st.className="p-status "+cls;
   $("p-area").className="p-area "+cls;                // the tier class travels with #p-area, which JS relocates
   $("p-headline").textContent=head;$("p-subline").textContent=sub;
+  $("p-area-word").textContent=wet.length?A().word.oo:"";   // "Oo" only when a sensor measures water now; a dry area makes no forecast
   $("p-updated").textContent=L.updated(clockStr(tMin))+" · "+L.sim;
   const mine=HOUSEHOLD.find(s=>s.id===myStreet);
   $("p-my-h").textContent=L.my;
@@ -4710,7 +4871,6 @@ document.querySelectorAll('.site-tabs [role="tab"]').forEach(b=>{
     if(j<0)return;e.preventDefault();tabs[j].click();tabs[j].focus();
   });
 });
-{const l=document.getElementById("p-col-list"),m=document.querySelector("#public .p-col-map");if(l&&m)l.parentNode.insertBefore(m,l);}
 /* "Places" opens the row of demo places. On a place page the row stays open, so it doubles as the place switcher. */
 const ST_PLACES=["ph","tv","sjq","berkeley"],ST_WIDE=matchMedia("(min-width:700px)");
 document.querySelectorAll('.site-tabs').forEach(n=>{

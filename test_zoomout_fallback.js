@@ -104,7 +104,7 @@ async function wheelOut(pg){
     const p=await c.newPage();await p.goto(U+'#tv');await up(p);
     // "Whole country" covers none of the flood map's own chrome (the coach note, zoom, legend, notes), in either view
     for(const v of ["public","details"]){
-      if(v==="details"){await p.click('#p-details');await p.waitForTimeout(300);}
+      if(v==="details"){if(!(await p.locator('#p-details').isVisible()))await p.click('#p-menu');await p.click('#p-details');await p.waitForTimeout(300);}
       const hits=await p.evaluate(()=>{const t=document.getElementById('to-country').getBoundingClientRect();
         return [...document.querySelectorAll('#map-wrap > *:not(#to-country):not(#country):not(canvas):not(#map-tooltip):not(.sr-only):not(#site-gl):not(#site-pins)')]
           .filter(e=>e.getClientRects().length&&getComputedStyle(e).display!=="none"&&getComputedStyle(e).visibility!=="hidden")

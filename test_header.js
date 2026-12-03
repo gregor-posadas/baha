@@ -17,11 +17,13 @@ const U=BASE+'bahawatch_dashboard.html';
       await pg.goto(U+h);await pg.waitForFunction(()=>document.body.dataset.ready,null,{timeout:15000});await pg.waitForTimeout(h==='#tv/details'?800:300);
       const s=await pg.evaluate(()=>{
         const name=[...document.querySelectorAll('.p-name,.brand-name')].find(e=>e.offsetParent&&e.textContent.trim()==="BahaWatch");
-        if(!name)return null;
+        if(!name){const bar=document.querySelector('#public .p-bar'),lg=bar&&bar.getClientRects().length&&bar.querySelector('img');
+          return lg?{phoneBar:true,logo:lg.complete&&lg.naturalWidth>0&&lg.getBoundingClientRect().width>=32,picker:bar.querySelector('.st-toggle').getClientRects().length>0}:null;}
         const top=name.closest('.nat-top,.p-head,header');const cs=getComputedStyle(name),tb=getComputedStyle(top);
         const logo=top.querySelector('img');
         return {size:cs.fontSize,weight:cs.fontWeight,rule:tb.borderBottomWidth+" "+tb.borderBottomStyle+" "+tb.borderBottomColor,logo:!!(logo&&logo.complete&&logo.naturalWidth>0&&logo.getBoundingClientRect().width>=32)};});
       seen.push((h||'#home')+": "+JSON.stringify(s));
+      if(s&&s.phoneBar){assert(w<900&&s.logo&&s.picker,`${w} ${h}: the phone map bar shows the logo and the place picker: ${JSON.stringify(s)}`);continue;}
       assert(s&&s.size==="20px"&&s.weight==="700",`${w} ${h||'#home'}: "BahaWatch" is 20 px bold: ${JSON.stringify(s)}`);
       assert(s&&/^1px solid/.test(s.rule),`${w} ${h||'#home'}: a hairline rule closes the top of the page: ${s&&s.rule}`);
       assert(s&&s.logo,`${w} ${h||'#home'}: the logo sits beside the name`);
