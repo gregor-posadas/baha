@@ -472,7 +472,7 @@ body[data-route]:not([data-route="site"]) > :is(#public,header,nav.site-tabs,#d-
 :root{--pin-suc:#385F96; --pin-luc:#CF5921; --pin-pvt:#800000}
 :root[data-theme="dark"]{--pin-suc:#7FA8E0; --pin-luc:#F08A4B; --pin-pvt:#F2F2F2}
 /* the sea: a grey blue kept ΔE2000 ≥ 15 from the flood blues, the NOAH purples and the creek blue (plan ruling 2) */
-:root{--sea:#cfe3f2} :root[data-theme="dark"]{--sea:#1f2c35}
+:root{--sea:#cfe3f2} :root[data-theme="dark"]{--sea:#15273A}
 .sea-sw{display:inline-block; flex:none; width:18px; height:10px; background:var(--sea); border:1px solid var(--ink-2); border-radius:2px; vertical-align:middle}
 .nat-inner{margin:0; padding:14px 24px 16px}
 .nat-top{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:0 0 10px; border-bottom:3px solid var(--ink)}
@@ -3594,13 +3594,14 @@ function mapGrey(m){
    creeks drawn stronger and named; barangay names; and the civic places people look for in a flood (schools,
    hospitals, barangay and town halls, police, fire stations) from OpenStreetMap via OpenFreeMap, as small grey dots
    from zoom 16. A soft terrain relief was tried and left out: it distracted. Colour stays for meaning. */
-var MAPLOOK={key:""};
+// any of our MapLibre maps: restyle after each style load, once the map is idle (a theme switch reloads the style)
+function mapStyleOn(map){let dirty=true;const run=()=>{if(dirty&&map.isStyleLoaded()){dirty=false;mapGrey(map);}};map.on("styledata",()=>{dirty=true;});map.on("idle",run);run();}
 const ROAD_W={minor:[12,0.4,15,1.8,18,7],"minor-casing":[12,1.2,15,3,18,8.6],mid:[9,0.8,14,3.2,18,15],"mid-casing":[9,1.8,14,5,18,17.5],
   major:[4,0.8,14,4.6,18,20],"major-casing":[4,2,14,7,18,23]};
 function mapLook(m){
-  if(!m||m!==SITEGL.map||!DATA)return;
+  if(!m)return;
   let st;try{st=m.getStyle();}catch(e){return;}if(!st||!st.layers)return;
-  const dark=curTheme()==="dark",key=[dark,SITE].join("|");
+  const site=m===SITEGL.map&&!!DATA,dark=curTheme()==="dark",key=[dark,site&&SITE].join("|");
   const put=(kind,id,k,v)=>{let cur;try{cur=kind==="p"?m.getPaintProperty(id,k):m.getLayoutProperty(id,k);}catch(e){return;}
     if(JSON.stringify(cur)!==JSON.stringify(v))try{kind==="p"?m.setPaintProperty(id,k,v):m.setLayoutProperty(id,k,v);}catch(e){}};
   for(const l of st.layers){
@@ -3609,11 +3610,12 @@ function mapLook(m){
     else if(/^road-label/.test(l.id)){put("l",l.id,"text-size",["match",["get","class"],["motorway","trunk","primary","major","secondary","tertiary","mid"],13.5,11.5]);put("p",l.id,"text-halo-width",2);}
     else if(/^waterway/.test(l.id))put("p",l.id,"line-width",["interpolate",["exponential",1.5],["zoom"],12,1.6,18,8]);
   }
-  if(key===MAPLOOK.key&&m.getLayer("bw-look-brgy"))return;
-  MAPLOOK.key=key;
+  if(key===m._bwLook&&m.getLayer("bw-look-poi"+(navigator.webdriver?"x":"")))return;   // the national map has no barangay layer
+  m._bwLook=key;
   for(const id of ["bw-look-poi-label","bw-look-poi","bw-look-brgy","bw-look-creek"])if(m.getLayer(id))m.removeLayer(id);
   if(m.getSource("bw-look-brgy-src"))m.removeSource("bw-look-brgy-src");
-  const b=DATA.bbox,ink2=dark?"#A9B4C2":"#5B6573",halo=dark?"#1A2028":"#F6F4F0",sym=st.layers.find(l=>l.type==="symbol");
+  const ink2=dark?"#A9B4C2":"#5B6573",halo=dark?"#1A2028":"#F6F4F0",sym=st.layers.find(l=>l.type==="symbol");
+  if(site){const b=DATA.bbox;
   if(m.getSource("site-"+SITE))m.addLayer({id:"bw-look-creek",type:"symbol",source:"site-"+SITE,"source-layer":"waterways",minzoom:14,filter:["has","name"],
     layout:{"symbol-placement":"line","text-field":["get","name"],"text-font":["Atkinson Hyperlegible Next Regular"],"text-size":12,"text-letter-spacing":0.04,"symbol-spacing":420},
     paint:{"text-color":dark?"#8CC3EA":"#2C6A9C","text-halo-color":halo,"text-halo-width":2}},sym&&sym.id);
@@ -3621,7 +3623,7 @@ function mapLook(m){
   m.addSource("bw-look-brgy-src",{type:"geojson",data:{type:"FeatureCollection",features:br.map(p=>({type:"Feature",properties:{name:p.name},geometry:{type:"Point",coordinates:[p.lon,p.lat]}}))}});
   m.addLayer({id:"bw-look-brgy",type:"symbol",source:"bw-look-brgy-src",minzoom:13,
     layout:{"text-field":["get","name"],"text-font":["Atkinson Hyperlegible Next Medium"],"text-size":11,"text-transform":"uppercase","text-letter-spacing":0.16,"text-max-width":8},
-    paint:{"text-color":dark?"#7F8A99":"#8A919B","text-halo-color":halo,"text-halo-width":2}});
+    paint:{"text-color":dark?"#7F8A99":"#8A919B","text-halo-color":halo,"text-halo-width":2}});}
   // civic places: from the world style's own source on UC Berkeley, else OpenFreeMap's; skipped under automation,
   // where the test server can't reach OpenFreeMap
   if(navigator.webdriver)return;
@@ -3639,7 +3641,7 @@ function siteGLStart(){
   if(window.BW_SITE_NO_GL){SITEGL.state="off";return;}   // test hook: the flood map alone, as without WebGL
   SITEGL.state="loading";const th=curTheme(),set=countrySet();if(ROUTE==="site")busy("map:site",true);
   bwLoadMapLibre().then(lib=>bwOpenMap(lib,$("site-gl"),{bounds:siteLL(),theme:th,reduced:true,padding:0,minZoom:1,maxZoom:21,styleSet:set,interactive:false}))
-    .then(map=>{SITEGL.map=map;SITEGL.state="on";SITEGL.theme=th;SITEGL.set=set;{let dirty=true;const run=()=>{if(dirty&&map.isStyleLoaded()){dirty=false;mapGrey(map);}};map.on("styledata",()=>{dirty=true;});map.on("idle",run);run();}siteGLStyle();if(fitUntouched())fitSensors();map.on("idle",footLoad);busy("map:site",false);busyMap(map,"map:site");
+    .then(map=>{SITEGL.map=map;SITEGL.state="on";SITEGL.theme=th;SITEGL.set=set;mapStyleOn(map);siteGLStyle();if(fitUntouched())fitSensors();map.on("idle",footLoad);busy("map:site",false);busyMap(map,"map:site");
       $("map-wrap").classList.add("gl");syncCountryUI();applyView();drawMap();drawOverlayCanvas();},
       ()=>{SITEGL.state="off";busy("map:site",false);});
 }
@@ -6176,7 +6178,7 @@ function natGLStart(){
   // on a touch screen one finger scrolls the page past the map (it sits above the list on a phone); two fingers move it
   bwLoadMapLibre().then(lib=>bwOpenMap(lib,$("nat-gl"),{bounds:PH_BOUNDS,theme:th,reduced:reducedMotion,padding:24,minZoom:3,
     cooperativeGestures:matchMedia("(pointer: coarse)").matches,locale:bwCoopLocale(NL().coop)}))
-    .then(map=>{NATGL.map=map;NATGL.state="on";NATGL.theme=th;busy("map:nat",false);busyMap(map,"map:nat");document.body.dataset.natgl="1";$("nat-credit").hidden=false;nsimSync();
+    .then(map=>{NATGL.map=map;NATGL.state="on";NATGL.theme=th;mapStyleOn(map);busy("map:nat",false);busyMap(map,"map:nat");document.body.dataset.natgl="1";$("nat-credit").hidden=false;nsimSync();
       NATGL.refit=ROUTE!=="ph"||!natBox().clientWidth;              // opened out of sight: its zoom is for a 0-size box
       if(curTheme()!==th){map.setStyle(bwStyleUrl(curTheme()));NATGL.theme=curTheme();}   // switched while it loaded
       bwSetLocale(map,bwCoopLocale(NL().coop));                     // the language may have changed while it loaded
