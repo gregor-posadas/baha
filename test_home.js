@@ -1,4 +1,5 @@
-// The homepage (2026-09-30, Gregor; reworked the same night): a plain link opens it. Why BahaWatch exists (with
+// The homepage (2026-09-30, Gregor; reworked the same night; split into a landing page with three doors on
+// 2026-12-03: #home/communities, #home/institutions, #home/how): a plain link opens it. Why BahaWatch exists (with
 // references), how it works (five stops and a side-view-to-map figure, always moving unless motion is reduced), raised
 // explore cards that sink when pressed, the team with LinkedIn, collaborators and a call to partner, the timeline, and
 // one contact (Noam) with a copy button. Run: ./test_pages.sh test_home.js
@@ -22,6 +23,12 @@ const TABS="home,ph,tv,sjq,berkeley,try,history,about,access";
     assert(s.route==="home"&&s.hash===""&&s.shown!=="none"&&s.nat==="none"&&/^Babaha ba\?/.test(s.h1)&&/BahaWatch/.test(s.title),`${w}: a plain link opens the homepage, alone`);
     assert(s.tabs.length===7&&s.tabs.every(t=>t===TABS.replace("home","home*")),`${w}: every tab bar starts with Home and ends with Accessibility: ${s.tabs[0]}`);
     assert(s.sw<=w&&files.length===0,`${w}: no sideways scroll; no site file fetched (${files})`);
+    // the landing page: the hero and three doors, nothing else
+    s=await pg.evaluate(()=>({doors:[...document.querySelectorAll('.hm-door')].map(a=>a.getAttribute('href')+"|"+a.querySelector('h2').textContent),
+      shown:[...document.querySelectorAll('#home [data-hm]')].filter(e=>!e.hidden).map(e=>e.id||e.className).join()}));
+    assert(s.doors.join()==="#home/communities|Check your street,#home/institutions|Run flood sensors with us,#home/how|How it works"&&s.shown==="hm-hero,hm-doors-w",`${w}: the landing page is the hero and three doors: ${JSON.stringify(s)}`);
+    const page=async p=>{await pg.evaluate(x=>{location.hash=x;},'#home/'+p);await pg.waitForFunction(x=>document.getElementById('home').dataset.page===x,p);await pg.waitForTimeout(200);};
+    await page('institutions');
     // why: no reference list; each figure's key words link straight to its source (Gregor, 2026-10-01), the source is
     // named on hover or focus and to screen readers
     s=await pg.evaluate(()=>{const src=[...document.querySelectorAll('#hm-why a.src')];
@@ -35,6 +42,7 @@ const TABS="home,ph,tv,sjq,berkeley,try,history,about,access";
     assert(s.shown&&s.t.includes(s.want)&&s.l>=0&&s.r<=s.w&&s.sw<=s.w,`${w}: ${w>600?"hovering":"focusing"} a source link names the source in a note on screen: ${JSON.stringify(s)}`);
     await pg.mouse.move(1,1);await pg.keyboard.press('Escape');
     // the team: LinkedIn, no email addresses on the cards
+    await page('how');
     s=await pg.evaluate(()=>[...document.querySelectorAll('.hm-team li')].map(li=>({n:li.querySelector('h3').textContent,img:li.querySelector('img').getAttribute('alt'),li:li.querySelector('a').getAttribute('href'),mail:!!li.querySelector('a[href^="mailto:"]')})));
     assert(s.map(x=>x.n).join()==="Noam Anglo,Tim Groeschel,Gregor Posadas"&&s.every(x=>x.img===x.n&&!x.mail),`${w}: the team is Noam, Tim and Gregor, photos named, no emails on the cards`);
     assert(s.map(x=>x.li).join()==="https://www.linkedin.com/in/n-anglo/,https://www.linkedin.com/in/tim-groeschel/,https://www.linkedin.com/in/gregorposadas/",`${w}: each card links to that person's LinkedIn`);
@@ -77,6 +85,7 @@ const TABS="home,ph,tv,sjq,berkeley,try,history,about,access";
     assert(s.fx&&s.team==="0"&&team2==="1",`${w}: sections fade in as they scroll into view: ${s.team} → ${team2}`);
     assert(await pg.evaluate(()=>[...document.querySelectorAll('.hm-team img')].every(i=>i.complete&&i.naturalWidth>0)),`${w}: the team photos load`);
     // collaborators and the call to partner
+    await page('institutions');
     await pg.evaluate(()=>document.getElementById('hm-collab').scrollIntoView());await pg.waitForTimeout(600);
     s=await pg.evaluate(()=>({logos:[...document.querySelectorAll('.hm-logos img')].map(i=>({alt:i.alt,ok:i.complete&&i.naturalWidth>0})),ask:document.querySelector('.hm-ask h3').textContent,cta:document.querySelector('.hm-ask a').getAttribute('href')}));
     assert(s.logos.length>=6&&s.logos.every(x=>x.ok&&x.alt),`${w}: the collaborators' logos load, each named: ${s.logos.map(x=>x.alt).join(" | ")}`);
@@ -92,14 +101,14 @@ const TABS="home,ph,tv,sjq,berkeley,try,history,about,access";
     await pg.click('#hm-copy');await pg.waitForTimeout(200);
     s=await pg.evaluate(async()=>({said:document.getElementById('hm-copied').textContent,clip:await navigator.clipboard.readText().catch(()=>"?")}));
     assert(s.said==="Copied"&&s.clip==="nanglo@berkeley.edu",`${w}: Copy puts the address on the clipboard and says so: ${JSON.stringify(s)}`);
-    // explore: raised cards sink when pressed, then the page changes
-    await pg.evaluate(()=>document.getElementById('hm-explore').scrollIntoView());await pg.waitForTimeout(500);
+    // explore (For communities): raised cards sink when pressed, then the page changes
+    await page('communities');
     s=await pg.evaluate(()=>getComputedStyle(document.querySelector('.hm-cards a')).boxShadow);
     assert(s!=="none",`${w}: explore cards sit on a soft shadow: ${s}`);
-    await pg.click('.hm-cards a[href="#about"]');
-    const pressed=await pg.evaluate(()=>({press:document.querySelector('.hm-cards a[href="#about"]').classList.contains('hm-press'),route:ROUTE}));
-    await ready(pg,"about");
-    assert(pressed.press&&pressed.route==="home",`${w}: a clicked card sinks first, then the About page opens: ${JSON.stringify(pressed)}`);
+    await pg.click('.hm-cards a[href="#home/how"]');
+    const pressed=await pg.evaluate(()=>({press:document.querySelector('.hm-cards a[href="#home/how"]').classList.contains('hm-press'),page:document.getElementById('home').dataset.page}));
+    await pg.waitForFunction(()=>document.getElementById('home').dataset.page==="how");
+    assert(pressed.press&&pressed.page==="communities",`${w}: a clicked card sinks first, then its page opens: ${JSON.stringify(pressed)}`);
     // the Accessibility tab
     await pg.goto(U+'#access');await ready(pg,"access");
     s=await pg.evaluate(()=>({route:ROUTE,sel:[...document.querySelectorAll('#access .site-tabs [aria-selected=true]')].map(b=>b.dataset.site).join(),rail:document.querySelectorAll('#access .ab-rail a').length,
@@ -109,8 +118,10 @@ const TABS="home,ph,tv,sjq,berkeley,try,history,about,access";
     assert(await pg.evaluate(()=>document.activeElement.id==="ax-gaps-h"&&location.hash==="#access/gaps"),`${w}: #access/gaps opens at that section`);
     // other tabs still work from Home
     await pg.goto(U);await ready(pg,"home");
-    await pg.click('.hm-cta a[href="#ph"]');await ready(pg,"ph");
-    assert(await pg.evaluate(()=>ROUTE==="ph"&&location.hash==="#ph"),`${w}: "Open the flood map" opens the PhilDev map at #ph`);
+    await pg.click('.hm-door[href="#home/communities"]');await pg.waitForFunction(()=>document.getElementById('home').dataset.page==="communities");
+    assert(await pg.evaluate(()=>location.hash==="#home/communities"&&document.activeElement.id==="hm-comm-h"&&/For communities/.test(document.title)),`${w}: the communities door opens its page, its heading focused`);
+    await pg.click('.hm-cards a[href="#ph"]');await ready(pg,"ph");
+    assert(await pg.evaluate(()=>ROUTE==="ph"&&location.hash==="#ph"),`${w}: the PhilDev card opens the PhilDev map at #ph`);
     await pg.click('#nat .site-tabs [data-site="home"]');await ready(pg,"home");
     assert(await pg.evaluate(()=>ROUTE==="home"&&location.hash===""&&scrollY===0),`${w}: the Home tab comes back to the top of the homepage`);
     assert(bad.length===0,`${w}: no missing files: ${bad.join(", ")}`);
@@ -152,12 +163,12 @@ const TABS="home,ph,tv,sjq,berkeley,try,history,about,access";
    assert(!s.on&&s.anim==="none"&&!s.fx&&s.op==="1","reduced motion: the drawings stand still and sections do not fade: "+JSON.stringify(s));
    await ctx.close();}
   // dark theme: text, links and the main button keep ≥ 4.5:1; the figure stays light paper with dark ink
-  {const ctx=await b.newContext({viewport:{width:1280,height:900},colorScheme:'dark'});const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));
+  {const ctx=await b.newContext({viewport:{width:1280,height:900},colorScheme:'dark'});const pg=await ctx.newPage();await pg.addInitScript(()=>localStorage.setItem('bw-theme-choice','dark'));pg.on('pageerror',e=>errs.push(e.message));
    await pg.goto(U);await ready(pg,"home");
    const s=await pg.evaluate(()=>{const rgb=c=>c.match(/[\d.]+/g).slice(0,3).map(Number),L=c=>{const v=rgb(c).map(x=>{x/=255;return x<=0.03928?x/12.92:((x+0.055)/1.055)**2.4;});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];},
      cr=(a,b)=>{const x=L(a),y=L(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);},bg=getComputedStyle(document.body).backgroundColor,g=e=>getComputedStyle(document.querySelector(e));
      return {theme:document.documentElement.dataset.theme,h1:cr(g('#hm-h').color,bg),note:cr(g('.hm-demo').color,bg),btn:cr(g('.hm-btn-p').color,g('.hm-btn-p').backgroundColor),stat:cr(g('.hm-stats span').color,g('.hm-stats').backgroundColor),
-       ref:cr(g('#hm-why a.src').color,bg),card:cr(g('.hm-cards span').color,g('.hm-cards a').backgroundColor),fig:cr(g('.hm-fig figcaption p').color,g('.hm-fig').backgroundColor),mail:cr(g('#hm-mail').color,g('.hm-mail').backgroundColor)};});
+       ref:cr(g('#hm-why a.src').color,bg),card:cr(g('.hm-cards span').color,g('.hm-cards a').backgroundColor),fig:cr(g('.hm-fig figcaption p').color,g('.hm-fig').backgroundColor),mail:cr(g('#hm-mail').color,g('.hm-mail').backgroundColor),door:cr(g('.hm-door p').color,g('.hm-door').backgroundColor),go:cr(g('.hm-go-p').color,g('.hm-go-p').backgroundColor)};});
    assert(s.theme==="dark"&&Object.entries(s).every(([k,v])=>k==="theme"||v>=4.5),"dark theme: homepage text, links, cards, figure caption and the main button ≥ 4.5:1: "+JSON.stringify(s));
    await ctx.close();}
   assert(errs.length===0,"no page errors: "+errs.join("; "));

@@ -26,7 +26,7 @@ const ready=(pg,v)=>pg.waitForFunction(x=>document.body.dataset.ready===x,v,{tim
     assert(s.note==="opens in a new tab",`#${r}: the shared description reads "opens in a new tab": ${s.note}`);
   }
   // clicking Gregor's LinkedIn opens a new tab and leaves the dashboard where it was
-  await pg.goto(U+'#home');await ready(pg,"home");
+  await pg.goto(U+'#home/how');await ready(pg,"home");   // the team's links are on the How it works page
   const before=pg.url();
   const [pop]=await Promise.all([ctx.waitForEvent('page',{timeout:5000}).catch(()=>null),pg.click('a.hm-in[href*="gregorposadas"]')]);
   assert(pop&&/linkedin\.com\/in\/gregorposadas/.test(pop.url())&&pg.url()===before,`LinkedIn opens in a new tab; BahaWatch stays open: ${pop&&pop.url()} / ${pg.url()}`);

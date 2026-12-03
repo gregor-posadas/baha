@@ -11,6 +11,21 @@ NAME_KEYS = ("name", "name:en", "official_name", "alt_name", "short_name", "old_
 HIGHWAYS = {"trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link",
             "residential", "unclassified", "busway", "service", "living_street", "pedestrian", "footway", "path", "cycleway"}
 WATERWAYS = {"river", "stream", "drain", "canal", "ditch"}
+# Elevated roads and rail (2026-12-03): flyovers, bridges and skyways stand above the water. Expressways are taken only
+# where they are elevated, and rail only where it is elevated (LRT, MRT), so the page can draw them above the flood;
+# build_data.py keeps them out of the street model. OSM marks them with bridge=* or layer>=1.
+MOTORWAYS = {"motorway", "motorway_link"}
+RAILWAYS = {"rail", "light_rail", "subway", "monorail"}
+KEEP_TAGS = ("highway", "waterway", "railway", "name", "bridge", "layer")
+
+
+def elevated(tags):
+    if tags.get("bridge", "no") not in ("no", ""):
+        return True
+    try:
+        return int(str(tags.get("layer", "0")).split(";")[0]) >= 1
+    except ValueError:
+        return False
 SAMPLE_PAD_DEG = 0.05          # ≈5.5 km: how far a way may stray between its sampled nodes and still be found
 
 
@@ -70,12 +85,14 @@ def extract_ways(pbf, boxes, index=None, margin_m=MARGIN_M):
     big = {k: grow(b, margin_m) for k, b in boxes.items()}
     out = {k: [] for k in boxes}
     fp = (osmium.FileProcessor(pbf).with_locations(index or "flex_mem")
-          .with_filter(osmium.filter.KeyFilter("highway", "waterway")))
+          .with_filter(osmium.filter.KeyFilter("highway", "waterway", "railway")))
     for o in fp:
         if not isinstance(o, osmium.osm.Way):
             continue
         tags = {t.k: t.v for t in o.tags}
-        if tags.get("highway") not in HIGHWAYS and tags.get("waterway") not in WATERWAYS:
+        hw, rw = tags.get("highway"), tags.get("railway")
+        if not (hw in HIGHWAYS or tags.get("waterway") in WATERWAYS
+                or ((hw in MOTORWAYS or rw in RAILWAYS) and elevated(tags))):
             continue
         nodes = o.nodes
         # Speed: most of the 1.8 M ways are nowhere near a box. Look at every 8th node (and the last) first, and only
@@ -99,7 +116,7 @@ def extract_ways(pbf, boxes, index=None, margin_m=MARGIN_M):
         for k, b in big.items():
             if overlaps(bb, b):
                 if feat is None:
-                    props = {k2: tags[k2] for k2 in ("highway", "waterway", "name") if k2 in tags}
+                    props = {k2: tags[k2] for k2 in KEEP_TAGS if k2 in tags}
                     feat = {"type": "Feature", "properties": props, "geometry": {"type": "LineString", "coordinates": pts}}
                 out[k].append(feat)
     return out

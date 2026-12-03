@@ -107,9 +107,24 @@ if SEA.any(): print(f"  sea: {int(SEA.sum())} cells")
 print("2/5 osm: streets, creeks, buildings ...")
 osm=json.load(open(INPUT_OSM))
 def clip(pts): return [(x,y) for x,y in pts if LON0-0.001<=x<=LON1+0.001 and LAT0-0.001<=y<=LAT1+0.001]
-roads=[]; waters=[]; blds=[]; addressed=[]; named=[]; name_ways={}
+roads=[]; waters=[]; blds=[]; addressed=[]; named=[]; name_ways={}; bridges=[]
+# Elevated roads and rail (2026-12-03): flyovers, bridges, skyways and the LRT/MRT stand above the water. They are kept
+# out of the street model (not carved into the terrain as water paths, not streets in the answers, never a unit's
+# street) and listed apart, so the page draws them above the flood. OSM marks them with bridge=* or layer>=1; the
+# campus extracts carry those tags from pipeline/osm_extract.py on (older extracts have none: rerun it).
+def elevated(p):
+    if p.get("bridge","no") not in ("no",""): return True
+    try: return int(str(p.get("layer","0")).split(";")[0])>=1
+    except ValueError: return False
+ELEV_CLASS=dict(ROAD_CLASS, motorway="major", motorway_link="major")
 for f in osm["features"]:
     p=f.get("properties",{}); g=f["geometry"]
+    if g["type"]=="LineString" and elevated(p) and (p.get("highway") in ELEV_CLASS or p.get("railway") in ("rail","light_rail","subway","monorail")):
+        pts=clip(g["coordinates"])
+        if len(pts)>=2:
+            w=douglas_peucker([(wx(x),wy(y)) for x,y in pts],2.5)
+            bridges.append({"c":"rail" if p.get("railway") and not p.get("highway") else ELEV_CLASS[p["highway"]],"p":[[round(x,1),round(y,1)] for x,y in w]})
+        continue
     if "highway" in p and p["highway"] in ROAD_CLASS and g["type"]=="LineString":
         pts=clip(g["coordinates"])
         if len(pts)<2: continue
@@ -399,7 +414,7 @@ data={"W":W,"H":H,"GW":GW,"GH":GH,"bbox":[LON0,LAT0,LON1,LAT1],
       "elev":b64(ELEV_DM),"EW":EW,"EH":EH,"carve":STREET_CARVE_M,"carve_win":CARVE_WIN,
       "elev_min":float(elev.min()),"elev_max":float(elev.max()),
       "blds":"","nb":len(blds),
-      "roads":roads,"waters":waters,"labels":labels,"sensors":sensors,
+      "roads":roads,"waters":waters,"labels":labels,"sensors":sensors,"bridges":bridges,
       "noah":{k:rle(v.reshape(EH,EF,EW,EF).max(axis=(1,3)) if EF>1 else v) for k,v in noah_ok.items()},"street":rle(street.astype(np.uint8))}
 if EF>1: data["noah_ef"]=EF   # NOAH stored on the coarse grid (highest class of each EF×EF block); readers expand it
 if CFG.get("sea"): data["sea"]=rle(SEA.astype(np.uint8))

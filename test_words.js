@@ -45,8 +45,8 @@ const ready=(pg,v)=>pg.waitForFunction(x=>document.body.dataset.ready===x,v,{tim
   await pg.goto(U+'#tv');await ready(pg,"tv");
   const sc=await pg.evaluate(()=>[...document.querySelectorAll('#public .p-scen button')].map(x=>x.textContent).join("|"));
   assert(sc==="Dry day|Habagat (monsoon)|Typhoon",`the weather buttons read Dry day, Habagat (monsoon), Typhoon: ${sc}`);
-  // homepage notes: the harder terms open a note, as on About
-  await pg.goto(U);await ready(pg,"home");
+  // homepage notes: the harder terms open a note, as on About (LoRaWAN and FABDEM are on the How it works page)
+  await pg.goto(U+'#home/how');await ready(pg,"home");
   const terms=await pg.evaluate(()=>[...document.querySelectorAll('#home .tt-b')].map(x=>x.textContent.trim()));
   const want=["disaster risk","tropical cyclones","Tino (Kalmaegi)","Bike Scouts Project","stream gauge","ultrasonic echo","LoRaWAN","gateway","surface level","Barangay","Building footprints","OpenStreetMap","FABDEM","mapped hazard zones","Neighbour reports","open source","storm generator"];
   const miss=want.filter(w=>!terms.some(t=>t.includes(w)));

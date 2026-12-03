@@ -266,8 +266,43 @@ body[data-route]:not([data-route="site"]) > :is(#public,header,nav.site-tabs,#d-
 @keyframes hm-cta-ping{0%{opacity:.35; transform:scale(1)} 40%,100%{opacity:0; transform:scale(1.08,1.45)}}
 @media (prefers-reduced-motion:no-preference){
   .hm-cta-ping::after{animation:hm-cta-ping 3s var(--ease-out) 1.6s 5}
-  .hm-cta-ping:is(:hover,:focus-visible)::after{animation:hm-cta-ping 1.5s var(--ease-out) 2}}
+  .hm-cta-ping:is(:hover,:focus-visible)::after,.hm-door:is(:hover,:focus-visible) .hm-cta-ping::after{animation:hm-cta-ping 1.5s var(--ease-out) 2}}
 .hm-copy:hover{background:var(--panel-2)}
+/* the landing page's three doors, and the header of each page they open (Gregor, 2026-12-03) */
+#home [data-hm][hidden]{display:none !important}
+.hm-doors{list-style:none; padding:0; margin:0 0 24px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+.hm-door{display:flex; flex-direction:column; height:100%; background:var(--panel); border:1px solid var(--line); border-radius:24px; overflow:hidden; box-shadow:var(--shadow); color:var(--ink); text-decoration:none;
+  transition:transform var(--m200) var(--ease-out), box-shadow var(--m200) var(--ease-out)}
+.hm-door:hover{transform:translateY(-6px); box-shadow:var(--shadow-up)}
+.hm-door:active{transform:scale(.99)}
+.hm-door:hover .bw-float{transform:translateY(-5px)}
+.hm-door:hover .bw-float2{transform:translate(5px,-10px)}
+.hm-door svg{display:block; width:100%}
+.hm-door>div{display:flex; flex-direction:column; align-items:flex-start; gap:8px; flex:1; padding:20px 24px 24px}
+.hm-door small{font-size:13px; font-weight:700; color:var(--brand)}
+.hm-door h2{font-size:26px; font-weight:800; line-height:1.15; letter-spacing:-0.02em; margin:0}
+.hm-door p{font-size:16px; line-height:1.5; color:var(--ink-2); margin:0 0 8px}
+.hm-go{margin-top:auto; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 18px; border:1px solid var(--edge); border-radius:999px; font-size:16px; font-weight:700}
+.hm-go::before{content:"→"; order:2}   /* ::after is the ping's ring */
+.hm-go-p{background:var(--ink); color:var(--panel); border-color:var(--ink)}
+.hm-door:hover .hm-go{text-decoration:underline}
+.hm-ph{padding:32px 0 8px; max-width:72ch}
+.hm-back{display:inline-flex; align-items:center; min-height:48px; margin-left:-4px; padding:0 4px; color:var(--ink-2); font-size:16px; font-weight:600; text-decoration:none}
+.hm-back:hover{color:var(--ink); text-decoration:underline}
+.hm-ph-k{font-size:14px; font-weight:700; color:var(--brand); margin:16px 0 8px}
+.hm-ph h1{font-size:clamp(36px,5vw,56px); line-height:1.08; letter-spacing:-0.03em; margin:0 0 16px}
+.hm-ph h1:focus{outline:none}
+.hm-ph .hm-lede{line-height:1.5; color:var(--ink-2); margin:0 0 20px}
+.hm-ph .hm-lede a{color:var(--brand); font-weight:600}
+.hm-ph-act{display:flex; flex-wrap:wrap; gap:12px}
+@media (max-width:900px){.hm-doors{grid-template-columns:minmax(0,1fr)} .hm-door svg{height:120px}
+  /* on a phone the doors come straight after the headline; the hero map follows them */
+  #home[data-page="landing"] .hm-inner{display:flex; flex-direction:column}
+  #home[data-page="landing"] .hm-hero{display:contents}
+  #home[data-page="landing"] .hm-hero-t{padding:28px 0 24px}
+  #home[data-page="landing"] .hm-hero-v{order:1; margin:8px 0 24px}
+  #home[data-page="landing"] .hm-foot{order:2}}
+@media (prefers-reduced-motion:reduce){.hm-door{transition:none} .hm-door:hover,.hm-door:hover .bw-float,.hm-door:hover .bw-float2,.hm-door:active{transform:none}}
 .hm-copied{font-size:14px; font-weight:600; color:var(--ok); min-width:6ch}
 .hm-sec a:not(.hm-btn):not(.hm-in):not([href^="#"]),.hm-foot a,.hm-note a{color:var(--brand); font-weight:600}
 .hm-foot{padding:32px 0 0; margin-top:32px; border-top:4px solid var(--ink)} .hm-foot p{font-size:14px; color:var(--ink-2); margin:0 0 8px; max-width:90ch}
@@ -1792,17 +1827,13 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
   <button role="tab" data-site="access" aria-selected="false">Accessibility</button>
 </nav>
 
-  <div class="hm-hero">
+  <div class="hm-hero" data-hm="landing">
     <div class="hm-hero-t">
       <p class="hm-eyebrow"><img class="hm-logo" src="shared/home/logo-mark.png" alt="BahaWatch logo: an eye inside a sun, half under water" width="56" height="56"><span>BahaWatch · a community-run flood warning network for the Philippines</span></p>
       <h1 id="hm-h">Babaha ba? <span>Will it flood on your street?</span></h1>
       <p class="hm-tag">Low-cost, open-source, locally operated flood sensing for Philippine communities (and beyond).</p>
       <p class="hm-say"><span><i>Baha</i> (ba-HA) means “flood” in Tagalog and Cebuano.</span>
         <button class="hm-hear" id="hm-hear" aria-label="Listen: how to say “baha”" hidden><svg class="ua ua-volume" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="ua-w1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path class="ua-w2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>Listen</span></button></p>
-      <div class="hm-cta">
-        <a class="hm-btn hm-btn-p hm-cta-ping" href="#ph">Open the flood map</a>
-        <a class="hm-btn" href="#home/how">See how it works</a>
-      </div>
       <p class="hm-demo">The dashboard is a working demo: real maps and terrain, simulated sensor readings.</p>
     </div>
     <a class="hm-hero-v" href="#tv" aria-label="Open the Teachers Village demo: a simulated typhoon, with flooding at 43 Mayaman Street">
@@ -1817,7 +1848,64 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
     </a>
   </div>
 
-  <section class="hm-sec" id="hm-parts" aria-labelledby="hm-parts-h">
+
+  <nav class="hm-doors-w" data-hm="landing" aria-label="Where to start">
+
+    <ul class="hm-doors">
+
+      <li><a class="hm-door" href="#home/communities"><svg viewBox="0 0 320 160" width="100%" height="150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="dr3" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="dr3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDF1EA"/><stop offset="1" stop-color="#F6D9CA"/></linearGradient></defs><rect width="320" height="160" fill="url(#dr3g)"/><clipPath id="dr3c"><rect x="30" y="44" width="124" height="92" rx="12"/></clipPath><g filter="url(#dr3)" transform="rotate(-5 90 92)"><rect x="30" y="44" width="124" height="92" rx="12" fill="#FFFFFF"/><g clip-path="url(#dr3c)"><image href="shared/home/hero-map.jpg" x="-133" y="-245.6" width="495" height="405" preserveAspectRatio="none" style="filter:sepia(.3) saturate(1.15)"/><g stroke="#232120" stroke-width="1.2" stroke-linejoin="round"><circle cx="52" cy="118" r="8" fill="#FFFFFF" stroke="none"/><rect x="47.5" y="113.5" width="9" height="9" fill="#D55E00"/></g></g><rect x="31" y="45" width="122" height="90" rx="11" fill="none" stroke="#FFFFFF" stroke-width="2"/></g><g class="bw-float"><g filter="url(#dr3)"><rect x="124" y="16" width="92" height="150" rx="18" fill="#FFFFFF" stroke="#0F1B2D" stroke-width="3"/><polygon points="170,40 184,54 170,68 156,54" fill="#CF5921"/><text x="170" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="34" fill="#B44A17">Oo</text><rect x="144" y="122" width="52" height="7" rx="3.5" fill="#D5DBE2"/><rect x="152" y="136" width="36" height="7" rx="3.5" fill="#D5DBE2"/></g></g><g class="bw-float2"><g filter="url(#dr3)"><rect x="194" y="88" width="112" height="32" rx="16" fill="#0F1B2D"/><text x="250" y="108.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Cannot pass</text></g></g></svg><div><small>For communities</small><h2>Check your street</h2><p>See how deep the water gets on your street in a storm, and whether you can walk, ride or drive through. Try reporting a flood from a pretend phone.</p><span class="hm-go hm-go-p hm-cta-ping">Open the flood maps</span></div></a></li>
+
+      <li><a class="hm-door" href="#home/institutions"><svg viewBox="0 0 320 160" width="100%" height="150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="dr2" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="dr2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCF6DE"/><stop offset="1" stop-color="#F4E7B4"/></linearGradient></defs><rect width="320" height="160" fill="url(#dr2g)"/><rect x="150" y="0" width="20" height="160" fill="#45505F"/><rect x="150" y="0" width="6" height="160" fill="#FFFFFF" fill-opacity="0.12"/><g class="bw-float"><g filter="url(#dr2)" transform="rotate(-3 160 76)"><rect x="52" y="26" width="216" height="98" rx="12" fill="#FFFFFF"/><circle cx="68" cy="42" r="3.5" fill="#9AA5B1"/><circle cx="252" cy="42" r="3.5" fill="#9AA5B1"/><text x="160" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#0F1B2D">This sensor provides</text><text x="160" y="86" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#0F1B2D">your flood warning.</text><text x="160" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#45505F">Cared for by [CAMPUS NAME]</text></g></g><g class="bw-float2"><g filter="url(#dr2)" transform="translate(-40 0)"><rect x="176" y="114" width="150" height="32" rx="16" fill="#0F1B2D"/><path d="M191 130l5 5 9-10" fill="none" stroke="#E7B800" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="213" y="134.5" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Target: 7-day fix</text></g></g></svg><div><small>For institutions</small><h2>Run flood sensors with us</h2><p>For local governments, universities, disaster groups and funders: why BahaWatch exists, who we work with, and how to start a pilot.</p><span class="hm-go">Partner with us</span></div></a></li>
+
+      <li><a class="hm-door" href="#home/how"><svg viewBox="0 0 320 160" width="100%" height="150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="dr1" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="dr1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF3F9"/><stop offset="1" stop-color="#D9E4F1"/></linearGradient></defs><rect width="320" height="160" fill="url(#dr1g)"/><rect x="18" y="86" width="46" height="60" rx="4" fill="#CBD7E6"/><rect x="206" y="62" width="44" height="84" rx="4" fill="#CBD7E6"/><rect x="254" y="84" width="52" height="62" rx="4" fill="#C0CEE0"/><rect x="108" y="19" width="5" height="141" rx="1" fill="#16191E"/><path d="M129 101 L110 124 L148 124 Z" fill="#385F96" fill-opacity="0.16"/><path d="M0 120 C 30 112 50 128 80 120 S 130 112 160 120 S 210 128 240 120 S 290 112 320 120 V160 H0 Z" fill="#9EB8DB"/><path d="M0 134 C 30 127 55 141 85 134 S 135 127 165 134 S 215 141 245 134 S 295 127 320 134 V160 H0 Z" fill="#6F8FBE" fill-opacity="0.92"/><rect x="106" y="14" width="9" height="7" rx="2" fill="#2563C9"/><g filter="url(#dr1)" stroke="#B8C4D4" stroke-width="1.5" fill="#FFFFFF"><rect x="119" y="16" width="20" height="72" rx="2"/><rect x="116.5" y="8" width="25" height="12" rx="3"/><rect x="117.5" y="86" width="23" height="9" rx="2.5"/><rect x="124" y="95" width="10" height="6" rx="1.5"/></g><rect x="106" y="24" width="35" height="5" rx="1.5" fill="#16191E"/><rect x="106" y="62" width="35" height="5" rx="1.5" fill="#16191E"/><g class="bw-float"><g fill="none" stroke="#385F96" stroke-width="2.5" stroke-linecap="round"><path d="M125 107 q4 3 8 0"/><path d="M121.5 113 q7.5 5 15 0"/><path d="M118 119 q11 7 22 0"/></g></g><g class="bw-float2"><g filter="url(#dr1)"><rect x="198" y="92" width="86" height="32" rx="16" fill="#FFFFFF"/><text x="241" y="113" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#2D4E7D">22 cm</text></g></g></svg><div><small>Learn about BahaWatch</small><h2>How it works</h2><p>The sensor, its caretaker and the plain answer, the five steps from a post to your phone, and the team behind it.</p><span class="hm-go">See how it works</span></div></a></li>
+
+    </ul>
+
+  </nav>
+
+
+
+  <div class="hm-ph" data-hm="communities">
+
+    <a class="hm-back" href="#home">‹ Home</a>
+
+    <p class="hm-ph-k">For communities</p>
+
+    <h1 id="hm-comm-h" tabindex="-1">Check your street</h1>
+
+    <p class="hm-lede">Pick a place to see how deep the water gets in a simulated storm, street by street, and whether you can walk, ride or drive through. The streets and terrain are real; the sensor readings are simulated until sensors are installed.</p>
+
+  </div>
+
+  <div class="hm-ph" data-hm="institutions">
+
+    <a class="hm-back" href="#home">‹ Home</a>
+
+    <p class="hm-ph-k">For institutions</p>
+
+    <h1 id="hm-inst-h" tabindex="-1">Run flood sensors with us</h1>
+
+    <p class="hm-lede">BahaWatch puts low-cost flood sensors in the hands of local caretakers. This page is for local governments, universities, disaster groups and funders: why we built it, who we work with, our timeline, and how to reach us.</p>
+
+    <div class="hm-ph-act"><a class="hm-btn hm-btn-p" href="#home/contact">Get in touch</a><a class="hm-btn" href="#ph">See the 26 partner campuses</a></div>
+
+  </div>
+
+  <div class="hm-ph" data-hm="how">
+
+    <a class="hm-back" href="#home">‹ Home</a>
+
+    <p class="hm-ph-k">Learn about BahaWatch</p>
+
+    <h1 id="hm-howp-h" tabindex="-1">How BahaWatch works</h1>
+
+    <p class="hm-lede">Three parts make one answer: a sensor on your street, a local caretaker who keeps it running, and a dashboard that says plainly what the water means for you. The data, its accuracy and the model’s limits are on the <a href="#about">About page</a>.</p>
+
+  </div>
+
+
+
+  <section class="hm-sec" data-hm="how" id="hm-parts" aria-labelledby="hm-parts-h">
     <h2 id="hm-parts-h">Three parts. One answer.</h2>
     <ul class="hm-parts">
       <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il1" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF3F9"/><stop offset="1" stop-color="#D9E4F1"/></linearGradient></defs><rect width="320" height="160" fill="url(#il1g)"/><rect x="18" y="86" width="46" height="60" rx="4" fill="#CBD7E6"/><rect x="206" y="62" width="44" height="84" rx="4" fill="#CBD7E6"/><rect x="254" y="84" width="52" height="62" rx="4" fill="#C0CEE0"/><rect x="108" y="19" width="5" height="141" rx="1" fill="#16191E"/><path d="M129 101 L110 124 L148 124 Z" fill="#385F96" fill-opacity="0.16"/><path d="M0 120 C 30 112 50 128 80 120 S 130 112 160 120 S 210 128 240 120 S 290 112 320 120 V160 H0 Z" fill="#9EB8DB"/><path d="M0 134 C 30 127 55 141 85 134 S 135 127 165 134 S 215 141 245 134 S 295 127 320 134 V160 H0 Z" fill="#6F8FBE" fill-opacity="0.92"/><rect x="106" y="14" width="9" height="7" rx="2" fill="#2563C9"/><g filter="url(#il1)" stroke="#B8C4D4" stroke-width="1.5" fill="#FFFFFF"><rect x="119" y="16" width="20" height="72" rx="2"/><rect x="116.5" y="8" width="25" height="12" rx="3"/><rect x="117.5" y="86" width="23" height="9" rx="2.5"/><rect x="124" y="95" width="10" height="6" rx="1.5"/></g><rect x="106" y="24" width="35" height="5" rx="1.5" fill="#16191E"/><rect x="106" y="62" width="35" height="5" rx="1.5" fill="#16191E"/><g class="bw-float"><g fill="none" stroke="#385F96" stroke-width="2.5" stroke-linecap="round"><path d="M125 107 q4 3 8 0"/><path d="M121.5 113 q7.5 5 15 0"/><path d="M118 119 q11 7 22 0"/></g></g><g class="bw-float2"><g filter="url(#il1)"><rect x="198" y="92" width="86" height="32" rx="16" fill="#FFFFFF"/><text x="241" y="113" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#2D4E7D">22 cm</text></g></g></svg><div><small>01 · The sensor</small><h3>Measures the water on your street</h3><p>A white pipe strapped to a post points down at the road. It sends the water depth every 10 to 15 minutes over long-range LoRa radio, so there is no SIM plan to lapse.</p></div></li>
@@ -1826,7 +1914,7 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
     </ul>
   </section>
 
-  <section class="hm-sec hm-fade" id="hm-why" aria-labelledby="hm-why-h">
+  <section class="hm-sec hm-fade" data-hm="institutions" id="hm-why" aria-labelledby="hm-why-h">
     <h2 id="hm-why-h">Why BahaWatch</h2>
     <ul class="hm-stats">
       <li><b>#1</b><span>The Philippines’ rank in <span class="tt" data-term="disaster risk"><span class="tt-t">disaster risk</span>The WorldRiskIndex scores 193 countries on how exposed their people are to hazards such as storms, floods and earthquakes, and how vulnerable they are when one strikes. The Philippines had the highest overall risk in 2025 and again in 2026, and tops the 2026 report’s first ranking of storm risk.</span> worldwide, and in <a class="src" href="https://reliefweb.int/report/world/worldriskreport-2026-why-storms-turn-disasters" data-src="WorldRiskReport 2026: Why storms turn into disasters (Bündnis Entwicklung Hilft and IFHV, 23 Sept 2026)">storm risk<span class="sr-only"> (source: WorldRiskReport 2026: Why storms turn into disasters (Bündnis Entwicklung Hilft and IFHV, 23 Sept 2026))</span></a></span></li>
@@ -1858,8 +1946,8 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
     <p>Put flood sensing in local hands. BahaWatch pairs a <b>low-cost water-level sensor</b> that local governments and community groups can build, repair and run with a <b>free, open dashboard</b> that anyone can read. The hardware and software are <span class="tt" data-term="open source"><span class="tt-t">open source</span>The designs and code are published for anyone to use, repair, copy and change, so a network never depends on one company staying in business.</span>, and the data is open, so the readings also serve national hazard maps and warning systems. Through openness, BahaWatch aims to help bring climate justice to a world that must adapt.</p>
   </section>
 
-  <section class="hm-sec hm-fade" id="hm-how" aria-labelledby="hm-how-h">
-    <h2 id="hm-how-h" tabindex="-1">How it works</h2>
+  <section class="hm-sec hm-fade" data-hm="how" id="hm-how" aria-labelledby="hm-how-h">
+    <h2 id="hm-how-h">Step by step</h2>
     <p class="hm-lede">From a sensor on a post to a plain answer on a phone, in five stops.</p>
     <div class="hm-line">
       <div class="hm-track" aria-hidden="true"><span class="hm-pulse"></span></div>
@@ -2032,19 +2120,19 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
     <p class="hm-note">In this demo, a <span class="tt" data-term="storm generator"><span class="tt-t">storm generator</span>A program that makes up realistic sensor readings for a passing storm, so the dashboard can be shown before real sensors are installed.</span> stands in for the sensors; everything after step 2 is the same code a live deployment would run. <a href="#about/how">Read the details</a></p>
   </section>
 
-  <section class="hm-sec hm-fade" id="hm-explore" aria-labelledby="hm-explore-h">
-    <h2 id="hm-explore-h">Explore the demo</h2>
+  <section class="hm-sec" data-hm="communities" id="hm-explore" aria-labelledby="hm-explore-h">
+    <h2 id="hm-explore-h">Choose a place</h2>
     <ul class="hm-cards">
       <li><a href="#ph"><img class="hm-pv" src="shared/home/pv-ph.jpg" alt="" width="560" height="300"><b>PhilDev campuses</b><span>26 partner universities across the Philippines, each with eight proposed sensor spots.</span></a></li>
       <li><a href="#tv"><img class="hm-pv" src="shared/home/pv-tv.jpg" alt="" width="560" height="300"><b>Teachers Village</b><span>A neighbourhood pilot in Quezon City, with a simulated typhoon.</span></a></li>
       <li><a href="#sjq"><img class="hm-pv" src="shared/home/pv-sjq.jpg" alt="" width="560" height="300"><b>San Joaquin</b><span>A barangay (neighbourhood) pilot in Mabalacat City, Pampanga.</span></a></li>
       <li><a href="#try"><b>Try reporting</b><span>Report flooding the way a resident would, on a pretend phone.</span></a></li>
       <li><a href="#berkeley"><img class="hm-pv" src="shared/home/pv-ucb.jpg" alt="" width="560" height="300"><b>UC Berkeley</b><span>An experiment: the same method on very accurate lidar terrain.</span></a></li>
-      <li><a href="#about"><b>About</b><span>The data, the model’s limits, sensor assumptions and an FAQ.</span></a></li>
+      <li><a href="#home/how"><b>How it works</b><span>The sensor, its caretaker and the answer, step by step.</span></a></li>
     </ul>
   </section>
 
-  <section class="hm-sec hm-fade" id="hm-team" aria-labelledby="hm-team-h">
+  <section class="hm-sec hm-fade" data-hm="how" id="hm-team" aria-labelledby="hm-team-h">
     <h2 id="hm-team-h">Team</h2>
     <ul class="hm-team">
       <li>
@@ -2072,7 +2160,7 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
     <p class="hm-note">All three are at the University of California, Berkeley.</p>
   </section>
 
-  <section class="hm-sec hm-fade" id="hm-collab" aria-labelledby="hm-collab-h">
+  <section class="hm-sec hm-fade" data-hm="institutions" id="hm-collab" aria-labelledby="hm-collab-h">
     <h2 id="hm-collab-h">Collaborators</h2>
     <ul class="hm-logos">
       <li><a href="https://bikescoutsproject.org/"><img src="shared/home/logo-bike-scouts.jpg" alt="Bike Scouts" loading="lazy"></a></li>
@@ -2096,7 +2184,7 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
     </div>
   </section>
 
-  <section class="hm-sec hm-fade" id="hm-time" aria-labelledby="hm-time-h">
+  <section class="hm-sec hm-fade" data-hm="institutions" id="hm-time" aria-labelledby="hm-time-h">
     <h2 id="hm-time-h">Timeline</h2>
     <ol class="hm-time">
       <li><b>Sensor prototype</b><span>by October 2026</span></li>
@@ -2107,7 +2195,7 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
     </ol>
   </section>
 
-  <section class="hm-sec hm-fade" id="hm-contact" aria-labelledby="hm-contact-h">
+  <section class="hm-sec hm-fade" data-hm="institutions" id="hm-contact" aria-labelledby="hm-contact-h">
     <h2 id="hm-contact-h" tabindex="-1">Contact</h2>
     <p>For partnerships, pilots, funding or questions, write to our team lead.</p>
     <div class="hm-mail">
@@ -2670,7 +2758,7 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
     <figure class="p-fig" id="p-fig">
       <div id="p-figure"></div>
       <figcaption class="f-cap" id="p-fig-cap"></figcaption>
-      <button type="button" class="fig-open" id="fig-open" aria-haspopup="dialog" aria-controls="fig-big" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Compare with a motorcycle and car</button>
+      <button type="button" class="fig-open" id="fig-open" aria-haspopup="dialog" aria-controls="fig-big" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path id="fig-open-i" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span id="fig-open-t">Compare with a motorcycle and car</span></button>
       <ul class="p-pass" id="p-pass" aria-label="Who can pass"></ul>
       <span class="sr-only" id="p-fig-h"></span>
     </figure>
@@ -3567,12 +3655,18 @@ const v3dTurn=d=>{const m=SITEGL.map;if(!V3D.on||!m)return;m.easeTo({bearing:d==
 document.getElementById("v3d-north").addEventListener("click",()=>v3dTurn(0));document.getElementById("v3d-left").addEventListener("click",()=>v3dTurn(-45));document.getElementById("v3d-right").addEventListener("click",()=>v3dTurn(45));
 window.v3dSet=v3dSet;window.V3D=V3D;
 document.getElementById("v3d-btn").addEventListener("click",()=>v3dSet(!V3D.on));
+// the basemap's colours, light and dark
+
+function mapTone(){return curTheme()==="dark"
+
+    ?{water:"#15273A",river:"#4A86B4",land:"#1A2028",built:"#1F252D",bld:"#1E252E",bldLine:"#2C3440",road:"#39414C",casing:"#12161B",major:"#514A38",majorCasing:"#12161B",label:"#AEB7C3",labelStrong:"#E4E9EF",halo:"#12161B"}
+
+    :{water:"#CFE3F2",river:"#6FA8D6",land:"#F6F4F0",built:"#F1EEE9",bld:"#EFECE6",bldLine:"#DDD6CB",road:"#FFFFFF",casing:"#DAD5CC",major:"#FBEFC9",majorCasing:"#DCC88C",label:"#5B6573",labelStrong:"#243040",halo:"#FFFFFF"};}
+
 // The redesign's basemap is neutral grey, so the only colour on the map is the flood and the sensor status.
 function mapGrey(m){
   let st;try{st=m.getStyle();}catch(e){return;}if(!st||!st.layers)return;
-  const T=curTheme()==="dark"
-    ?{water:"#15273A",river:"#4A86B4",land:"#1A2028",built:"#1F252D",bld:"#1E252E",bldLine:"#2C3440",road:"#39414C",casing:"#12161B",major:"#514A38",majorCasing:"#12161B",label:"#AEB7C3",labelStrong:"#E4E9EF",halo:"#12161B"}
-    :{water:"#CFE3F2",river:"#6FA8D6",land:"#F6F4F0",built:"#F1EEE9",bld:"#EFECE6",bldLine:"#DDD6CB",road:"#FFFFFF",casing:"#DAD5CC",major:"#FBEFC9",majorCasing:"#DCC88C",label:"#5B6573",labelStrong:"#243040",halo:"#FFFFFF"};
+  const T=mapTone();
   const set=(id,k,v)=>{try{if(JSON.stringify(m.getPaintProperty(id,k))!==JSON.stringify(v))m.setPaintProperty(id,k,v);}catch(e){}};
   for(const l of st.layers){const id=l.id;if(id.startsWith("bw-"))continue;
     if(id==="water")set(id,l.type==="background"?"background-color":"fill-color",T.water);
@@ -3612,7 +3706,7 @@ function mapLook(m){
   }
   if(key===m._bwLook&&m.getLayer("bw-look-poi"+(navigator.webdriver?"x":"")))return;   // the national map has no barangay layer
   m._bwLook=key;
-  for(const id of ["bw-look-poi-label","bw-look-poi","bw-look-brgy","bw-look-creek"])if(m.getLayer(id))m.removeLayer(id);
+  for(const id of ["bw-look-poi-label","bw-look-poi","bw-look-bridge","bw-look-brgy","bw-look-creek"])if(m.getLayer(id))m.removeLayer(id);
   if(m.getSource("bw-look-brgy-src"))m.removeSource("bw-look-brgy-src");
   const ink2=dark?"#A9B4C2":"#5B6573",halo=dark?"#1A2028":"#F6F4F0",sym=st.layers.find(l=>l.type==="symbol");
   if(site){const b=DATA.bbox;
@@ -3630,6 +3724,8 @@ function mapLook(m){
   const src=m.getSource("openmaptiles")?"openmaptiles":"bw-omt";
   if(!m.getSource(src))m.addSource(src,{type:"vector",url:"https://tiles.openfreemap.org/planet"});
   const civic=["any",["match",["get","class"],["school","college","town_hall","police","fire_station"],true,false],["==",["get","subclass"],"hospital"]];   // hospitals, not every clinic or lab
+  m.addLayer({id:"bw-look-bridge",type:"line",source:src,"source-layer":"transportation",minzoom:12,filter:["==",["get","brunnel"],"bridge"],
+    paint:{"line-opacity":0}});   // invisible: it only keeps the road tiles loaded for drawBridges()
   m.addLayer({id:"bw-look-poi",type:"circle",source:src,"source-layer":"poi",minzoom:16,filter:civic,
     paint:{"circle-radius":4,"circle-color":ink2,"circle-stroke-color":halo,"circle-stroke-width":1.5}});
   m.addLayer({id:"bw-look-poi-label",type:"symbol",source:src,"source-layer":"poi",minzoom:16,filter:civic,
@@ -3641,7 +3737,7 @@ function siteGLStart(){
   if(window.BW_SITE_NO_GL){SITEGL.state="off";return;}   // test hook: the flood map alone, as without WebGL
   SITEGL.state="loading";const th=curTheme(),set=countrySet();if(ROUTE==="site")busy("map:site",true);
   bwLoadMapLibre().then(lib=>bwOpenMap(lib,$("site-gl"),{bounds:siteLL(),theme:th,reduced:true,padding:0,minZoom:1,maxZoom:21,styleSet:set,interactive:false}))
-    .then(map=>{SITEGL.map=map;SITEGL.state="on";SITEGL.theme=th;SITEGL.set=set;mapStyleOn(map);siteGLStyle();if(fitUntouched())fitSensors();map.on("idle",footLoad);busy("map:site",false);busyMap(map,"map:site");
+    .then(map=>{SITEGL.map=map;SITEGL.state="on";SITEGL.theme=th;SITEGL.set=set;mapStyleOn(map);siteGLStyle();if(fitUntouched())fitSensors();map.on("idle",footLoad);map.on("idle",bridgeLoad);busy("map:site",false);busyMap(map,"map:site");
       $("map-wrap").classList.add("gl");syncCountryUI();applyView();drawMap();drawOverlayCanvas();},
       ()=>{SITEGL.state="off";busy("map:site",false);});
 }
@@ -3759,6 +3855,43 @@ function selectedStreetLabel(){
   }
   return best;
 }
+/* ---------- elevated roads (Gregor, 2026-12-03: "the skyway is an elevated road, but here it looks like it's flat on the
+   ground"). The flood canvas sits over the basemap, so every flyover, bridge and elevated rail line looked under water.
+   Until the site data marks them (pipeline/osm_extract.py keeps OSM's bridge and layer tags from now on), they are read
+   from OpenFreeMap's road tiles (brunnel = bridge) and drawn again above the water, in the basemap's road colours, on a
+   soft shadow. Skipped under automation, which cannot reach OpenFreeMap. */
+const BRIDGE={key:"",site:"",ways:[]};
+function bridgeLoad(){
+  if(DATA&&DATA.bridges){                        // a site file rebuilt with the elevated ways (build_data.py, 2026-12-03)
+    if(BRIDGE.key!=="data:"+SITE){BRIDGE.key="data:"+SITE;BRIDGE.site=SITE;BRIDGE.ways=DATA.bridges.map(b=>({k:b.c,p:b.p}));drawMap();}
+    return;}
+  const m=SITEGL.map;if(!m||!glOn()||navigator.webdriver)return;
+  const src=m.getSource("openmaptiles")?"openmaptiles":m.getSource("bw-omt")?"bw-omt":null;if(!src)return;
+  let fs;try{fs=m.querySourceFeatures(src,{sourceLayer:"transportation",filter:["==",["get","brunnel"],"bridge"]});}catch(e){return;}
+  const ways=[];
+  for(const f of fs){const c=f.properties.class;
+    const k=/^(motorway|trunk|primary)$/.test(c)?"major":/^(secondary|tertiary)$/.test(c)?"mid":/^(rail|transit)$/.test(c)?"rail":/^(minor|service)$/.test(c)?"minor":null;
+    if(!k)continue;const g=f.geometry,lines=g.type==="LineString"?[g.coordinates]:g.type==="MultiLineString"?g.coordinates:[];
+    for(const L of lines)ways.push({k,p:L.map(([lo,la])=>{const w=lonLatToWorld(lo,la);return [w.x,w.y];})});}
+  const key=SITE+"|"+ways.length;if(key===BRIDGE.key)return;
+  BRIDGE.key=key;BRIDGE.site=SITE;BRIDGE.ways=ways;drawMap();
+}
+// MapLibre's exponential interpolation (base 1.5), for the road widths in ROAD_W
+const zInterp=(z,st)=>{if(z<=st[0])return st[1];for(let i=2;i<st.length;i+=2)if(z<=st[i]){const z0=st[i-2],v0=st[i-1],z1=st[i],v1=st[i+1],t=(Math.pow(1.5,z-z0)-1)/(Math.pow(1.5,z1-z0)-1);return v0+(v1-v0)*t;}return st[st.length-1];};
+function drawBridges(ctx){
+  if(!glOn()||BRIDGE.site!==SITE||!BRIDGE.ways.length)return;
+  const z=SITEGL.map.getZoom();if(z<13)return;
+  const T=mapTone(),wx=x=>view.ox+x*view.sc,wy=y=>view.oy+y*view.sc,wd=k=>zInterp(z,ROAD_W[k==="rail"?"minor":k]);
+  const path=w=>{ctx.beginPath();w.p.forEach(([x,y],i)=>i?ctx.lineTo(wx(x),wy(y)):ctx.moveTo(wx(x),wy(y)));};
+  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.strokeStyle=curTheme()==="dark"?"rgba(0,0,0,.5)":"rgba(15,27,45,.22)";ctx.translate(0,2);   // the shadow it casts
+  for(const w of BRIDGE.ways){path(w);ctx.lineWidth=wd(w.k)+5;ctx.stroke();}
+  ctx.translate(0,-2);
+  for(const k of ["rail","minor","mid","major"]){const ws=BRIDGE.ways.filter(w=>w.k===k);if(!ws.length)continue;
+    ctx.strokeStyle=k==="major"?T.majorCasing:k==="rail"?T.bldLine:T.casing;for(const w of ws){path(w);ctx.lineWidth=wd(k)+2;ctx.stroke();}
+    ctx.strokeStyle=k==="major"?T.major:k==="rail"?T.bld:T.road;for(const w of ws){path(w);ctx.lineWidth=wd(k);ctx.stroke();}}
+  ctx.restore();
+}
 function drawMap(){
   const ctx=mapCv.getContext("2d");
   ctx.setTransform(view.dpr,0,0,view.dpr,0,0);ctx.clearRect(0,0,view.w,view.h);glTransform(ctx);
@@ -3782,6 +3915,7 @@ function drawMap(){
   // LIVE simple view: the flood layer is the SIMULATED storm — never draw it under a live answer
   mapDrawn.flood=!liveSimple()&&(VIEW!=="public"||LAY.flood);
   if(mapDrawn.flood)ctx.drawImage(floodCv,view.ox,view.oy,W*view.sc,H*view.sc);
+  drawBridges(ctx);                              // flyovers and bridges stay above the water
   ctx.globalAlpha=1;
   if(gl&&fade<1){                                // the simulated box, as the flood layer fades out
     ctx.save();ctx.globalAlpha=1-fade;ctx.setLineDash([6,4]);ctx.lineWidth=2;ctx.strokeStyle=P.markerInk;
@@ -4406,15 +4540,16 @@ function setTheme(t,render){
   paintLegends();
   if(render)bwThemeChanged(t);        // not on the boot call: the map code below hasn't run yet (NATGL would be in its TDZ)
   STATUS_COL=t==="dark"?STATUS_COL_DARK:STATUS_COL_LIGHT;
-  try{localStorage.setItem("bw-theme",t);}catch(e){}
+  if(render)try{localStorage.setItem("bw-theme-choice",t);}catch(e){}
   themeBtn.innerHTML=ua(t==="dark"?"sun":"moon");
   themeBtn.setAttribute("aria-label",t==="dark"?"Switch to light theme":"Switch to dark theme");
   themeBtn.setAttribute("aria-pressed",t==="dark"?"true":"false");
   for(const pt of [document.getElementById("p-theme"),document.getElementById("nat-theme"),document.getElementById("ab-theme"),document.getElementById("hm-theme"),document.getElementById("ax-theme"),document.getElementById("hi-theme")])if(pt){pt.innerHTML=ua(t==="dark"?"sun":"moon");pt.setAttribute("aria-label",t==="dark"?"Switch to light theme":"Switch to dark theme");}
   if(render&&siteBooted){renderBase();renderNoah();renderFlood();drawMap();}   // on the national map no site is drawn yet
 }
-let savedTheme=null;try{savedTheme=localStorage.getItem("bw-theme");}catch(e){}
-setTheme(savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),false);
+// light unless the reader picked dark (Gregor, 2026-12-03: light reads better)
+let savedTheme=null;try{savedTheme=localStorage.getItem("bw-theme-choice");}catch(e){}
+setTheme(savedTheme==="dark"?"dark":"light",false);
 themeBtn.addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark",true));
 
 /* ---------- public view ---------- */
@@ -5448,12 +5583,18 @@ function figOpen(){
   document.getElementById("fig-big-h").textContent=T().figTitle;
   document.getElementById("fig-big-body").appendChild(svg);
   b.classList.remove("closing");b.hidden=false;figMode();figBigPlace();
-  $("fig-open").setAttribute("aria-expanded","true");
+  figBtn(true);
   document.getElementById("fig-big-x").focus({preventScroll:true});
+}
+// the button opens the comparison and, pressed again, puts it back (Gregor, 2026-12-03); its label and icon say which
+function figBtn(open){
+  $("fig-open").setAttribute("aria-expanded",open?"true":"false");
+  $("fig-open-t").textContent=open?"Hide the comparison":"Compare with a motorcycle and car";
+  $("fig-open-i").setAttribute("d",open?"M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7":"M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7");
 }
 function figClose(){
   const b=document.getElementById("fig-big");if(!FB.open||!b)return;
-  FB.open=false;$("fig-open").setAttribute("aria-expanded","false");
+  FB.open=false;figBtn(false);
   if(b.contains(document.activeElement)){const o=FB.opener&&document.contains(FB.opener)?FB.opener:$("fig-open");try{o.focus({preventScroll:true});}catch(e){}}
   const back=()=>{const svg=b.querySelector("svg"),ph=$("p-figure");if(svg)ph.appendChild(svg);ph.style.minHeight="";ph.classList.remove("moved");b.hidden=true;b.classList.remove("closing");figMode();};
   if(reducedMotion){back();return;}
@@ -5605,7 +5746,7 @@ document.addEventListener("click",e=>{
   b.innerHTML=`<div class="fig-big-head"><h2 id="fig-big-h"></h2><button type="button" class="s-card-x fig-big-x" id="fig-big-x" aria-label="Close the full figure">&times;</button></div>
     <div class="fig-big-body" id="fig-big-body" tabindex="0" aria-label="Figure, scrolls sideways on small screens"></div><p class="f-cap fig-big-cap" id="fig-big-cap"></p>`;
   document.body.appendChild(b);
-  document.getElementById("fig-open").addEventListener("click",figOpen);
+  document.getElementById("fig-open").addEventListener("click",()=>FB.open?figClose():figOpen());
   document.getElementById("p-figure").addEventListener("click",()=>{if(fullMap())figOpen();});
   document.getElementById("fig-big-x").addEventListener("click",figClose);
   document.addEventListener("keydown",e=>{
@@ -6383,7 +6524,7 @@ document.addEventListener("click",e=>{if(e.target.closest(".c-pick")){natFocusSe
 /* ---------- term notes (About page and Details): <span class="tt" data-term="…"><span class="tt-t">term</span>note</span>
    becomes the term as a bold, underlined button followed by its note (2026-09-29: the "?" buttons were too big). Click or
    tap pins the note, hover shows it, Escape / a click elsewhere / tabbing away close it. ---------- */
-let ttSeq=0,TT=null,ttHideT=0;                  // TT: the open note {el, pinned}
+let ttSeq=0,TT=null,ttHideT=0,ttRaf=0;                  // TT: the open note {el, pinned}
 const TT_HOVER=matchMedia("(hover:hover) and (pointer:fine)");
 function tipsInit(root){
   root.querySelectorAll(".tt:not([data-tt])").forEach(el=>{
@@ -6409,35 +6550,44 @@ function tipShow(el,pin){
   const b=el.querySelector(".tt-b"),p=el.querySelector(".tt-p");
   TT={el,pinned:pin||!!(TT&&TT.pinned)};b.setAttribute("aria-expanded","true");
   if(p.hidden){p.hidden=false;tipPlace();void p.offsetWidth;p.classList.add("on");}else tipPlace();
+  if(!ttRaf){const loop=()=>{if(!TT){ttRaf=0;return;}tipPlace();ttRaf=requestAnimationFrame(loop);};ttRaf=requestAnimationFrame(loop);}
 }
 function tipHide(refocus){
   if(!TT)return;const el=TT.el;TT=null;clearTimeout(ttHideT);
   const b=el.querySelector(".tt-b"),p=el.querySelector(".tt-p");
   b.setAttribute("aria-expanded","false");p.classList.remove("on");p.hidden=true;if(refocus)b.focus();
 }
-// below the "?" (above it when there is no room), kept 16 px inside the window; closes once its "?" scrolls away
+// below the term (above it when there is no room), kept 16 px inside the window; closes once the term scrolls away.
+// position:fixed is measured from the window unless an ancestor has a transform (the How it works cards lift 4 px on
+// hover), so the note's actual origin is measured and taken off.
 function tipPlace(){
   if(!TT)return;const b=TT.el.querySelector(".tt-b"),p=TT.el.querySelector(".tt-p"),r=b.getBoundingClientRect();
   const vw=document.documentElement.clientWidth,vh=window.innerHeight;
   if(r.bottom<0||r.top>vh||!r.width){tipHide(false);return;}
   const w=p.offsetWidth,h=p.offsetHeight,x=Math.max(16,Math.min(r.left,vw-16-w));
   let y=r.bottom+10;if(y+h>vh-8&&r.top-10-h>=8)y=r.top-10-h;
-  p.style.left=Math.round(x)+"px";p.style.top=Math.round(y)+"px";
+  const pr=p.getBoundingClientRect(),ox=pr.left-(parseFloat(p.style.left)||0),oy=pr.top-(parseFloat(p.style.top)||0);
+  const L=Math.round(x-ox)+"px",T_=Math.round(y-oy)+"px";if(p.style.left!==L)p.style.left=L;if(p.style.top!==T_)p.style.top=T_;
 }
 document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!TT)return;e.stopImmediatePropagation();tipHide(TT.el.contains(document.activeElement));},true);
 document.addEventListener("click",e=>{if(TT&&!TT.el.contains(e.target))tipHide(false);});
 window.addEventListener("scroll",tipPlace,{passive:true,capture:true});
 window.addEventListener("resize",tipPlace);
 
-/* ---------- Home (no hash, #home, #home/how, #home/contact) ---------- */
-const HOME_SECS={how:"hm-how-h",contact:"hm-contact-h"};
+/* ---------- Home: a landing page with three doors (Gregor, 2026-12-03: "still feels text heavy"), each a page of
+   its own: #home, #home/communities, #home/institutions, #home/how. #home/contact opens the institutions page at its
+   contact section. Each block in #home says which pages it belongs to in data-hm. ---------- */
+const HOME_PAGES={communities:["hm-comm-h","For communities"],institutions:["hm-inst-h","For institutions"],how:["hm-howp-h","How BahaWatch works"]};
 let HOME_SEC="";
 function homeEnter(sec,from){
-  document.title="BahaWatch — Low-cost flood sensing for Philippine communities";
-  HOME_SEC=HOME_SECS[sec]?sec:"";
-  if(HOME_SEC){const h=$(HOME_SECS[HOME_SEC]),s=h.closest(".hm-fade");if(s)s.classList.add("hm-shown");
+  const page=sec==="contact"?"institutions":HOME_PAGES[sec]?sec:"",pg=page||"landing",H=$("home");
+  HOME_SEC=sec==="contact"?"contact":page;
+  H.dataset.page=pg;H.querySelectorAll("[data-hm]").forEach(e=>{e.hidden=!e.dataset.hm.split(" ").includes(pg);});
+  H.setAttribute("aria-labelledby",page?HOME_PAGES[page][0]:"hm-h");
+  document.title=page?HOME_PAGES[page][1]+" · BahaWatch":"BahaWatch — Low-cost flood sensing for Philippine communities";
+  if(sec==="contact"){const h=$("hm-contact-h"),s=h.closest(".hm-fade");if(s)s.classList.add("hm-shown");
     h.scrollIntoView({behavior:reducedMotion||from!=="home"?"auto":"smooth",block:"start"});h.focus({preventScroll:true});}
-  else{window.scrollTo(0,0);hmWave();}
+  else{window.scrollTo(0,0);if(page){if(from)$(HOME_PAGES[page][0]).focus({preventScroll:true});}else hmWave();}
   homeAnim();
 }
 // the headline rides a swell the first time the homepage opens: words are wrapped, each line (found by its top edge,

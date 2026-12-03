@@ -89,7 +89,7 @@ const openTips=pg=>pg.evaluate(()=>[...document.querySelectorAll('.tt-p')].filte
    assert(await pg.evaluate(()=>getComputedStyle(document.querySelector('.tt-p')).transitionDuration==="0s"),"reduced motion: notes appear without a fade");
    await ctx.close();}
   // dark theme: the page and a note keep ≥ 4.5:1 text contrast
-  {const ctx=await b.newContext({viewport:{width:1280,height:900},colorScheme:'dark'});const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));
+  {const ctx=await b.newContext({viewport:{width:1280,height:900},colorScheme:'dark'});const pg=await ctx.newPage();await pg.addInitScript(()=>localStorage.setItem('bw-theme-choice','dark'));pg.on('pageerror',e=>errs.push(e.message));
    await pg.goto(U+'#about/how');await ready(pg,"about");await pg.locator('#ab-how .tt-b').first().click();
    const s=await pg.evaluate(()=>{const rgb=c=>c.match(/[\d.]+/g).slice(0,3).map(Number),L=c=>{const v=rgb(c).map(x=>{x/=255;return x<=0.03928?x/12.92:((x+0.055)/1.055)**2.4;});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];},
      cr=(a,b)=>{const x=L(a),y=L(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);},bg=getComputedStyle(document.body).backgroundColor;
