@@ -103,30 +103,43 @@ body[data-route]:not([data-route="site"]) > :is(#public,header,nav.site-tabs,#d-
 .hm-quote footer{font-size:14px; color:var(--ink-2)}
 /* the line: five stops on one track, a pulse travels along it (horizontal ≥ 900 px, vertical below) */
 .hm-line{position:relative; margin:24px 0 32px}
-.hm-track{position:absolute; left:10%; right:10%; top:118px; height:6px; background:var(--ink); overflow:hidden}
+/* the line between the stops (redrawn 2026-12-02 to the new skin): a hairline with a soft blue signal running along it,
+   and each numbered dot sends a ring as the signal reaches it */
+.hm-track{position:absolute; left:10%; right:10%; top:140px; height:2px; border-radius:1px; background:var(--line); overflow:hidden}
 .hm-pulse{position:absolute; inset:0; display:block}
-.hm-pulse::before{content:""; position:absolute; left:-16px; top:-3px; width:16px; height:12px; border-radius:6px; background:var(--bg); border:3px solid var(--brand); box-sizing:border-box}
+.hm-pulse::before{content:""; position:absolute; left:-96px; top:0; width:96px; height:2px; border-radius:1px; background:linear-gradient(90deg,transparent,var(--brand))}
 .hm-stops{list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; position:relative}
 .hm-stop{display:flex; flex-direction:column; align-items:center; text-align:center}
-.hm-ill{width:120px; height:90px; margin-bottom:6px}
-.hm-dot{display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:var(--bg); border:5px solid var(--ink); font-weight:700; font-size:16px; margin-bottom:12px; position:relative}
+.hm-ill{display:block; width:100%; height:96px; margin-bottom:12px; border-radius:14px; overflow:hidden; background:linear-gradient(180deg,#EEF3F9,#D9E4F1)}
+.hm-stop:nth-child(2) .hm-ill{background:linear-gradient(180deg,#F2F2FB,#DFE1F3)}
+.hm-stop:nth-child(3) .hm-ill{background:linear-gradient(180deg,#F8F3E8,#EBDFC5)}
+.hm-stop:nth-child(5) .hm-ill{background:linear-gradient(180deg,#FDF1EA,#F6D9CA)}
+.hm-dot{display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:var(--ink); color:var(--panel); font-weight:700; font-size:14px; margin-bottom:12px; position:relative; box-shadow:0 0 0 4px var(--panel)}
+.hm-dot::after{content:""; position:absolute; inset:0; border-radius:50%; border:2px solid var(--brand); opacity:0}
 .hm-stop h3{margin-bottom:6px}
 .hm-stop p{font-size:14px !important; text-align:left; margin:0 0 8px}
 .hm-layers{list-style:none; padding:0; margin:0; width:100%; text-align:left}
 .hm-layers li{display:flex; align-items:center; gap:8px; font-size:14px; padding:3px 0}
 .hm-layers .sw{flex:none; width:22px; height:12px; transform:skewX(-30deg); border:1.5px solid var(--ink)}
 .sw-terrain{background:#d8c7a0} .sw-streets{background:#ffffff} .sw-bldg{background:#b9a88a} .sw-brgy{background:transparent; border-style:dashed !important}
-/* illustration strokes and fills (theme-aware) */
-.hm-ill .i-ink,.hm-xs .x-ink,.hm-xs .x-strap{fill:var(--ink)}
-.hm-ill .i-pipe,.hm-ill .i-pcap,.hm-xs .x-pipe,.hm-xs .x-pcap,.hm-xs .x-botcap{fill:#fff; stroke:var(--ink); stroke-width:2; stroke-linejoin:round}
-.hm-ill .i-postcap,.hm-xs .x-postcap{fill:var(--brand)} .hm-ill .i-box,.hm-xs .x-box{fill:var(--panel); stroke:var(--ink); stroke-width:2}
-.hm-ill .i-line,.hm-ill .i-ground,.hm-ill .i-ping path,.hm-ill .i-waves path{fill:none; stroke:var(--ink); stroke-width:2; stroke-linecap:round}
-.hm-ill .i-ping path,.hm-ill .i-waves path{stroke:var(--brand)}
-.hm-ill .i-water,.hm-xs .x-wfill{fill:var(--brand-lt)} .hm-ill .i-wave{fill:none; stroke:var(--brand); stroke-width:2}
-.hm-ill .i-dotf{fill:var(--brand)} .hm-ill .i-alert{fill:var(--alert); stroke:var(--ink); stroke-width:1.5}
-.hm-ill .i-earth,.hm-xs .x-earth{fill:#d8c7a0} .hm-ill .i-level{fill:none; stroke:var(--brand); stroke-width:2; stroke-dasharray:4 3}
-.hm-ill .i-l-terrain{fill:#d8c7a0} .hm-ill .i-l-streets{fill:#ffffff} .hm-ill .i-l-bldg{fill:#b9a88a} .hm-ill .i-l-brgy{fill:none; stroke-dasharray:4 3}
-.hm-ill .i-stack path{stroke:var(--ink); stroke-width:1.5}
+/* the side-view figure's strokes and fills (theme-aware) */
+.hm-xs .x-ink,.hm-xs .x-strap{fill:var(--ink)}
+.hm-xs .x-pipe,.hm-xs .x-pcap,.hm-xs .x-botcap{fill:#fff; stroke:var(--ink); stroke-width:2; stroke-linejoin:round}
+.hm-xs .x-postcap{fill:var(--brand)} .hm-xs .x-box{fill:var(--panel); stroke:var(--ink); stroke-width:2}
+.hm-xs .x-wfill{fill:var(--brand-lt)} .hm-xs .x-earth{fill:#d8c7a0}
+/* the five stop drawings: soft fills on a light tile in both themes, like the "Three parts" cards; the sensor as built
+   (Gregor's photo, 2026-12-02): a thin black stake with a blue cap, a tall white pipe beside it with a wider coupling on
+   top, an end cap and a narrower nozzle at the bottom, and two black straps */
+.hm-ill .i-ink{fill:#16191E}
+.hm-ill .i-pipe,.hm-ill .i-pcap{fill:#fff; stroke:#A9B6C7; stroke-width:1.2; stroke-linejoin:round}
+.hm-ill .i-postcap{fill:#2563C9} .hm-ill .i-box{fill:#fff; stroke:#0F1B2D; stroke-width:2.5}
+.hm-ill .i-line,.hm-ill .i-ground{fill:none; stroke:#45505F; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.hm-ill .i-ping path,.hm-ill .i-waves path{fill:none; stroke:#385F96; stroke-width:2.2; stroke-linecap:round}
+.hm-ill .i-water{fill:#9EB8DB} .hm-ill .i-wave{fill:none; stroke:#6F8FBE; stroke-width:2; stroke-linecap:round}
+.hm-ill .i-dotf{fill:#385F96} .hm-ill .i-alert{fill:#CF5921}
+.hm-ill .i-earth{fill:#E4D3AE} .hm-ill .i-level{fill:none; stroke:#385F96; stroke-width:2; stroke-dasharray:4 3}
+.hm-ill .i-l-terrain{fill:#E4D3AE} .hm-ill .i-l-streets{fill:#ffffff} .hm-ill .i-l-bldg{fill:#CDB98F} .hm-ill .i-stack .i-l-brgy{fill:rgba(255,255,255,.4); stroke:#45505F; stroke-dasharray:4 3}
+.hm-ill .i-stack path{stroke:#B3BFCE; stroke-width:1.2; stroke-linejoin:round}
 /* the side-view-to-map figure */
 /* the figure is drawn as light paper in both themes, so its labels can sit on the sand and the water */
 .hm-fig{--ink:#232120; --ink-2:#6b6660; --panel:#fffdf8; --bg:#f8f4ec; --line:#e3dccd; --brand:#0030a0; --brand-lt:#70c0e0; --ok:#008f68;
@@ -160,28 +173,44 @@ body[data-route]:not([data-route="site"]) > :is(#public,header,nav.site-tabs,#d-
 @media (max-width:600px){.hm-xs .x-t{display:none} .hm-xs .x-keep{display:inline; font-size:34px} .hm-xs .x-h{font-size:32px}}
 /* motion: illustration loops (an optical exception to the motion tokens; Gregor wants them always playing), transform
    and opacity only; still under reduced motion */
-@keyframes hm-pulse{from{transform:translateX(0)} to{transform:translateX(calc(100% + 16px))}}
-@keyframes hm-pulse-v{from{transform:translateY(0)} to{transform:translateY(calc(100% + 16px))}}
-@keyframes hm-ping{0%,100%{opacity:.15} 50%{opacity:1}}
-@keyframes hm-rise{0%,100%{transform:translateY(10px)} 50%{transform:translateY(0)}}
-@keyframes hm-drop{0%{transform:translateY(-6px); opacity:0} 40%{opacity:1} 70%,100%{transform:translateY(10px); opacity:0}}
+@keyframes hm-pulse{from{transform:translateX(0)} to{transform:translateX(calc(100% + 96px))}}
+@keyframes hm-pulse-v{from{transform:translateY(0)} to{transform:translateY(calc(100% + 64px))}}
+@keyframes hm-dotping{0%{opacity:.7; transform:scale(1)} 14%,100%{opacity:0; transform:scale(1.8)}}
+@keyframes hm-ping{0%{opacity:0; transform:translateY(-3px) scale(.6)} 25%{opacity:1} 100%{opacity:0; transform:translateY(6px) scale(1.2)}}
+@keyframes hm-radio{0%{opacity:0; transform:scale(.6)} 25%{opacity:1} 100%{opacity:0; transform:scale(1.25)}}
+@keyframes hm-rise{0%,100%{transform:translateY(8px)} 50%{transform:translateY(0)}}
+@keyframes hm-drop{0%{transform:translateY(-8px); opacity:0} 30%{opacity:1} 60%,100%{transform:translateY(10px); opacity:0}}
+@keyframes hm-stack{0%,20%,100%{transform:translateY(0)} 50%,70%{transform:translateY(var(--dy))}}
+@keyframes hm-blink{0%,100%{opacity:1} 50%{opacity:.35}}
+@keyframes hm-tap{0%,55%,100%{transform:scale(1)} 65%{transform:scale(1.14)} 78%{transform:scale(.97)} 88%{transform:scale(1.02)}}
 @keyframes x-ping{0%,18%{opacity:1} 9%{opacity:.2} 20%,100%{opacity:.35}}
-@keyframes x-grow{0%,14%{transform:scaleX(0)} 30%,90%{transform:scaleX(1)} 100%{transform:scaleX(1); opacity:0}}
-@keyframes x-rise{0%,26%{transform:translateY(70px)} 44%,90%{transform:translateY(0)} 100%{transform:translateY(0); opacity:0}}
+@keyframes x-grow{0%,14%{transform:scaleX(0); opacity:1} 30%,90%{transform:scaleX(1); opacity:1} 100%{transform:scaleX(1); opacity:0}}
+@keyframes x-rise{0%,26%{transform:translateY(70px); opacity:1} 44%,90%{transform:translateY(0); opacity:1} 100%{transform:translateY(0); opacity:0}}
 @keyframes x-show1{0%,38%{opacity:0} 46%,90%{opacity:1} 100%{opacity:0}}
 @keyframes x-show2{0%,48%{opacity:0} 58%,90%{opacity:1} 100%{opacity:0}}
 .hm-run .hm-pulse{animation:hm-pulse 6s linear infinite}
-.hm-run .i-ping path,.hm-run .i-waves path{animation:hm-ping 1.5s ease-out infinite}
-.hm-run .i-ping path:nth-child(2),.hm-run .i-waves path:nth-child(2){animation-delay:.25s}
-.hm-run .i-ping path:nth-child(3),.hm-run .i-waves path:nth-child(3){animation-delay:.5s}
+.hm-run .hm-dot::after{animation:hm-dotping 6s cubic-bezier(.16,1,.3,1) infinite}
+.hm-run .hm-stop:nth-child(2) .hm-dot::after{animation-delay:1.3s} .hm-run .hm-stop:nth-child(3) .hm-dot::after{animation-delay:2.6s}
+.hm-run .hm-stop:nth-child(4) .hm-dot::after{animation-delay:3.9s} .hm-run .hm-stop:nth-child(5) .hm-dot::after{animation-delay:5.2s}
+.hm-ill .i-ping path{transform-box:fill-box; transform-origin:50% 0}
+.hm-ill .i-waves path{transform-box:view-box; transform-origin:26px 39px}
+.hm-run .i-ping path{animation:hm-ping 2.4s cubic-bezier(.16,1,.3,1) infinite both}
+.hm-run .i-waves path{animation:hm-radio 2.4s cubic-bezier(.16,1,.3,1) infinite both}
+.hm-run .i-ping path:nth-child(2),.hm-run .i-waves path:nth-child(2){animation-delay:.4s}
+.hm-run .i-ping path:nth-child(3),.hm-run .i-waves path:nth-child(3){animation-delay:.8s}
+.hm-run .i-gw{animation:hm-blink 2.4s ease-in-out infinite .9s}
+.hm-run .i-stack path{animation:hm-stack 6s ease-in-out infinite}
+.i-stack .i-l-brgy{--dy:-7px} .i-stack .i-l-bldg{--dy:-4px} .i-stack .i-l-streets{--dy:-2px} .i-stack .i-l-terrain{--dy:0px}
+.hm-ill .i-alert{transform-box:fill-box; transform-origin:center}
+.hm-run .i-alert{animation:hm-tap 3s ease-out infinite}
 .hm-run .i-rise,.hm-run .i-fill{animation:hm-rise 6s ease-in-out infinite}
-.hm-run .i-drop{animation:hm-drop 2s ease-in infinite}
+.hm-run .i-drop{animation:hm-drop 3s ease-in-out infinite}
 .hm-run .x-ping path{animation:x-ping 9s linear infinite}
 .hm-run .x-grow{transform-box:view-box; transform-origin:348px 160px; animation:x-grow 9s ease-out infinite}
 .hm-run .x-wfill{animation:x-rise 9s ease-out infinite}
 .hm-run .x-edges,.hm-run .x-guide,.hm-run .x-pedge,.hm-run .x-plab{animation:x-show1 9s ease-out infinite}
 .hm-run .x-flood{animation:x-show2 9s ease-out infinite}
-@media (prefers-reduced-motion:reduce){#home .hm-run *{animation:none !important}}
+@media (prefers-reduced-motion:reduce){#home .hm-run *,#home .hm-run .hm-dot::after{animation:none !important}}
 /* explore: raised cards that sink when pressed */
 .hm-cards{list-style:none; padding:0; margin:0 0 8px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px}
 .hm-cards a{display:flex; flex-direction:column; gap:6px; height:100%; min-height:48px; padding:16px 18px; border:2px solid var(--ink); border-radius:0; background:var(--panel); color:var(--ink); text-decoration:none;
@@ -223,8 +252,21 @@ body[data-route]:not([data-route="site"]) > :is(#public,header,nav.site-tabs,#d-
 .hm-say{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px}
 .hm-hear{display:inline-flex; align-items:center; gap:6px; min-height:48px; padding:0 14px; margin:0; border:2px solid var(--ink); background:var(--panel); color:var(--ink); font-size:16px; font-weight:700; font-style:normal; vertical-align:middle}
 .hm-hear[hidden]{display:none}
-.hm-hear svg{width:20px; height:20px; fill:currentColor} .hm-hear .hm-hear-w{fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round}
+.hm-hear svg{width:20px; height:20px; fill:none; stroke:currentColor}
 .hm-hear:hover{background:var(--panel-2)}
+/* smaller pill (Gregor, 2026-12-02): 36 px drawn, the 48 px tap target kept by an invisible band above and below */
+.hm-hear{position:relative; min-height:36px; padding:0 12px; gap:5px; font-size:14px; font-weight:600}
+.hm-hear svg{width:16px; height:16px}
+.hm-hear::before{content:""; position:absolute; inset:-6px 0}
+/* "Open the flood map" pings like a sensor reading water (Gregor, 2026-12-02): a soft ring leaves the pill every
+   3 s, five times after the page opens, then rests; hovering or focusing it pings again. A documented motion
+   exception, like the sensor pings: transform and opacity only, none under reduced motion. */
+.hm-cta-ping{position:relative; isolation:isolate}
+.hm-cta-ping::after{content:""; position:absolute; inset:-1px; z-index:-1; border-radius:inherit; background:var(--ink); opacity:0; pointer-events:none}
+@keyframes hm-cta-ping{0%{opacity:.35; transform:scale(1)} 40%,100%{opacity:0; transform:scale(1.08,1.45)}}
+@media (prefers-reduced-motion:no-preference){
+  .hm-cta-ping::after{animation:hm-cta-ping 3s var(--ease-out) 1.6s 5}
+  .hm-cta-ping:is(:hover,:focus-visible)::after{animation:hm-cta-ping 1.5s var(--ease-out) 2}}
 .hm-copy:hover{background:var(--panel-2)}
 .hm-copied{font-size:14px; font-weight:600; color:var(--ok); min-width:6ch}
 .hm-sec a:not(.hm-btn):not(.hm-in):not([href^="#"]),.hm-foot a,.hm-note a{color:var(--brand); font-weight:600}
@@ -243,13 +285,14 @@ body[data-route]:not([data-route="site"]) > :is(#public,header,nav.site-tabs,#d-
   .hm-stats b{font-size:25px; overflow-wrap:anywhere}
   .hm-cols,.hm-cards,.hm-team,.hm-time{grid-template-columns:minmax(0,1fr)}
   .hm-sec h2{font-size:25px}
-  .hm-track{left:17px; right:auto; width:6px; top:24px; bottom:24px; height:auto}
-  .hm-pulse::before{left:-3px; top:-16px; width:12px; height:16px}
+  .hm-track{left:19px; right:auto; width:2px; top:24px; bottom:24px; height:auto}
+  .hm-pulse::before{left:0; top:-64px; width:2px; height:64px; background:linear-gradient(180deg,transparent,var(--brand))}
+  .hm-dot{box-shadow:0 0 0 4px var(--bg); margin:4px}
   .hm-run .hm-pulse{animation-name:hm-pulse-v}
   .hm-stops{grid-template-columns:minmax(0,1fr); gap:24px}
   .hm-stop{display:grid; grid-template-columns:40px minmax(0,1fr); column-gap:16px; align-items:start; text-align:left}
   .hm-stop .hm-dot{grid-column:1; grid-row:1; margin:0}
-  .hm-stop .hm-ill{grid-column:2; grid-row:1; width:96px; height:72px}
+  .hm-stop .hm-ill{grid-column:2; grid-row:1; width:100%; max-width:240px; height:96px}
   .hm-stop h3,.hm-stop p,.hm-stop .hm-layers{grid-column:2}
   .hm-fig{padding:8px}
   .hm-mail{max-width:none}
@@ -752,6 +795,7 @@ pre#api-json{
 .p-head img{width:36px; height:36px; display:block}
 /* one header on every page (Gregor, 2026-10-01): logo, "BahaWatch" 20 px bold, the page or place in small grey, a thick rule */
 .p-name{font-size:20px; font-weight:700; letter-spacing:-.01em; line-height:1.1}
+.p-brand{display:flex; align-items:center; gap:12px; color:inherit; text-decoration:none; border-radius:999px}
 .p-head .p-place{font-size:14px; color:var(--ink-2); margin-top:1px}
 .p-tools{margin-left:auto; display:flex; align-items:center; gap:8px}
 .p-tools select{font:inherit; font-size:14px; font-weight:600; color:var(--ink); background:var(--panel); border:1px solid var(--ink); border-radius:4px; padding:6px 8px; min-height:36px; max-width:190px}
@@ -1014,7 +1058,7 @@ body[data-try="1"] #map-wrap{margin:0; height:min(60vh,480px); min-height:320px;
   --r:16px; --r-sm:12px;
   --shadow:0 1px 2px rgba(15,27,45,.06), 0 10px 28px -14px rgba(15,27,45,.28);
   --shadow-up:0 2px 4px rgba(15,27,45,.06), 0 24px 48px -20px rgba(15,27,45,.32);
-  --m100:100ms; --m150:150ms; --m200:200ms; --m300:300ms; --ease-out:cubic-bezier(.16,1,.3,1);
+  --m100:100ms; --m150:150ms; --m200:200ms; --m300:300ms; --ease-out:cubic-bezier(.16,1,.3,1); --ease-in:cubic-bezier(.7,0,.84,0);
 }
 :root[data-theme="dark"]{
   --bg:#0E151F; --panel:#17202C; --panel-2:#1F2A38; --ink:#F2F5F9; --ink-2:#A9B4C2; --line:#2A3645;
@@ -1101,15 +1145,22 @@ header{border-bottom:1px solid var(--line)}
 :is([id=hm-theme],.hm-hear,.hm-btn,.hm-in,.hm-copy,.hm-logos a,[id=ab-theme],[id=ax-theme],[id=hi-theme],[id=p-theme],.p-link,.p-scen button,.p-rep-btns button,.p-where button,.p-pick button,.try-row button,.nat-btn,.route-btn,[id=nat-theme],.nat-zoom button,[id=theme-toggle],.zoom-unit,[id=play],.tl-play):is(:active,.rz-press){transform:scale(.96)}
 .hm-cards a:active{transform:scale(.99)}
 #map-wrap,#nat-map{border:1px solid var(--line); border-radius:var(--r); overflow:hidden}
-/* navigation: one short row. The four demo places sit behind "Places" and show as a second row on a place page */
-.site-tabs{align-items:center}
+/* navigation: one short row. The four demo places sit behind "Places", in a menu that drops from the button
+   (.st-menu, built in script). It floats over the page, so opening it moves nothing; it scales and fades in from the
+   button and its rows follow 30 ms apart, then it leaves a little faster than it came. */
+.site-tabs{align-items:center; position:relative}
 .site-tabs::after{content:""; flex-basis:100%; order:2}
 .site-tabs button{order:1}
 .site-tabs [data-site="home"]{order:0}
-.site-tabs :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"]){order:3; display:none; font-size:13px; min-height:40px; background:var(--panel-2)}
-.site-tabs.st-open :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"]){display:inline-flex; align-items:center; margin-top:6px}
-
-.site-tabs :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"])[aria-selected="true"]{background:var(--ink)}
+.st-menu{position:absolute; z-index:40; left:0; top:100%; display:grid; gap:2px; box-sizing:border-box; min-width:216px; max-width:calc(100vw - 24px); padding:6px; border-radius:20px; background:var(--panel); box-shadow:var(--shadow-up), 0 0 0 1px var(--line); transform-origin:top left;
+  opacity:0; visibility:hidden; transform:translateY(-6px) scale(.98); transition:opacity var(--m150) var(--ease-in), transform var(--m150) var(--ease-in), visibility 0s linear var(--m150)}
+.site-tabs.st-open .st-menu{opacity:1; visibility:visible; transform:none; transition:opacity var(--m200) var(--ease-out), transform var(--m200) var(--ease-out), visibility 0s}
+.site-tabs .st-menu button{display:flex; align-items:center; justify-content:flex-start; width:100%; min-height:48px; padding:8px 14px; border-radius:14px; font-size:14px; text-align:left; background:none; color:var(--ink)}
+.site-tabs .st-menu button:hover{background:var(--panel-2); transform:none}
+.site-tabs .st-menu button:active{transform:scale(.98)}
+.site-tabs .st-menu button[aria-selected="true"]{background:var(--ink); color:var(--panel)}
+.site-tabs.st-open .st-menu button{animation:st-item var(--m200) var(--ease-out) backwards; animation-delay:calc(var(--i,0)*30ms)}
+@keyframes st-item{from{opacity:0; transform:translateY(-6px)}}
 .site-tabs .st-toggle{display:inline-flex; align-items:center; gap:6px}
 .site-tabs .st-toggle::after{content:"▾"; font-size:12px; transition:transform var(--m150) var(--ease-out)}
 .site-tabs .st-toggle[aria-expanded="true"]::after{transform:rotate(180deg)}
@@ -1127,9 +1178,19 @@ header{border-bottom:1px solid var(--line)}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.zoom-ctl,.v3d-btn{background:var(--panel); -webkit-backdrop-filter:none; backdrop-filter:none; border-color:var(--ink)}}
 #map-wrap.v3d :is(#map,#overlay,#site-pins,#map-tooltip,.p-coach){visibility:hidden}
 #map-wrap.v3d #site-gl{pointer-events:auto; opacity:1; touch-action:none}
-.v3d-m{width:18px; height:18px; border-radius:50%; background:var(--ok,#008f68); border:2.5px solid #fff; box-shadow:0 1px 4px rgba(15,27,45,.5)}
-.v3d-m[data-st="warn"]{border-radius:0; border:0; width:22px; height:20px; background:var(--warn,#bd7a00); clip-path:polygon(50% 0,100% 100%,0 100%)}
-.v3d-m[data-st="alert"]{border-radius:3px; background:var(--alert,#d55e00)}
+#map-wrap.v3d-in :is(#map,#overlay,#site-pins){animation:bw-fade var(--m200) var(--ease-out) both}
+#map-wrap.v3d-in .v3d-mk{opacity:0; transition:opacity var(--m150) var(--ease-in)}
+/* 3D sensors are drawn exactly as drawMarker() draws them on the flat map: a paper halo, then a green ring (dry), an
+   amber triangle or an orange square with an ink outline (Gregor, 2026-12-02: they were hard to see without it) */
+.v3d-m{width:32px; height:32px}
+.v3d-m svg{display:block; overflow:visible}
+.v3d-m g{display:none}
+.v3d-m[data-st="ok"] .m-ok,.v3d-m[data-st="warn"] .m-warn,.v3d-m[data-st="alert"] .m-alert{display:inline}
+.v3d-m .h{fill:none; stroke:var(--marker-fill); stroke-width:7; stroke-linejoin:round}
+.v3d-m .m-ok .f{fill:var(--marker-fill); stroke:var(--ok); stroke-width:4}
+.v3d-m :is(.m-warn,.m-alert) .f{stroke:var(--ink); stroke-width:2.5; stroke-linejoin:round}
+.v3d-m .m-warn .f{fill:var(--warn)} .v3d-m .m-alert .f{fill:var(--alert)}
+.v3d-mk.sel .m-ok .f{stroke-width:5.4} .v3d-mk.sel :is(.m-warn,.m-alert) .f{stroke-width:3.4}
 .p-head,header{border-bottom:1px solid var(--line)}
 [data-view="details"] .to-country{top:210px}
 [data-view="details"] .v3d-btn{top:266px}
@@ -1154,6 +1215,43 @@ header{border-bottom:1px solid var(--line)}
 .hm-stop:hover{transform:translateY(-4px); box-shadow:var(--shadow-up)}}
 .hm-fig{--panel:#FFFFFF; --bg:#F5F6F8; --line:#E1E5EA; border-radius:24px; background:#FFFFFF}
 :root[data-theme="dark"] .hm-fig{background:var(--panel)}
+/* Spread and Answer tiles, and the side view, redrawn to the site's style (Gregor, 2026-12-02): the map's own colours
+   (paper land, pale buildings with a hairline, white streets, flood blue), thin slate lines, Inter at reading size */
+.hm-stop:nth-child(4) .hm-ill{background:linear-gradient(180deg,#EEF4F8,#DCE7F0)}
+.hm-ill .i-earth{fill:#EFE6D2} .hm-ill .i-ground{stroke-width:1.8}
+.hm-ill .i-house{fill:#EBE7E0; stroke:#B9B0A2; stroke-width:1.2; stroke-linejoin:round}
+.hm-ill .i-arrow{fill:none; stroke:#385F96; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.hm-ill .i-phone{fill:#fff; stroke:#45505F; stroke-width:2}
+.hm-ill .i-soft{fill:none; stroke:#B3BFCE; stroke-width:2.2; stroke-linecap:round}
+.hm-ill .i-map{fill:#F6F4F0; stroke:#DAD5CC; stroke-width:1}
+.hm-ill .i-road{fill:none; stroke:#fff; stroke-width:3.2}
+.hm-ill .i-blob{fill-opacity:.9}
+.hm-ill .i-sensor{fill:#fff; stroke:#0F1B2D; stroke-width:1.6}
+.hm-ill .i-verdict{fill:#FBE6DA}
+.hm-ill .i-vline{fill:none; stroke:#8a3600; stroke-width:2; stroke-linecap:round}
+.hm-fig{--ink:#0F1B2D; --ink-2:#45505F; --x-land:#F6F4F0; --x-earth:#EFE6D2; --x-bld:#EBE7E0; --x-bld-line:#B9B0A2; --x-road:#FFFFFF; --x-casing:#DAD5CC; --x-water:#2F86C2; --x-river:#9CC3E0; --brand:#2563C9; --ok:#00694f}
+.hm-xs .x-h{font-size:22px; font-weight:700; letter-spacing:-0.01em}
+.hm-xs .x-t{font-size:17px; fill:var(--ink-2)}
+.hm-xs .x-t.x-keep,.hm-xs .x-b{fill:var(--ink); font-weight:600}
+.hm-xs .x-earth{fill:var(--x-earth)}
+.hm-xs .x-ground,.hm-xs .x-dry{stroke:var(--ink-2); stroke-width:2}
+.hm-xs :is(.x-bldg-s,.x-bldg) rect{fill:var(--x-bld); stroke:var(--x-bld-line); stroke-width:1.5; rx:6px}
+.hm-xs .x-wfront{opacity:1} .hm-xs .x-wfill{fill:var(--x-water); fill-opacity:.55}
+.hm-xs .x-level{stroke:var(--brand); stroke-width:2.5; stroke-dasharray:8 6; stroke-linecap:round}
+.hm-xs .x-edge{stroke:var(--ink); stroke-width:2.5; stroke-linecap:round}
+.hm-xs .x-dim,.hm-xs .x-lead,.hm-xs .x-dim.x-t,.hm-xs .x-lead.x-t{stroke:var(--ink-2); stroke-width:1.5}
+.hm-xs .x-pipe,.hm-xs .x-pcap,.hm-xs .x-botcap{stroke:var(--ink-2); stroke-width:1.5}
+.hm-xs .x-ping path{stroke:var(--brand); stroke-width:2.5}
+.hm-xs .x-guide{stroke:var(--ink-2); stroke-width:1.5; stroke-dasharray:6 6}
+.hm-xs .x-pedge{stroke:var(--ink); stroke-width:4; stroke-linecap:round}
+.hm-xs .x-paper{fill:var(--x-land); stroke:var(--line); stroke-width:1.5; rx:16px}
+.hm-xs .x-casing path{fill:none; stroke:var(--x-casing); stroke-width:28}
+.hm-xs .x-streets path{stroke:var(--x-road); stroke-width:24}
+.hm-xs .x-creek{stroke:var(--x-river); stroke-width:8; stroke-linecap:round}
+.hm-xs .x-ffill{fill:var(--x-water); fill-opacity:.38; stroke:var(--x-water); stroke-width:2.5}
+.hm-xs .x-cut{stroke:var(--ink); stroke-width:2; stroke-dasharray:12 8}
+.hm-xs .x-sensor{fill:#fff; stroke:var(--ink); stroke-width:4}
+.hm-xs .x-t,.hm-xs .x-halo{stroke-width:5px}
 /* ---- simple map view, second pass to the "Desktop · Flood map" mockup ---- */
 /* passability rows under the depth figure */
 .p-pass{list-style:none; margin:10px 0 0; padding:0; width:100%; display:flex; flex-direction:column; gap:8px}
@@ -1225,6 +1323,13 @@ body[data-view="public"]:not([data-try="1"]) .p-coach{display:none}
 body[data-view="public"]:not([data-try="1"]) .p-bar{position:fixed; z-index:30; top:var(--fm-gap); left:var(--fm-gap); right:var(--fm-gap); min-height:60px; padding:6px 10px 6px 14px; border-radius:30px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px}
 body[data-view="public"]:not([data-try="1"]) .p-bar .p-head{display:contents}
 body[data-view="public"]:not([data-try="1"]) .p-bar .p-head img{width:40px; height:40px; flex:none}
+/* the logo and name are one pill that goes home; on hover it lifts off the bar with a shadow under it. It replaces
+   the Home tab in this bar (Gregor, 2026-12-02). */
+body[data-view="public"]:not([data-try="1"]) .p-bar .p-brand{flex:none; gap:10px; min-height:48px; box-sizing:border-box; padding:4px 16px 4px 4px; margin:0 2px 0 -8px; transition:transform var(--m200) var(--ease-out), box-shadow var(--m200) var(--ease-out), background-color var(--m200) var(--ease-out)}
+@media (hover:hover){body[data-view="public"]:not([data-try="1"]) .p-bar .p-brand:hover{transform:translateY(-2px) scale(1.04); background:var(--panel); box-shadow:var(--shadow-up)}}
+body[data-view="public"]:not([data-try="1"]) .p-bar .p-brand:active{transform:scale(.97); transition-duration:var(--m100)}
+body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs [data-site="home"]{display:none !important}
+@media (prefers-reduced-motion:reduce){body[data-view="public"]:not([data-try="1"]) .p-bar .p-brand:is(:hover,:active){transform:none}}
 body[data-view="public"]:not([data-try="1"]) .p-bar .p-name{font-size:20px; letter-spacing:-0.02em}
 body[data-view="public"]:not([data-try="1"]) .p-bar .p-place{display:none}
 body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs{flex:1 1 0; min-width:0; border:0; padding:0; margin:0 0 0 4px; column-gap:2px}
@@ -1233,7 +1338,7 @@ body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs button:hover{back
 body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs .st-toggle{order:0; margin-right:6px; padding:8px 16px; color:var(--ink); background:var(--g72); box-shadow:inset 0 0 0 1px rgba(15,27,45,.16)}
 body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs [data-site="home"]{order:1}
 body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs [data-site="access"]{margin-left:0}
-body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"]){background:var(--g72); color:var(--ink); margin:2px 0 6px}
+body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"]){color:var(--ink)}
 body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs :is([data-site="ph"],[data-site="tv"],[data-site="sjq"],[data-site="berkeley"])[aria-selected="true"]{background:var(--ink); color:var(--panel)}
 body[data-view="public"]:not([data-try="1"]) .p-bar .p-tools{margin-left:auto; order:3}
 body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs{order:2}
@@ -1253,6 +1358,37 @@ body[data-view="public"]:not([data-try="1"]) .p-fig svg text[font-size="11"][tex
 body[data-view="public"]:not([data-try="1"]) .p-fig svg #fig-ruler text{font-size:20px}
 body[data-view="public"]:not([data-try="1"]) .p-fig svg #fig-car-ticks text,body[data-view="public"]:not([data-try="1"]) .p-fig svg #fig-bike-ticks text{font-size:16px}
 body[data-view="public"]:not([data-try="1"]) .p-fig svg #fig-ticks text{font-size:13px}
+/* compact figure (the two people, ruler beside them): drawn near 1:1, so the type is set at reading size */
+#p-figure svg.fig-compact :is(#fig-car,#fig-bike,#fig-bike-ticks,#fig-car-ticks){display:none}
+body[data-view="public"]:not([data-try="1"]) .p-fig > #p-figure svg.fig-compact{width:100%; max-width:340px; margin:0 auto; cursor:zoom-in}
+body[data-view="public"]:not([data-try="1"]) .p-fig svg.fig-compact :is(#fig-adult-w,#fig-child-w){font-size:14px}
+body[data-view="public"]:not([data-try="1"]) .p-fig svg.fig-compact text[font-size="11"][text-anchor="middle"]:not([font-weight]){display:inline; font-size:11.5px}
+body[data-view="public"]:not([data-try="1"]) .p-fig svg.fig-compact #fig-ruler text{font-size:12px}
+body[data-view="public"]:not([data-try="1"]) .p-fig svg.fig-compact #fig-ticks text{font-size:13px}
+#p-figure.moved{align-items:center; justify-content:center; border-radius:16px; background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#p-figure.moved::after{content:"Shown beside the map"; font-size:14px; color:var(--ink-2)}
+.fig-open{display:none}
+body[data-view="public"]:not([data-try="1"]) .fig-open{display:inline-flex; align-items:center; gap:8px; min-height:48px; margin-top:8px; padding:0 16px; border:0; border-radius:999px; background:var(--g80); box-shadow:inset 0 0 0 1px rgba(15,27,45,.12); color:var(--ink); font:600 15px/1.2 var(--font); cursor:pointer; transition:transform var(--m150) var(--ease-out)}
+.p-fig .fig-open svg{flex:none; width:20px; height:20px; max-width:none; display:block}
+.fig-open:hover{background:var(--panel)} .fig-open:active{transform:scale(.97)}
+.fig-open:focus-visible{outline:3px solid var(--brand); outline-offset:2px}
+/* the full figure, beside the panel on wide screens, under the bar on phones (it scrolls sideways there) */
+.fig-big{position:fixed; z-index:45; box-sizing:border-box; padding:12px 16px 14px; border-radius:24px; color:var(--ink); background:var(--glass); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); box-shadow:var(--glass-edge), var(--shadow-up); animation:bw-pop var(--m300) var(--ease-out)}
+.fig-big.closing{animation:bw-pop-out var(--m150) var(--ease-in) forwards; pointer-events:none}
+.fig-big[hidden]{display:none}
+.fig-big-head{display:flex; align-items:center; gap:8px; min-height:48px}
+.fig-big-head h2{margin:0; font-size:18px; letter-spacing:-0.01em}
+.fig-big .fig-big-x{position:static; margin-left:auto; flex:none}
+.fig-big-body{overflow-x:auto; overscroll-behavior-x:contain; border-radius:16px; scrollbar-width:thin}
+.fig-big-body:focus-visible{outline:3px solid var(--brand); outline-offset:2px}
+.fig-big-body svg{display:block; width:100%; min-width:720px; height:auto}
+.fig-big-body svg #fig-ticks text{font-size:13px}
+.fig-big-body svg :is(#fig-adult-w,#fig-child-w,#fig-bike-w,#fig-car-w){font-size:14px}
+.fig-big-body svg text[font-size="11"]{font-size:12px}
+.fig-big-cap{margin:8px 0 0; font-size:15px; font-weight:600; line-height:1.35}
+.fig-big-cap small{display:block; margin-top:2px; font-size:14px; font-weight:400; color:var(--ink-2)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.fig-big{background:var(--panel)}}
+@media (prefers-reduced-motion:reduce){.fig-big,.fig-big.closing{animation:none} .fig-open{transition:none}}
 body[data-view="public"]:not([data-try="1"]) .p-pass li{background:var(--g80); border-color:transparent; box-shadow:inset 0 0 0 1px rgba(15,27,45,.07)}
 body[data-view="public"]:not([data-try="1"]) .p-col-list{padding:0 6px}
 body[data-view="public"]:not([data-try="1"]) .p-row{border-top-color:rgba(15,27,45,.1)}
@@ -1281,11 +1417,12 @@ body[data-view="public"]:not([data-try="1"]) .p-answer:not([data-answer="nodata"
 body[data-view="public"]:not([data-try="1"]) .p-ans-word{font-size:56px; font-weight:800; letter-spacing:-0.04em; line-height:1}
 body[data-view="public"]:not([data-try="1"]) .p-ans-shape{width:32px; height:32px}
 body[data-view="public"]:not([data-try="1"]) .p-ans-row{gap:12px}
-body[data-view="public"]:not([data-try="1"]) .p-answer #p-ans-demo{border:0; padding:5px 12px; background:var(--g80); box-shadow:inset 0 0 0 1px rgba(15,27,45,.16)}
+/* the demo note is a footnote to the answer, plain text, not a pill (Gregor, 2026-12-02) */
+body[data-view="public"]:not([data-try="1"]) .p-answer #p-ans-demo{display:block; border:0; border-radius:0; padding:0 4px; background:none; box-shadow:none; font-size:14px; font-weight:500; line-height:1.4; color:var(--ink-2)}
 body[data-view="public"]:not([data-try="1"]) .p-answer[data-answer="hindi"]{background:var(--g80); box-shadow:inset 0 0 0 1px rgba(15,27,45,.07)}
 body[data-view="public"]:not([data-try="1"]) .p-answer[data-answer="nodata"][data-noplace="1"]{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:0; border:0; background:none}
 body[data-view="public"]:not([data-try="1"]) .p-answer[data-answer="nodata"][data-noplace="1"] > :not(#p-ans-pick):not(#p-ans-demo):not(#p-ans-announce){display:none}
-body[data-view="public"]:not([data-try="1"]) .p-answer[data-answer="nodata"] #p-ans-demo{margin:0; border:0; padding:6px 12px; font-size:14px; background:var(--g80); box-shadow:inset 0 0 0 1px rgba(15,27,45,.16)}
+body[data-view="public"]:not([data-try="1"]) .p-answer[data-answer="nodata"] #p-ans-demo{margin:0; padding:0 4px}
 body[data-view="public"]:not([data-try="1"]) .p-answer[data-answer="nodata"] #p-ans-pick{margin:0 0 0 auto}
 /* floating map controls */
 body[data-view="public"]:not([data-try="1"]) .p-ctrl{position:absolute; z-index:6; margin:0 auto; padding:12px 16px; border-radius:26px}
@@ -1295,7 +1432,13 @@ body[data-view="public"]:not([data-try="1"]) .v3d-nav{top:calc(var(--fm-top) + 1
 body[data-view="public"]:not([data-try="1"]) .v3d-nav button{border-radius:50%}
 body[data-view="public"]:not([data-try="1"]) .p-layers{top:var(--fm-top); border-radius:22px; max-width:300px}
 body[data-view="public"]:not([data-try="1"]) #map-wrap > .p-maplegend{display:flex; position:absolute; z-index:4; top:var(--fm-top); margin:0; padding:6px 18px; min-height:48px; box-sizing:border-box; align-items:center; gap:4px 16px; font-size:14px; color:var(--ink); border-radius:24px}
-body[data-view="public"]:not([data-try="1"]) .p-where{z-index:40; border:0; border-radius:28px 28px 0 0}
+/* "Where are you?": a floating glass sheet that rises in (the 80 % glass, since it holds text) */
+body[data-view="public"]:not([data-try="1"]) .p-where{z-index:40; inset:auto var(--fm-gap) calc(var(--fm-gap) + env(safe-area-inset-bottom,0px)) var(--fm-gap); padding:20px; border:0; border-radius:28px; background:var(--glass); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); box-shadow:var(--glass-edge); transform-origin:bottom center; animation:bw-rise var(--m300) var(--ease-out)}
+body[data-view="public"]:not([data-try="1"]) .p-where button{background:var(--g72)}
+body[data-view="public"]:not([data-try="1"]) .p-where button:hover{background:var(--panel)}
+body[data-view="public"]:not([data-try="1"]) .p-where .p-where-skip{background:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body[data-view="public"]:not([data-try="1"]) .p-where{background:var(--panel)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){body[data-view="public"]:not([data-try="1"]) .p-where{background:var(--panel); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 0 0 1.5px var(--ink)}}
 body[data-view="public"]:not([data-try="1"]) .p-panel .c-bar{padding:0 8px 8px}
 .c-pick{transition-property:transform,box-shadow,background-color}
 body[data-view="public"]:not([data-try="1"]) .p-panel .c-sim{border-radius:14px; padding:8px 12px}
@@ -1308,7 +1451,7 @@ body[data-view="public"]:not([data-try="1"]) .p-panel .c-sim{border-radius:14px;
 @media (max-width:899px){
   :root{--fm-gap:8px; --fm-top:76px; --fm-peek:216px}
   body[data-view="public"]:not([data-try="1"]) .p-bar{padding:6px 8px 6px 10px; border-radius:30px; align-items:flex-start}
-  body[data-view="public"]:not([data-try="1"]) .p-bar .p-head img{margin-top:4px}
+  body[data-view="public"]:not([data-try="1"]) .p-bar .p-brand{padding:4px; margin:0}
   body[data-view="public"]:not([data-try="1"]) .p-bar .p-name{display:none}
   body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs{margin:0}
   body[data-view="public"]:not([data-try="1"]) .p-bar .site-tabs > button[role="tab"]:not([data-site="ph"]):not([data-site="tv"]):not([data-site="sjq"]):not([data-site="berkeley"]){display:none; order:4}
@@ -1345,18 +1488,73 @@ body[data-view="public"]:not([data-try="1"]) .p-panel .c-sim{border-radius:14px;
 @media (prefers-reduced-motion:reduce){body[data-view="public"]:not([data-try="1"]) .p-panel{transition:none}}
 /* ---- 2026-12-02, second round: toggled chrome, search, hover and ping motion ---- */
 @keyframes bw-pop{from{opacity:0; transform:scale(.92)}}
+@keyframes bw-pop-out{to{opacity:0; transform:scale(.92)}}
 @keyframes bw-rise{from{opacity:0; transform:translateY(10px)}}
 @keyframes bw-fade{from{opacity:0}}
+/* map pins sit on their spot with a transform, so the press and hover scales must keep it (a bare scale moved the pin down and right) */
+.pin:active,.pin-cluster:active{transform:translate(-50%,-50%) scale(.96)}
+@media (hover:hover){.pin:hover,.pin-cluster:hover{transform:translate(-50%,-50%) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.pin:is(:hover,:active),.pin-cluster:is(:hover,:active){transform:translate(-50%,-50%) !important}}
+/* every disclosure (place groups on the national map, FAQ answers, notes): what it reveals fades and drops in, rows 30 ms apart */
+details[open] > :not(summary){animation:bw-drop var(--m200) var(--ease-out) backwards}
+details[open] > :nth-child(3){animation-delay:30ms} details[open] > :nth-child(4){animation-delay:60ms} details[open] > :nth-child(5){animation-delay:90ms}
+details[open] > :nth-child(6){animation-delay:120ms} details[open] > :nth-child(n+7){animation-delay:150ms}
+/* and closing reverses it: the contents lift and fade together (150 ms, ease-in) before the disclosure folds (Gregor, 2026-12-02) */
+@keyframes bw-lift{to{opacity:0; transform:translateY(-6px)}}
+details.bw-closing > :not(summary){animation:bw-lift var(--m150) var(--ease-in) forwards}
+.nat-grp.bw-closing > summary::before,.nat-prov.bw-closing > summary::before{transform:rotate(-90deg)}
+.ab-faq details.bw-closing summary::before{content:"+"}
+details.bw-closing summary::after{content:"+"}
+/* collaborator logos: lift and grow on hover, like the brand pill (Gregor, 2026-12-02) */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  #home .hm-logos a{transition:transform var(--m200) var(--ease-out), box-shadow var(--m200) var(--ease-out)}
+  #home .hm-logos a:hover{transform:translateY(-3px) scale(1.04); box-shadow:var(--shadow-up)}
+  #home .hm-logos a:is(:active,.rz-press){transform:scale(.97); box-shadow:var(--shadow)}}
+/* useAnimations icons (Gregor, 2026-12-02): their shapes, with the motion each one ships with redone in CSS,
+   transform and opacity only, 150-300 ms; all of it stops under reduced motion (the global rule) */
+.ua{display:block; flex:none; margin:auto; overflow:visible}
+.ua path,.ua circle,.ua rect{transition:transform var(--m200) var(--ease-out), opacity var(--m200) var(--ease-out); transform-box:view-box; transform-origin:12px 12px}
+.ua-menu .ua-m{transition-duration:var(--m150)}
+[aria-expanded="true"] > .ua-menu .ua-t{transform:rotate(45deg) translateY(6px)}
+[aria-expanded="true"] > .ua-menu .ua-m{opacity:0; transform:scaleX(.2)}
+[aria-expanded="true"] > .ua-menu .ua-b{transform:rotate(-45deg) translateY(-6px)}
+.p-search > .ua-search{transition:transform var(--m200) var(--ease-out); transform-origin:center}
+.p-search:focus-within > .ua-search{transform:rotate(-12deg) scale(1.08)}
+@media (hover:hover){
+  #lay-btn:hover .ua-l1{transform:translateY(-2px)} #lay-btn:hover .ua-l3{transform:translateY(2px)}
+  .hm-copy:hover .ua-back{transform:translate(-1.5px,-1.5px)} .hm-copy:hover .ua-front{transform:translate(1px,1px)}
+  :is(#theme-toggle,#p-theme,#nat-theme,#ab-theme,#hm-theme,#ax-theme,#hi-theme):hover .ua-rays{transform:rotate(45deg); transition-duration:var(--m300)}
+  :is(#theme-toggle,#p-theme,#nat-theme,#ab-theme,#hm-theme,#ax-theme,#hi-theme):hover .ua-crescent{transform:rotate(-18deg); transition-duration:var(--m300)}
+  .hm-hear:hover .ua-w2{transform:translateX(1px)}}
+.ua-play,.ua-pause{animation:ua-swap var(--m200) var(--ease-out)}
+@keyframes ua-swap{from{opacity:0; transform:scale(.6)}}
+.hm-hear.ua-go .ua-w1{animation:ua-wave var(--m300) var(--ease-out) both}
+.hm-hear.ua-go .ua-w2{animation:ua-wave var(--m300) var(--ease-out) 100ms both}
+@keyframes ua-wave{from{opacity:0; transform:translateX(-3px)}}
+#p-where.closing{animation:bw-sink var(--m150) var(--ease-in) forwards !important; pointer-events:none}
+@keyframes bw-sink{to{opacity:0; transform:translateY(10px)}}
+@keyframes bw-drop{from{opacity:0; transform:translateY(-6px)}}
+/* page to page (goSoft): the old page fades, the new one fades and rises */
+::view-transition-old(root){animation:bw-vt-out 150ms cubic-bezier(.7,0,.84,0) both}
+::view-transition-new(root){animation:bw-vt-in 300ms cubic-bezier(.16,1,.3,1) both}
+@keyframes bw-vt-out{to{opacity:0}}
+@keyframes bw-vt-in{from{opacity:0; transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}}
 /* every button answers the pointer: a small lift on hover, the existing dip on press */
 :where(button,a.hm-btn){transition:transform var(--m150) var(--ease-out), background-color var(--m150) var(--ease-out), color var(--m150) var(--ease-out), box-shadow var(--m200) var(--ease-out)}
 @media (hover:hover){:where(button:not(.p-row):not(.p-grab):not(.p-list-t),a.hm-btn):hover{transform:scale(1.04)}}
 /* map layers: one round button in the right-hand column; the switches and the legend open from it */
 body[data-view="public"]:not([data-try="1"]) .p-layers{left:auto; right:var(--fm-gap); top:calc(var(--fm-top) + 116px); width:272px; max-width:calc(100vw - 2*var(--fm-gap)); min-width:0; box-sizing:border-box; padding:2px 14px 12px; border-radius:26px; transform-origin:top right; animation:bw-pop var(--m200) var(--ease-out)}
 body[data-view="public"]:not([data-try="1"]) .p-layers.closed{width:52px; height:52px; padding:0; border-radius:50%; animation:none; overflow:hidden}
+body[data-view="public"]:not([data-try="1"]) .p-layers.closing{animation:bw-pop-out var(--m150) var(--ease-in) forwards; pointer-events:none}
+body[data-view="public"]:not([data-try="1"]) .p-layers.closed.back{animation:bw-fade var(--m150) var(--ease-out)}
 body[data-view="public"]:not([data-try="1"]) .p-layers legend{float:left; width:100%; padding:0}
 body[data-view="public"]:not([data-try="1"]) .p-layers label{clear:both}
 body[data-view="public"]:not([data-try="1"]) .p-layers legend button{display:flex; align-items:center; gap:10px; width:100%; min-height:48px; font-size:15px; font-weight:700; color:var(--ink)}
 body[data-view="public"]:not([data-try="1"]) .p-layers legend button::after{content:none}
+/* open: the heading row is the close control, and says so with a × at its end (Escape closes too) */
+body[data-view="public"]:not([data-try="1"]) .p-layers:not(.closed) legend button::after{content:"×"; display:grid; place-items:center; flex:none; width:32px; height:32px; margin-left:auto; border-radius:50%; font-size:20px; font-weight:400; line-height:1; color:var(--ink); background:color-mix(in srgb,var(--ink) 8%,transparent)}
+body[data-view="public"]:not([data-try="1"]) .p-layers:not(.closed) legend button:hover{transform:none}
 body[data-view="public"]:not([data-try="1"]) .p-layers.closed legend button{width:52px; height:52px; justify-content:center}
 body[data-view="public"]:not([data-try="1"]) .p-layers.closed legend button span{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
 body[data-view="public"]:not([data-try="1"]) .p-layers .p-maplegend{display:flex; position:static; flex-direction:column; align-items:flex-start; gap:6px; margin:6px 0 0; padding:10px 0 0; min-height:0; max-width:none; border-top:1px solid rgba(15,27,45,.1); border-radius:0; font-size:14px; color:var(--ink)}
@@ -1380,7 +1578,13 @@ body[data-view="public"]:not([data-try="1"]) .p-search:focus-within{box-shadow:i
 .p-search input::-webkit-search-cancel-button{display:none}
 .p-q-clear{flex:none; width:48px; height:48px; border-radius:50%; font-size:22px; color:var(--ink-2)}
 .p-search #p-ans-pick{position:relative; flex:none; width:48px; height:48px; min-height:48px; margin:0; padding:0; border:0; border-radius:50%; font-size:14px; text-indent:-999px; white-space:nowrap; overflow:hidden; background:none; box-shadow:none}
-.p-search #p-ans-pick::before{content:"⌖"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-indent:0; font-size:24px; line-height:1; color:var(--ink)}
+/* "use my location": a drawn crosshair (the text glyph came from whatever fallback font had it, and looked squashed) */
+.p-search #p-ans-pick::before{content:""; position:absolute; inset:0; margin:auto; width:22px; height:22px; background:var(--ink); transition:transform var(--m300) var(--ease-out);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M22 12h-4M6 12H2M12 6V2M12 22v-4'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M22 12h-4M6 12H2M12 6V2M12 22v-4'/%3E%3C/svg%3E") center/contain no-repeat}
+.p-search #p-ans-pick{transition:background-color var(--m150) var(--ease-out), transform var(--m150) var(--ease-out)}
+@media (hover:hover){.p-search #p-ans-pick:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)} .p-search #p-ans-pick:hover::before{transform:scale(1.12) rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){.p-search #p-ans-pick:hover::before{transform:none}}
 .p-q-list{position:absolute; z-index:5; left:0; right:0; top:calc(100% + 6px); display:grid; gap:2px; padding:6px; border-radius:20px; background:var(--panel); box-shadow:var(--shadow-up), 0 0 0 1px rgba(15,27,45,.12); max-height:50vh; overflow-y:auto; transform-origin:top center; animation:bw-pop var(--m150) var(--ease-out)}
 .p-q-list[hidden],.p-q-clear[hidden]{display:none}
 .p-q-list button{display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; min-height:48px; padding:8px 12px; border-radius:14px; text-align:left; font-size:16px; font-weight:600; color:var(--ink)}
@@ -1396,14 +1600,32 @@ body[data-view="public"]:not([data-try="1"]) .p-col-list{display:none}
 body[data-view="public"]:not([data-try="1"]) .p-panel.list-open .p-col-list{display:block; animation:bw-fade var(--m200) var(--ease-out)}
 body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view="public"]:not([data-try="1"]) .p-answer{transition:background-color var(--m300) var(--ease-out)}
 /* 3D sensors: lift on hover, and a ring with a small rubbery bump while they measure water */
-.v3d-mk{pointer-events:auto; position:relative; cursor:default}
+.v3d-mk{pointer-events:auto; position:relative; cursor:pointer; border-radius:999px}
+.v3d-mk:focus-visible{outline:3px solid var(--brand); outline-offset:2px}
+.v3d-mk.sel .v3d-m{transform:scale(1.35)}
 .v3d-m{transition:transform var(--m150) var(--ease-out)}
-.v3d-mk:hover .v3d-m{transform:scale(1.22)}
-.v3d-mk:is([data-st="warn"],[data-st="alert"])::before{content:""; position:absolute; left:-2px; top:50%; width:24px; height:24px; margin-top:-12px; box-sizing:border-box; border-radius:50%; border:3px solid var(--warn); animation:v3d-ping 1.4s var(--ease-out) infinite}
+.v3d-mk:hover .v3d-m{transform:scale(1.22)} .v3d-mk.sel:hover .v3d-m{transform:scale(1.45)}
+.v3d-mk:is([data-st="warn"],[data-st="alert"])::before{content:""; position:absolute; left:4px; top:50%; width:24px; height:24px; margin-top:-12px; box-sizing:border-box; border-radius:50%; border:3px solid var(--warn); animation:v3d-ping 1.4s var(--ease-out) infinite}
 .v3d-mk[data-st="alert"]::before{border-color:var(--alert)}
 .v3d-mk:is([data-st="warn"],[data-st="alert"]):not(:hover) .v3d-m{animation:v3d-bump 1.4s linear infinite}
 @keyframes v3d-ping{from{opacity:.6; transform:scale(.8)} to{opacity:0; transform:scale(2.3)}}
 @keyframes v3d-bump{0%{transform:scale(1)} 9%{transform:scale(1.16)} 22%{transform:scale(.96)} 34%{transform:scale(1.03)} 46%,100%{transform:scale(1)}}
+/* sensor card: opened by clicking a sensor on the map, flat or 3D; a liquid-glass popover beside the sensor */
+.s-card{position:absolute; z-index:6; left:0; top:0; width:320px; max-width:calc(100% - 16px); box-sizing:border-box; padding:14px 16px 14px 18px; border-radius:24px; color:var(--ink);
+  background:var(--glass); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); box-shadow:var(--glass-edge); animation:bw-pop var(--m200) var(--ease-out)}
+.s-card.closing{animation:bw-pop-out var(--m150) var(--ease-in) forwards; pointer-events:none}
+.s-card[hidden]{display:none}
+.s-card-st{display:flex; align-items:center; gap:8px; margin:2px 48px 2px 0; font-size:14px; font-weight:600; color:var(--ink-2)}
+.s-card h3{margin:0 48px 10px 0; font-size:18px; line-height:1.25; letter-spacing:-0.01em}
+.s-card dl{display:grid; grid-template-columns:84px minmax(0,1fr); gap:6px 12px; margin:0; font-size:14px; line-height:1.35}
+.s-card dt{color:var(--ink-2)} .s-card dd{margin:0; font-weight:600; overflow-wrap:anywhere}
+.s-card-sub{display:block; font-weight:400; font-size:13px; color:var(--ink-2); font-variant-numeric:tabular-nums}
+.s-card-note{margin:10px 0 0; font-size:13px; color:var(--ink-2)}
+.s-card-x{position:absolute; top:6px; right:6px; width:48px; height:48px; border:0; border-radius:50%; background:none; color:var(--ink); font:400 26px/1 var(--font); cursor:pointer}
+.s-card-x:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.s-card-x:focus-visible{outline:3px solid var(--brand); outline-offset:-3px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.s-card{background:var(--panel)}}
+@media (prefers-reduced-motion:reduce){.s-card,.s-card.closing{animation:none}}
 @media (min-width:900px){
   body[data-view="public"]:not([data-try="1"]) .sim-btn{left:calc(var(--fm-panel) + 2*var(--fm-gap)); bottom:46px}
   body[data-view="public"]:not([data-try="1"]) .p-ctrl{left:calc(var(--fm-panel) + 2*var(--fm-gap) + 196px); bottom:46px}
@@ -1430,12 +1652,21 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
 .hm-logo{width:56px; height:56px; flex:none}
 .hm-hero h1{font-size:clamp(44px,6vw,80px); margin:0 0 20px}
 .hm-hero h1 span{display:block; color:var(--ink-2); font-weight:700}
+/* the headline rides a swell when the site opens (Gregor, 2026-12-02): each line rises and settles, a beat after the
+   line above. hmWave() wraps the words for the length of the animation and then puts the plain text back. */
+.hm-hero h1 span.hm-w{display:inline-block; color:inherit}
+.hm-hero h1.hm-wave span.hm-w{animation:hm-swell 1400ms ease-in-out 2 both}
+@keyframes hm-swell{0%,100%{transform:translateY(0)} 50%{transform:translateY(-.12em)}}
 .hm-tag{font-size:20px; line-height:1.5; color:var(--ink-2); max-width:34em}
 .hm-hero-v{position:relative; display:block; height:520px; border-radius:28px; overflow:hidden; background:var(--panel-2); box-shadow:var(--shadow-up); color:var(--ink); text-decoration:none; transition:transform var(--m200) var(--ease-out)}
 .hm-hero-v:hover{transform:translateY(-4px)}
-.hm-hero-v img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:45% 80%; filter:grayscale(1) brightness(1.04)}
-:root[data-theme="dark"] .hm-hero-v img{filter:grayscale(1) invert(.92) hue-rotate(180deg) brightness(.9)}
-.hm-hero-place,.hm-hero-card{position:absolute; left:16px; background:color-mix(in srgb,var(--panel) 82%,transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); border:1px solid var(--edge); box-shadow:var(--shadow)}
+.hm-hero-v img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:45% 80%; filter:sepia(.3) saturate(1.15)}   /* the capture is from the grey basemap: warmed towards the paper one until it is retaken */
+:root[data-theme="dark"] .hm-hero-v img{filter:invert(.92) hue-rotate(180deg) brightness(.9)}
+/* the simulated typhoon's water, drawn over the map image by heroFlood(); it sits exactly on the image */
+.hm-hero-v .hm-flood{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:45% 80%; pointer-events:none}
+.hm-hero-v :is(img,.hm-flood){transform-origin:0 0; will-change:transform}
+/* the two labels on the hero map are the same glass as the map view: no drawn outline, the lens edge and shadow instead (Gregor, 2026-12-02) */
+.hm-hero-place,.hm-hero-card{position:absolute; left:16px; background:var(--g72); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); border:0; box-shadow:var(--glass-edge)}
 .hm-hero-place{top:16px; padding:8px 14px; border-radius:999px; font-size:14px; font-weight:600}
 .hm-hero-card{bottom:16px; width:min(360px,calc(100% - 32px)); padding:18px; border-radius:20px; display:flex; flex-direction:column; gap:10px}
 .hm-hero-ans{display:flex; align-items:center; gap:10px; font-size:26px; letter-spacing:-0.02em}
@@ -1443,7 +1674,7 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
 .hm-hero-chips{display:flex; flex-wrap:wrap; gap:6px}
 .hm-hero-chips span{padding:5px 10px; border-radius:10px; background:var(--panel-2); font-size:13px; font-weight:600}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.hm-hero-place,.hm-hero-card{background:var(--panel)}}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.hm-hero-place,.hm-hero-card{background:var(--panel); -webkit-backdrop-filter:none; backdrop-filter:none; border-color:var(--ink)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.hm-hero-place,.hm-hero-card{background:var(--panel); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 0 0 1.5px var(--ink)}}
 .hm-parts{list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
 .hm-parts li{background:var(--panel); border:1px solid var(--line); border-radius:24px; overflow:hidden; box-shadow:var(--shadow); transition:transform var(--m200) var(--ease-out), box-shadow var(--m200) var(--ease-out)}
 .hm-parts li:hover{transform:translateY(-6px); box-shadow:var(--shadow-up)}
@@ -1567,20 +1798,21 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
       <h1 id="hm-h">Babaha ba? <span>Will it flood on your street?</span></h1>
       <p class="hm-tag">Low-cost, open-source, locally operated flood sensing for Philippine communities (and beyond).</p>
       <p class="hm-say"><span><i>Baha</i> (ba-HA) means “flood” in Tagalog and Cebuano.</span>
-        <button class="hm-hear" id="hm-hear" aria-label="Listen: how to say “baha”" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z"/><path d="M16 9 Q18.5 12 16 15 M18.5 6.5 Q23 12 18.5 17.5" class="hm-hear-w"/></svg><span>Listen</span></button></p>
+        <button class="hm-hear" id="hm-hear" aria-label="Listen: how to say “baha”" hidden><svg class="ua ua-volume" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="ua-w1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path class="ua-w2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>Listen</span></button></p>
       <div class="hm-cta">
-        <a class="hm-btn hm-btn-p" href="#ph">Open the flood map</a>
+        <a class="hm-btn hm-btn-p hm-cta-ping" href="#ph">Open the flood map</a>
         <a class="hm-btn" href="#home/how">See how it works</a>
       </div>
       <p class="hm-demo">The dashboard is a working demo: real maps and terrain, simulated sensor readings.</p>
     </div>
-    <a class="hm-hero-v" href="#tv" aria-label="Open the Teachers Village demo: a simulated typhoon, with flooding at 96 V. Luna">
+    <a class="hm-hero-v" href="#tv" aria-label="Open the Teachers Village demo: a simulated typhoon, with flooding at 43 Mayaman Street">
       <img src="shared/home/hero-map.jpg" alt="" width="1100" height="900">
+      <canvas class="hm-flood" id="hm-flood" width="1100" height="900" aria-hidden="true"></canvas>
       <span class="hm-hero-place">Teachers Village, Quezon City · simulated typhoon</span>
       <span class="hm-hero-card">
         <span class="hm-hero-ans"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2" fill="var(--alert)"/></svg><b>Flooding now</b></span>
-        <span class="hm-hero-where">Half-knee deep at 96 V. Luna</span>
-        <span class="hm-hero-chips"><span>37 cm (15 in)</span><span>Motorcycles cannot pass</span><span>Light cars cannot pass</span></span>
+        <span class="hm-hero-where">Waist-deep at 43 Mayaman</span>
+        <span class="hm-hero-chips"><span>80 cm (31 in)</span><span>Motorcycles cannot pass</span><span>No vehicle can pass</span></span>
       </span>
     </a>
   </div>
@@ -1588,9 +1820,9 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
   <section class="hm-sec" id="hm-parts" aria-labelledby="hm-parts-h">
     <h2 id="hm-parts-h">Three parts. One answer.</h2>
     <ul class="hm-parts">
-      <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il1" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF3F9"/><stop offset="1" stop-color="#D9E4F1"/></linearGradient></defs><rect width="320" height="160" fill="url(#il1g)"/><rect x="18" y="86" width="46" height="60" rx="4" fill="#CBD7E6"/><rect x="206" y="62" width="44" height="84" rx="4" fill="#CBD7E6"/><rect x="254" y="84" width="52" height="62" rx="4" fill="#C0CEE0"/><rect x="104" y="0" width="9" height="160" fill="#45505F"/><path d="M131 86 L107 124 L155 124 Z" fill="#385F96" fill-opacity="0.16"/><path d="M0 120 C 30 112 50 128 80 120 S 130 112 160 120 S 210 128 240 120 S 290 112 320 120 V160 H0 Z" fill="#9EB8DB"/><path d="M0 134 C 30 127 55 141 85 134 S 135 127 165 134 S 215 141 245 134 S 295 127 320 134 V160 H0 Z" fill="#6F8FBE" fill-opacity="0.92"/><rect x="102" y="0" width="13" height="7" rx="2" fill="#0030A0"/><g class="bw-float"><g filter="url(#il1)"><rect x="119" y="20" width="24" height="64" rx="3" fill="#FFFFFF" stroke="#B8C4D4" stroke-width="1.5"/><rect x="116" y="16" width="30" height="10" rx="3" fill="#FFFFFF" stroke="#B8C4D4" stroke-width="1.5"/><rect x="116" y="78" width="30" height="10" rx="3" fill="#FFFFFF" stroke="#B8C4D4" stroke-width="1.5"/></g><rect x="101" y="36" width="45" height="5" rx="2" fill="#0F1B2D"/><rect x="101" y="62" width="45" height="5" rx="2" fill="#0F1B2D"/><g fill="none" stroke="#385F96" stroke-width="2.5" stroke-linecap="round"><path d="M125 95 q6 4 12 0"/><path d="M121 102 q10 6 20 0"/><path d="M117 109 q14 8 28 0"/></g></g><g class="bw-float2"><g filter="url(#il1)"><rect x="198" y="92" width="86" height="32" rx="16" fill="#FFFFFF"/><text x="241" y="113" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#2D4E7D">22 cm</text></g></g></svg><div><small>01 · The sensor</small><h3>Measures the water on your street</h3><p>A white pipe strapped to a post points down at the road. It sends the water depth every 10 to 15 minutes over long-range LoRa radio, so there is no SIM plan to lapse.</p></div></li>
+      <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il1" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF3F9"/><stop offset="1" stop-color="#D9E4F1"/></linearGradient></defs><rect width="320" height="160" fill="url(#il1g)"/><rect x="18" y="86" width="46" height="60" rx="4" fill="#CBD7E6"/><rect x="206" y="62" width="44" height="84" rx="4" fill="#CBD7E6"/><rect x="254" y="84" width="52" height="62" rx="4" fill="#C0CEE0"/><rect x="108" y="19" width="5" height="141" rx="1" fill="#16191E"/><path d="M129 101 L110 124 L148 124 Z" fill="#385F96" fill-opacity="0.16"/><path d="M0 120 C 30 112 50 128 80 120 S 130 112 160 120 S 210 128 240 120 S 290 112 320 120 V160 H0 Z" fill="#9EB8DB"/><path d="M0 134 C 30 127 55 141 85 134 S 135 127 165 134 S 215 141 245 134 S 295 127 320 134 V160 H0 Z" fill="#6F8FBE" fill-opacity="0.92"/><rect x="106" y="14" width="9" height="7" rx="2" fill="#2563C9"/><g filter="url(#il1)" stroke="#B8C4D4" stroke-width="1.5" fill="#FFFFFF"><rect x="119" y="16" width="20" height="72" rx="2"/><rect x="116.5" y="8" width="25" height="12" rx="3"/><rect x="117.5" y="86" width="23" height="9" rx="2.5"/><rect x="124" y="95" width="10" height="6" rx="1.5"/></g><rect x="106" y="24" width="35" height="5" rx="1.5" fill="#16191E"/><rect x="106" y="62" width="35" height="5" rx="1.5" fill="#16191E"/><g class="bw-float"><g fill="none" stroke="#385F96" stroke-width="2.5" stroke-linecap="round"><path d="M125 107 q4 3 8 0"/><path d="M121.5 113 q7.5 5 15 0"/><path d="M118 119 q11 7 22 0"/></g></g><g class="bw-float2"><g filter="url(#il1)"><rect x="198" y="92" width="86" height="32" rx="16" fill="#FFFFFF"/><text x="241" y="113" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#2D4E7D">22 cm</text></g></g></svg><div><small>01 · The sensor</small><h3>Measures the water on your street</h3><p>A white pipe strapped to a post points down at the road. It sends the water depth every 10 to 15 minutes over long-range LoRa radio, so there is no SIM plan to lapse.</p></div></li>
       <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il2" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCF6DE"/><stop offset="1" stop-color="#F4E7B4"/></linearGradient></defs><rect width="320" height="160" fill="url(#il2g)"/><rect x="150" y="0" width="20" height="160" fill="#45505F"/><rect x="150" y="0" width="6" height="160" fill="#FFFFFF" fill-opacity="0.12"/><g class="bw-float"><g filter="url(#il2)" transform="rotate(-3 160 76)"><rect x="52" y="26" width="216" height="98" rx="12" fill="#FFFFFF"/><circle cx="68" cy="42" r="3.5" fill="#9AA5B1"/><circle cx="252" cy="42" r="3.5" fill="#9AA5B1"/><text x="160" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#0F1B2D">This sensor provides</text><text x="160" y="86" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#0F1B2D">your flood warning.</text><text x="160" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#45505F">Cared for by [CAMPUS NAME]</text></g></g><g class="bw-float2"><g filter="url(#il2)" transform="translate(-40 0)"><rect x="176" y="114" width="150" height="32" rx="16" fill="#0F1B2D"/><path d="M191 130l5 5 9-10" fill="none" stroke="#E7B800" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="213" y="134.5" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Target: 7-day fix</text></g></g></svg><div><small>02 · The caretaker</small><h3>Keeps every sensor running</h3><p>Each sensor has a named local caretaker. Usually it is a partner campus with a faculty champion and a student team. Our target is every fault fixed within 7 days, with parts bought locally.</p></div></li>
-      <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il3" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDF1EA"/><stop offset="1" stop-color="#F6D9CA"/></linearGradient></defs><rect width="320" height="160" fill="url(#il3g)"/><g filter="url(#il3)" transform="rotate(-5 90 92)"><rect x="30" y="44" width="124" height="92" rx="12" fill="#FFFFFF"/><path d="M30 76h124M30 108h124M70 44v92M114 44v92" stroke="#DCE2E9" stroke-width="6"/><path d="M78 84c14-9 36-5 42 8s-8 24-24 24-30-20-18-32z" fill="#6F8FBE" fill-opacity="0.85"/></g><g class="bw-float"><g filter="url(#il3)"><rect x="124" y="16" width="92" height="180" rx="18" fill="#FFFFFF" stroke="#0F1B2D" stroke-width="3"/><polygon points="170,40 184,54 170,68 156,54" fill="#CF5921"/><text x="170" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="34" fill="#B44A17">Oo</text><rect x="144" y="122" width="52" height="7" rx="3.5" fill="#D5DBE2"/><rect x="152" y="136" width="36" height="7" rx="3.5" fill="#D5DBE2"/></g></g><g class="bw-float2"><g filter="url(#il3)"><rect x="194" y="88" width="112" height="32" rx="16" fill="#0F1B2D"/><text x="250" y="108.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Cannot pass</text></g></g></svg><div><small>03 · The answer</small><h3>Says it plainly</h3><p>The dashboard combines readings with terrain and Project NOAH hazard maps. It tells you how deep the water is and whether a motorcycle or car can pass.</p></div></li>
+      <li><svg viewBox="0 0 320 160" width="100%" height="180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><defs><filter id="il3" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#0F1B2D" flood-opacity="0.24"/></filter><linearGradient id="il3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDF1EA"/><stop offset="1" stop-color="#F6D9CA"/></linearGradient></defs><rect width="320" height="160" fill="url(#il3g)"/><clipPath id="il3c"><rect x="30" y="44" width="124" height="92" rx="12"/></clipPath><g filter="url(#il3)" transform="rotate(-5 90 92)"><rect x="30" y="44" width="124" height="92" rx="12" fill="#FFFFFF"/><g clip-path="url(#il3c)"><image href="shared/home/hero-map.jpg" x="-133" y="-245.6" width="495" height="405" preserveAspectRatio="none" style="filter:sepia(.3) saturate(1.15)"/><image id="hm-ans-flood" x="-133" y="-245.6" width="495" height="405" preserveAspectRatio="none"/><g stroke="#232120" stroke-width="1.2" stroke-linejoin="round"><circle cx="52" cy="118" r="8" fill="#FFFFFF" stroke="none"/><rect x="47.5" y="113.5" width="9" height="9" fill="#D55E00"/></g></g><rect x="31" y="45" width="122" height="90" rx="11" fill="none" stroke="#FFFFFF" stroke-width="2"/></g><g class="bw-float"><g filter="url(#il3)"><rect x="124" y="16" width="92" height="180" rx="18" fill="#FFFFFF" stroke="#0F1B2D" stroke-width="3"/><polygon points="170,40 184,54 170,68 156,54" fill="#CF5921"/><text x="170" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="34" fill="#B44A17">Oo</text><rect x="144" y="122" width="52" height="7" rx="3.5" fill="#D5DBE2"/><rect x="152" y="136" width="36" height="7" rx="3.5" fill="#D5DBE2"/></g></g><g class="bw-float2"><g filter="url(#il3)"><rect x="194" y="88" width="112" height="32" rx="16" fill="#0F1B2D"/><text x="250" y="108.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Cannot pass</text></g></g></svg><div><small>03 · The answer</small><h3>Says it plainly</h3><p>The dashboard combines readings with terrain and Project NOAH hazard maps. It tells you how deep the water is and whether a motorcycle or car can pass.</p></div></li>
     </ul>
   </section>
 
@@ -1636,15 +1868,15 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
           <svg class="hm-ill" viewBox="0 0 120 90" aria-hidden="true" focusable="false">
             <!-- the unit as built: a white PVC pipe with end caps, strapped to a thin post with a blue cap;
                  the ultrasonic sensor looks down out of the bottom cap -->
-            <rect x="30" y="6" width="4" height="84" class="i-ink"/>
-            <rect x="29" y="2" width="6" height="6" rx="1.5" class="i-postcap"/>
-            <rect x="37" y="10" width="14" height="30" class="i-pipe"/>
-            <rect x="35.5" y="6" width="17" height="6" rx="2.5" class="i-pcap"/>
-            <path d="M39 40 h10 l-1.5 6 h-7 Z" class="i-pcap"/>
-            <rect x="29" y="15" width="23" height="3" class="i-ink"/><rect x="29" y="32" width="23" height="3" class="i-ink"/>
-            <g class="i-ping"><path d="M39 49 q5 2.5 10 0"/><path d="M36 54 q8 3 16 0"/></g>
-            <g class="i-rise"><rect class="i-water" x="4" y="62" width="112" height="28"/><path class="i-wave" d="M4 62 q7 -4 14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0"/></g>
-            <path d="M0 89 H120" class="i-line"/>
+            <rect x="51" y="12" width="3" height="78" class="i-ink"/>
+            <rect x="49.5" y="9" width="6" height="5" rx="1.5" class="i-postcap"/>
+            <rect x="58" y="8" width="10" height="44" rx="1" class="i-pipe"/>
+            <rect x="56.5" y="4" width="13" height="8" rx="2" class="i-pcap"/>
+            <rect x="57" y="51" width="12" height="5" rx="1.5" class="i-pcap"/>
+            <rect x="60.5" y="56" width="5" height="4" rx="1" class="i-pcap"/>
+            <rect x="50" y="15" width="19.5" height="2.5" rx=".8" class="i-ink"/><rect x="50" y="38" width="19.5" height="2.5" rx=".8" class="i-ink"/>
+            <g class="i-ping"><path d="M60 64 q3 1.6 6 0"/><path d="M58 69 q5 2.6 10 0"/></g>
+            <g class="i-rise"><rect class="i-water" x="-120" y="74" width="360" height="24"/><path class="i-wave" d="M-120 74 q7.5 -3.5 15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0"/></g>
           </svg>
           <span class="hm-dot" aria-hidden="true">1</span>
           <h3>Measure</h3>
@@ -1652,15 +1884,17 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
         </li>
         <li class="hm-stop">
           <svg class="hm-ill" viewBox="0 0 120 90" aria-hidden="true" focusable="false">
-            <rect x="14" y="22" width="3" height="66" class="i-ink"/>
-            <rect x="13" y="18" width="5" height="5" rx="1.2" class="i-postcap"/>
-            <rect x="20" y="30" width="10" height="22" class="i-pipe"/>
-            <rect x="19" y="27" width="12" height="5" rx="2" class="i-pcap"/>
-            <path d="M21.5 52 h7 l-1 4 h-5 Z" class="i-pcap"/>
-            <rect x="13" y="35" width="18" height="2.5" class="i-ink"/><rect x="13" y="46" width="18" height="2.5" class="i-ink"/>
-            <g class="i-waves"><path d="M36 33 q6 6 0 12"/><path d="M46 27 q10 12 0 24"/><path d="M56 21 q14 18 0 36"/></g>
-            <path d="M92 76 L100 24 L108 76 M95 56 h10 M97 42 h6" class="i-line"/>
-            <circle cx="100" cy="22" r="4" class="i-dotf"/>
+            <rect x="14" y="26" width="2.5" height="64" class="i-ink"/>
+            <rect x="12.75" y="23" width="5" height="4" rx="1.2" class="i-postcap"/>
+            <rect x="19" y="22" width="7" height="30" rx=".8" class="i-pipe"/>
+            <rect x="18" y="19" width="9" height="5" rx="1.5" class="i-pcap"/>
+            <rect x="18.5" y="51" width="8" height="4" rx="1.2" class="i-pcap"/>
+            <rect x="20.75" y="55" width="3.5" height="3" rx=".8" class="i-pcap"/>
+            <rect x="13" y="27" width="14" height="2" rx=".6" class="i-ink"/><rect x="13" y="43" width="14" height="2" rx=".6" class="i-ink"/>
+            <g class="i-waves"><path d="M33 33 q5 6 0 12"/><path d="M41 28 q9 11 0 22"/><path d="M49 23 q13 16 0 32"/></g>
+            <path d="M92 80 L100 26 L108 80 M95 58 h10 M97 44 h6" class="i-line"/>
+            <circle cx="100" cy="22" r="4" class="i-dotf i-gw"/>
+            <path d="M-120 86 H240" class="i-ground"/>
           </svg>
           <span class="hm-dot" aria-hidden="true">2</span>
           <h3>Send</h3>
@@ -1689,11 +1923,17 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
         <li class="hm-stop">
           <svg class="hm-ill" viewBox="0 0 120 90" aria-hidden="true" focusable="false">
             <clipPath id="hm-clip-s"><path d="M0 0 H120 V30 L100 36 L84 50 L70 66 L52 72 L34 64 L18 40 L0 30 Z"/></clipPath>
-            <g clip-path="url(#hm-clip-s)"><rect class="i-water i-fill" x="0" y="50" width="120" height="40"/></g>
-            <path d="M0 30 L18 40 L34 64 L52 72 L70 66 L84 50 L100 36 L120 30 V90 H0 Z" class="i-earth"/>
-            <path d="M0 30 L18 40 L34 64 L52 72 L70 66 L84 50 L100 36 L120 30" class="i-ground"/>
-            <path d="M22 50 H96" class="i-level"/>
-            <rect x="49" y="58" width="5" height="14" class="i-ink"/>
+            <g clip-path="url(#hm-clip-s)"><g class="i-fill"><rect class="i-water" x="0" y="50" width="120" height="40"/><path class="i-wave" d="M0 50 q5 -2.5 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0"/></g></g>
+            <path d="M-120 30 L0 30 L18 40 L34 64 L52 72 L70 66 L84 50 L100 36 L120 30 L240 30 V90 H-120 Z" class="i-earth"/>
+            <path d="M-120 30 L0 30 L18 40 L34 64 L52 72 L70 66 L84 50 L100 36 L120 30 L240 30" class="i-ground"/>
+            <path d="M8 22 h12 v8 h-12 Z M100 22 h12 v8 h-12 Z" class="i-house"/>
+            <path d="M25 50 H95" class="i-level"/>
+            <path d="M30 46.5 L25 50 L30 53.5 M90 46.5 L95 50 L90 53.5" class="i-arrow"/>
+            <rect x="50.8" y="32" width="2" height="40" class="i-ink"/>
+            <rect x="50.2" y="30" width="3.2" height="2.6" rx=".8" class="i-postcap"/>
+            <rect x="54.5" y="31" width="6" height="15" rx=".8" class="i-pipe"/>
+            <rect x="53.8" y="29" width="7.4" height="3.4" rx="1" class="i-pcap"/>
+            <rect x="50.4" y="34" width="10.6" height="1.5" rx=".5" class="i-ink"/><rect x="50.4" y="41.5" width="10.6" height="1.5" rx=".5" class="i-ink"/>
           </svg>
           <span class="hm-dot" aria-hidden="true">4</span>
           <h3>Spread</h3>
@@ -1701,10 +1941,16 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
         </li>
         <li class="hm-stop">
           <svg class="hm-ill" viewBox="0 0 120 90" aria-hidden="true" focusable="false">
-            <rect x="38" y="4" width="44" height="82" rx="8" class="i-box"/>
-            <rect x="44" y="16" width="32" height="20" class="i-water"/>
-            <rect x="52" y="44" width="16" height="16" rx="2" class="i-alert"/>
-            <path d="M46 68 h28 M46 75 h20" class="i-line"/>
+            <rect x="38" y="4" width="44" height="82" rx="9" class="i-phone"/>
+            <path d="M55 9.5 h10" class="i-soft"/>
+            <rect x="43" y="15" width="34" height="30" rx="4" class="i-map"/>
+            <path d="M43 32 H77 M59 15 V45" class="i-road"/>
+            <path d="M47 35 q3 -8 12 -7 q10 1 12 7 q-1 6 -12 6 q-10 0 -12 -6 Z" class="i-water i-blob"/>
+            <circle cx="59" cy="32" r="2.6" class="i-sensor"/>
+            <rect x="43" y="50" width="34" height="14" rx="7" class="i-verdict"/>
+            <circle cx="50.5" cy="57" r="3.2" class="i-alert"/>
+            <path d="M57 55 h14 M57 59.5 h9" class="i-vline"/>
+            <path d="M44 71 h32 M44 77 h22" class="i-soft"/>
           </svg>
           <span class="hm-dot" aria-hidden="true">5</span>
           <h3>Answer</h3>
@@ -1729,18 +1975,18 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
         </g>
         <!-- water: between the two edges, above the ground, below the level; in front of the buildings -->
         <g clip-path="url(#xs-above)" class="x-wfront"><g clip-path="url(#xs-reach)"><rect x="0" y="160" width="720" height="110" class="x-wfill"/></g></g>
-        <path d="M0 132 L60 130 L100 124 L140 120 L176 132 L210 158 L250 188 L290 214 L330 228 L370 230 L420 222 L470 214 L520 190 L560 150 L606 118 L640 150 L680 196 L720 200 V270 H0 Z" class="x-earth"/>
+        <path d="M0 132 L60 130 L100 124 L140 120 L176 132 L210 158 L250 188 L290 214 L330 228 L370 230 L420 222 L470 214 L520 190 L560 150 L606 118 L640 150 L680 196 L720 200 V272 H0 Z" class="x-earth"/>
         <path d="M0 132 L60 130 L100 124 L140 120 L176 132 L210 158 L250 188 L290 214 L330 228 L370 230 L420 222 L470 214 L520 190 L560 150 L606 118 L640 150 L680 196 L720 200" class="x-ground"/>
         <!-- the dry dip beyond the right-hand rise -->
         <path d="M640 150 L680 196 L720 200" class="x-dry"/>
         <!-- sensor on a post at the low street -->
         <!-- the unit as built: a white pipe with end caps, strapped to a thin post with a blue cap, hanging above the water -->
-        <rect x="343" y="80" width="6" height="152" class="x-ink"/>
-        <rect x="341.5" y="74" width="9" height="9" rx="2" class="x-postcap"/>
-        <rect x="353" y="88" width="14" height="48" class="x-pipe"/>
-        <rect x="351" y="83" width="18" height="8" rx="3.5" class="x-pcap"/>
-        <path d="M355 136 h10 l-1.5 8 h-7 Z" class="x-botcap"/>
-        <rect x="341" y="96" width="28" height="4" class="x-strap"/><rect x="341" y="126" width="28" height="4" class="x-strap"/>
+        <rect x="344" y="86" width="5" height="146" class="x-ink"/>
+        <rect x="342.5" y="81" width="8" height="7" rx="2" class="x-postcap"/>
+        <rect x="353" y="80" width="14" height="50" class="x-pipe"/>
+        <rect x="351" y="74" width="18" height="9" rx="3" class="x-pcap"/>
+        <path d="M352 129 h16 v6 h-4.5 v5 h-7 v-5 h-4.5 Z" class="x-botcap"/>
+        <rect x="342" y="90" width="27" height="4" class="x-strap"/><rect x="342" y="113" width="27" height="4" class="x-strap"/>
         <g class="x-ping"><path d="M353 147 q7 4 14 0"/><path d="M350 152 q10 4 20 0"/></g>
         <path d="M370 160 V229 M364 160 H376 M364 229 H376" class="x-dim x-t"/>
         <text x="384" y="190" class="x-t">measured</text><text x="384" y="212" class="x-t">depth</text>
@@ -1755,6 +2001,9 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
         <text x="666" y="222" class="x-t x-c">lower, but</text><text x="666" y="244" class="x-t x-c">walled off:</text><text x="666" y="266" class="x-t x-c">dry</text>
         <!-- plan view -->
         <rect x="0" y="344" width="720" height="290" class="x-paper"/>
+        <g class="x-casing">
+          <path d="M0 470 H720"/><path d="M120 344 V634"/><path d="M360 344 V634"/><path d="M600 344 V634"/><path d="M0 560 H720"/><path d="M240 344 V470"/><path d="M480 470 V634"/>
+        </g>
         <g class="x-streets">
           <path d="M0 470 H720"/><path d="M120 344 V634"/><path d="M360 344 V634"/><path d="M600 344 V634"/><path d="M0 560 H720"/><path d="M240 344 V470"/><path d="M480 470 V634"/>
         </g>
@@ -1865,7 +2114,7 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
       <span class="hm-mail-n">Noam Anglo</span>
       <span class="hm-mail-a" id="hm-mail">nanglo@berkeley.edu</span>
       <button class="hm-copy" id="hm-copy" aria-label="Copy Noam’s email address" aria-describedby="hm-copied">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8 V5.5 A1.5 1.5 0 0 0 14.5 4 H5.5 A1.5 1.5 0 0 0 4 5.5 V14.5 A1.5 1.5 0 0 0 5.5 16 H8"/></svg>
+        <svg class="ua ua-copy" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect class="ua-front" x="9" y="9" width="13" height="13" rx="2"/><path class="ua-back" d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         <span>Copy</span>
       </button>
       <span class="hm-copied" id="hm-copied" role="status" aria-live="polite"></span>
@@ -2333,8 +2582,8 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
  <div class="p-inner">
   <div class="p-bar" id="p-bar">
   <div class="p-head">
-    <img src="data:image/png;base64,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" alt="BahaWatch logo">
-    <div><div class="p-name">BahaWatch</div><div class="p-place" id="p-place">Teachers Village, Quezon City</div></div>
+    <a class="p-brand" href="#home" aria-label="BahaWatch home"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAfv0lEQVR42u2de3Rc1X3vP3ufc2bmjDSj8ci2XuMnlsGysXEgOQMNBEhIeLQhuZAGQpKWmzbkQhqShtw81m1XSNqQthRICk1D0/TeQkjbuA0khTS4wYAT0CE2YLDlJ36OHrb1nJFmRnPO2fv+cUayjGWwjRzLq95rjY2ENN779/59v799RmitObNO3ZJnRHBGAWcUcGadUcAZBZxZZxRwzMvFtQHcnv5727v67wRwc+H3TrclTscy1M3lbID2flk0heSCGXvi0IKTyZTOeMBvYDmZTAkz2bOzoNia98Fcss3JZEpujtPOC8zTMgT19p6/urOSNKQEDb/oGsloPbIkm2nafMYDTnroce3egrGup6iwJJiGpmtEMVCJdkwMT2cUcJJCj9u5+I5ne4rETInSoDVETXi6u4Tb03vr6ZYHTrscsHGo8rWiAmN85wJTCkZ8zeZB/cCZEHRSQg/VsnNw0ysDFeKmQE0o3pSGuCV5qa+M2z307OkUik6bMrS9u3vJ0z109JQUEQkacfhBBFQCTUtccnHj0IJs4zm7z3jAFK68Z3fsG/GJGuII4UM1FxiCPQXFsN+wC8B1p39ZKqcyRJy0ENQzePPT3SPEzXC7Ukz+AohagjVdRdzO/hsch9LJDovTQgFO5tBBpz72uvbWIe/7Q55GaUHJ1xSrr5Hqa+zrkq9Bw2AFXhsJfjjVAp8o9IlnPqU5wO0eWgc0EHgfczIzn55s4yey2bHfc3vy3Q9vH2pMRQ1qI5KkJaixJFEpMaVAA4FSjAaaEU9T8BWFiiJf9vnI4roOp7FuqZtzbSfjnPAejjxz/9UI45+01uuzTan3nRIFjG3ul915/U/bh2i2JU1xkwXJCHUWq9DBN52mmesnc9vjUYjbPfSyRuwXuvIAVnlzy6zOXIYxYbo2TBSsa7u5mRlk3RJE9MvowEZtvfBYhe/mcvZkfUR7rs8Rpvkn/eXgmp3DFXpKioMln5tbU3mnKVl3okY2RR7Qd91P95ZXFZUgUJpAaywhSEUFmRqLhUmLuOQBPTp4d3b+/N1TYYETBV4NCKUTf4/JfudgK2b0jhFPf3JXoUKu6DFYUXgKDCGQQpCw4JomeZmTaXz6lIagXM61Hx2YX9xe8LGNMCRoDZ4CXyu0hpiEdMxgbo3JWXUxhFRfzlS2fCsziWWGXpI7DNls79k9XzDjaoS4wVPi4kLFpxQofAVagCUgbkiSERND6rVo/c+a0hPZxsbdr89Nk1n49u3tif7acz4ZCOPuHUNl9o349JcVowokGlMKDCmRAgRhvlmaMrllaYM4pTlgzLp+tqdfP7GvSNwyUNX3E9XafKxR8jX4SqM11JqCGgvOS0eYFfPask1Nmw+3VNd297d+TGN+d8dAhX1Fj0EvoOxDoDUagRBivBjVY3Wo1hhSEDckMyKCltoIi5JmET368Xc07nxSiGzhsPySyy3vHo1teGWwQqmiGQ40iLCzNidUVlpX/w1ACsGIF/DB+bW8O5MSRwtbvxk0NBP+lY4aq0zJ9WqCMsc8YWxZAqKmQCkY8RXzEhazY+Z9OiJyY4dwO9w06XOe7BhYdP72fJGCX4UaBBhCEjUEQhzNYMS4sDygu6zYWyzTfkDHkxGxamt+EWenhtam85uvcVpDRZBM5pqK+qHOUvCxzSUP25QYQqC0RlcN5/VLaUXUgFpTPwgnltynvBN2Dx5sXb032NY/qjDlIWs5rN4VMBpoYlLx/nlJLmraEh+L3dv72hP9QVv+l91F9gx7oAURQ2JIAejDLPCYDzbBA30FZaWw0CysjeA0RHucxq0LmZDM13adXfzp3mEqShI1Jhe+IAyts+OCy2dGMk6mvnN69AGzZm2fX2vgKzV+6MOFLyh6msaY5IMLau66qKlOjB3e7R569IncgvzD24bYOxIQMw1sK4y3SusQ8TyBPY1ZsNKh8mtNScQ02DHi84Mdw43f2Tiv6HYP3h+GpBYubk6J6+bF72uICkp+uOcjFCAEnlIsqLVwMvWdU9GMmVPRoDgZSovqorT3jk6yaSh6Pm0pi5WzRNZpSLvVpNjS7cVzz3YXCbQgbhnjYetkoFNjFh2rts1bhgJeKxRu6/fEbelUvh4oOU3pzxH0PvbCQLBma96jpgp5H1KqRgrNgoTVN22giLHEKQhuqzUEgWY8ORoCil7Ayvoob6spNWYbGkLh9/Te+lyfkVvdOYIpZZgb9OE542QtXX3FTIEQBj/dm2fdvvo+t7vvuvA8M59+R+Pw4uUpixFPjSdigEBBwhKgg09PVTc8ZWBcurD1oca4gR+EUJkUMOIpVqQjLI0daNR+sljFdR79j73lB3YPB9ROsPrf9Bqz7IRlsGXA5+e58iq3q++vAFpGe3PL60sL2lIWRU9Xy8+wimuJR2hp3P7YNAPjcnZra7awKBnF0xopQ8xmUcJkeXJ4sU42FbOt9QW3Z/DlVbuGrx32BTHDmDTRnQpFxC1Bn6f5yd7yHe7+wUcyGackfHP/+Ul1wdwaQTnQGDIsgRclLTI4UzYAMEWkfFiPzrSNJyOS944GmnREkJ0tr3eaztpetfznf7RzeEUgISIFahrxEEpDzJCUAs1juwo3olS/k8l8GlivowOf/Y89xfuKgSZiQF1Ufn8qwbgpRUOFl/9CKmLgB4orM/aTTtPsfws72d47f7x7OKuQRJDTwvInU4JlQFFJnsgVb3O7938SINsw41u/M7d2vRcoZkZMtC59nenMiH1nU49ORUxubH0tDk7J7e49/6nu0XX7S4wn2+m8DAEjvmZercHF9f5ibZd6svX9/iPbFhaLgeYPlswWTOe5oLfVW2vR6pvglHI5195eXLius6ipseS0Fz5AoCFuCnYXfObV2ts+lMkIgLNqe69FyBuY7pyw1u2Jzk7hZzJOiOXvyDfGTxPhv77rHQ0CPrIw0e40pS7M4doZnNJpQcq7OdfGaGr7ry5zXd+oHidOTisFCKj4mua45JIZowuEae4/GTNH8mRwpU7GKQ14iXVdpQDLmBrhi3EuOERCDzVVehwmGOOGxZR4ckjy7x0JqFjpXSdr9vSkeEB7V9c7f9bF2oIHpnhr0IIYb4LAUxqlNYbQmFJiiFANgQrh7hBNFkSkCAe33iKsIQBPw8yI5j1z9ApnduYVpvNwbntfXyJbX18YpWZtX3mYGuvEqx5R/aPsa7RWpKOSeYkImRqTprhFMmISMQxAUwk0QxWf7qJH53CF3QWPgYpGCkG0agEnCuhFJPSUFFrVbQDEifLLJx2MAxD1Jd/t6Eiv99IY8sQhhrEhK601rQmTdzQkODsVIxW1qqrRHBlooiyvD/9rcLTCloEyLxwo8VrBQ0pRbf5OJBQJhJSsO1hG+JsPE/5bJWNOSghyu/ru/9Hu0m1CyhOzesI6vDkuuSqTYOWsOELI8RLRGKfBFH517xqQCISQ4yFrjDxZf2CYJ3PDdJcD4oZxiEE7bk0orp9f86dO04yvuzlsbbeb2foqsfObVsAhzbt2e885RaF0j9OcagJ4Yu+AfmLvyHHX/QJQWlAJAi5utLlmfoq4aUA1tkuhEULQX/Z5qbfIznyJgqcpB4q3zYzxvjmpUA3iEBsnRegpw57PT3cP8Nz+MlHDQB5nXhoDFq+bn+CyTJ0AeK5rUGsE85q3xDM4Jdd1bVqO/5aOeSLhxsl04nbXPvJS//wbX+kb4vcW120f+5ld+cqkZMabCT/QGlDcuCjJhY0JNGHIECK0eqUVT+4t8Ez3CEOexhSiau2as1M2QsjxkHeIDQvfo9YyubF1JpmaIf59dwGNgXHcShC8VihzGXVhxyxlz/e3Djae2ze/eMHMwSezDh+AsFI6HpxIHs8YnpOh5Hb3f/6hrQuL/7qrcOOmgYB62wK/+M3w53ouPVDyQ1pSH3u89zUYaP7n4hQXNiZRWoAOYWCtNb5SPLyln8f2FqhoqLUMbDMsR1viBnNrIoA+ChsX7kVpwcXNdXy8NYVAhco9jpLUEIIDRRWOrIQB8ev1McnWfMC/7Cq89x+3LCi6+we/MSb8Y50QlMcq+Pb9Q1c8urNf/3h36W734CiGYWBJqLOASF84gGXGb8yPqmo4OdawE45+fPzsFEvrawl0SIIIIaphBB7bPUD7wVGSloFEjFOVQkNF6fHxl9eDa2Psmqj2B76ClbNquWlREqUD1HFUQ4aEQU+BYb0/PGvZjVuSiATTMHixt8KqXYUv/+i1Pu12D143ForeTBHmm6Gc7bu3zC+aTbue6R6mb1QTMyU1Vmg7vtbUWRbO7GX7w3czHCMeISrA9xVKaXSgx2sWIY7skiq+4iOLEixL11STrBy3OiFg51CJX3aXqInKw/hhDZgGHChptgyNsqLeOkzpshq2tNIYwgABphQEWrNyVoJ8RbNq9xC2aR6Tt0pg1AeEcT3w14vEnm1uZD4HSwFRKYhbkkDDM90lZlhi1aCnSVnlC5xMZv0bDYiZk8EITsYpubmcjZnsXTNQF+8cKRAx5HhdP0Z0a6A2csiJdu8cWPFq+36aW2qJJ6LYtRbRuImQEqUUfkWhfBUKTwqKvuKyRptsY/LwCmeCAtz9I3gaInCkxWoQEn68q0CtITgrFR8vU3PDozzbnecD89PErcMVEyjBu1qSdI14/OrAKHFTjnfURwtBoFGAFmQB6kvCrzUNFMG4JwugxpKMKM1P947QFJPrApFHFvYns62thWPyACfjlNzu/FPugHnZ9nweKcNhWK2PDCuakFsl59pknNILa/fy5Lc2YDTEMSOSunScGY01NM1N0jgvxew5SRIzoiFRX/bIxE2uml+H1uIw7hVAShj1A3YPHz2nhIqEoYri7zb3s7iuyGzbID8a0DHkMeJrLmnyiFvmIS9EUL1cyfvnp3itsJ++isbUoCbcPNATcpRhSmIxi9HhCoPDFWgIz2tv752UVzCFwLIEvRV4ZEeehYlkXvQMbXAa6847qgJccrbO1dz+8qB315a8BxBahn4D9kprpDhklz4CYRsIKRkt+RzYM8SBnYNs/VUOIpJEvU1mUYqzzp1Nw6I0n7iwEds0q3ngcMEKYMQPGPY0xhv1FFpgGhq0wSsDFfSARiCIGqFSB0cVmdpDHjUx99RETK7MJPj+1kFqUlEEAq2qwq/iTr4XkO8vs3VbD7/++XbSv7OAK89ySuRc25Ktk5ZSY2WwJSEiDfaN+DzyWmGF21vUTr39gNOU+vSRHpADYej+GlNiCU1FhVYvDrOLo8jA1uaYdY3rypAIQ0wYT9QU+sps7upk83M5YlGTi/40S9v7l6CUQhpy0oOEzUo4A/pGSggNRhzWIftvENuV0khD8NzTu/nBAy8z79xGZjTVUJeyiUQNykWPgYMj9Owp0L17gNJQBQbLBFfOP676WuswdFkSagwDrXVuUg+oZu0HnSb3Ibf7nG9sHBj97KsDFTSCmHn0eR1fHRJcTVQe+kEdIpUTnUdYEhExEALKRZ8v3rOe9zjNzG2oQ6kw7EwYMiRuSuIRKJXCul8f46TD2LIk1FVz1MQSVSmNaUh25gb56v0vke/3efXpfeGmwxLs8Kkuy8CqieB7mhq7mlA6wU+rSWvZsT5kNNAopWhLRVk5K/ZDpyH5kTctQ9v70qbTVPe5T7TNFjeeVdO+IGEy4gd4Y+Xh64r4oq+gP/xyZl2selJ91GSmlCYINEbcorenxKe+/suwJNSKiV250mCbJvPiESpHmbh7QxRTaepjgtm2iZ4Y21VYwvp+wB/euZaBgx5GrYWosZA1EYRtIaImIm4hayOIuIUwBaqKTc2si1bPssgsvs7FxiBzT2tGvIBM3OCmRaltn1o2WzgNyY9M9kCRIxSQrT+UrZ3GGRdm7V3Jj52VYlbUYMQL8ZexhCmBQsVH9AsfINMYB+PYOswgUJjJCD/7+V7+z/2/xjQkgdKH8P2qyLINNVhCHBewJyVUlOLts+JETTNs7AjDQaA0piH44rddnlrThVEXIQh0qBgV/q31678GrRUIxZymBAAvJEtWwQ/Gq0EpICCELNIRwQ0Lk1w8s5BxGhNnTyxwjrMRy9nZ1mzBaUyIy5sibdfOq6XWgGEvCLO9hLyncGcvaAWY21RbFFGBOkYQKFBgpGq46zuvcP+/vIJpSLxAjSdMrWFRKsaFDTbDlQBjwkg6b0CqD3uK1oTFO5tCSMOoxuIgUJim5L6HX+ae723CSMdQgT6mbl0pQaQ2QqrWXAOgU6qtUAkvo6BDwceE4rfn1PLeWZEL3tlcJ5xMa+ebNWLyTZ9KUm0isk31m6+YkxLXZMxrL2+2kSgqgaZQAW3J5aGF+bfMnhVHe2qctXrTAVo00o7wR3e28+1/3kDEMNCEsRMRQgjXLkhx/swo+UoQ/vwE5ktM6HSFCA2iJWby0dY00Sr6GaiwUjNNg7/4v+v43J+/gLQtlD42tk4goBKQaawBiy+EhUHcGa4oylWS6JIGm/fPj99y5byUcObOXH8IRXhjcE4ez9yPm8N2mht+ct3CmeKD82u/9o5ZUYYqAcKIfA0ge27m4WULU1AJjqjr36jJ0VIg7Ri3f9XlS/c+hyZASkkQhNk8ahh8/JyZXDUnjkQx4gWUfI2nQsYqvKCn8IKAC+qj3LqsnlnxCIHWqCAsYytBwO3fXMuX7lqPrI2hpeBYkWAhBHg+K86uwzmnKYRdjOjdQ17AynSED82vue93W3fEnYb0g4du4hwbIHdCcPQY8xVOvOU3oVXSaUrNAfiz763Xf/IX6zDq4wS+Ok7qUaCGylzxribu+8qFtC2YCYAXBBhCIqVgf7HCS71F9hRGGfR0Fe0UNMctVqRjLErFQEMlgEj1XvGGrQf5zDd/xbO/2o+ss6t1+rGf2zAkwWCJ+792Ebd9eFkVjh7ShqDHaaprAmjf3pfIttYXTgkho/vaE25/K9nW+oL7SlfvRTf/Z70WJ0Z+GFIQ5EepS1vc/vE2Pv3hpcyaUXOoQdMAIc40WsWZQkBMhrjEhNXdW+DbP+jgb36wiZGCj5G0CQJ13FC51mBbsOZ771nlLGv5kOvm7EWLcmb9qSJkjkZJ5tycnSdvf+KBbX3uul5kbYTgBHhAQ4rQe4YrZBbUctM1C/gf717IynNmYlXj+tFWpeKxbnMv/7b6NX7wsz3s31eE2giGKU5sLwaooVGueHcLP39gZtx1wXGc0rSkJN1dBxqcBbP3f3fVJv2pr6xFpmrCZHqCvLCUgqAUQMlDJEzazqpj5dlpli2aQUtDDTWxMNEMFxX79g/z6vZ+Xt46yJZdeRjxwI5ixAyUUifMT0spUPkyq+6/jOve0yrcjlzaacv0T8upCGfB7P0A57XVXTN3Ud3j+3JlZExyIjrQGoJAI6IG0jYJAsWmLUNserWf8Rq4eoeMYJy3DCdsoybGDAul1HGHnNcLXxd9lp5bT6bZXgwwlcI/KYNZ7e19Cact88TnP7oEXfbGCfUTH5AK63cBSNvEqItizrAxaiPIuIWMRzAS1e/VRZG2Gc4KBeotX/wQgPY9vvT7bThtme3t7X0JpvtknBAl3+3IpZ1z7BVty2cQDFeQUkzJ1aIxGMMPFEG1U1Uq7G79QBEE+pibwGPKQ4VRLso20jpT17e3b09ks/WF6T0Zl3Nt3aLNsQvRTz6/S7/vD1dj2LHxu7ecJnOhUguMwOPZ/3el5yxviYBra33obNPOA1w3Z5NxSqufn513N3U9BfDeCxeI229eSjBQwjBPn8fTGVISDBX58i3nEgof3Ffnbfvhz5P5sZp/2ilAp20T4DurdvCVb6+/bCwf3HhV4+ILL5qNPzh6WijBNCX+QJn3vDvDVSub692OjjTAF+77deYffrw79JD+kj/tFJBtrS+0v7RnSceuIZ5aneN7P+7Q2Wx9IW0d7Ln3f1/w4Ny5NsHwKIYhpq/lGwJ/qELr2Qn+7NaVt5EAp62t/1s/fEWvXdPJtj1DuK/uudpxpm5MXU5Z+AEwYx2v7R7CrIvz2W+08/ymLt3ami04y+bc8q/3Xt4zuz5CMOJhGNPPE0xDEhQqzM3EeOiuSx53lrf8rdOW6f/Fun36i3+5DjMdI5cbJj8sHh/z7unjAYkQ+VvzQo5gOEBGDUbKcOMfP437StdfgWs7S5uafvK37/EaZ1kEhTLmNApHpiHxB0dZMNfmX++5fK2zrPm3AdxNnU/d9IU1jAYCYRlQ0ax2u6q/1T+NQlChs6R1e2L1Cz1gGgRKYcQt9uwd4Zav//IOt2PurQDO0ubIo39zxfqli+vw+8uYEzjjU1PthM8B8vtLXPC2FD+8+7LvO+c2XRIKf+/9H//i2sv2H6ggbSNEZiMGa9b34OZcO5ttLUyfa6qOU3phY8tn12/ug5iJqjZPRjLGho15/tdXf3W3u6nrrwCcZXsv/odvXnTLtVdn8PvL6IBTEpIMU6I9RTA0wk3XL+D+O7PXOMv2fTqseLoeufkrz9+2becwRm1knI4karJx+yB6KPPoYaH3VCpgLBbu6S5/LX+wjIwY4x3oGO340qsDfOxLz9zhbux6GZxSS3PnqkfvS8fv/WqWOlsTDBQRiJOeoIUIEy1aEPSXaUiZ/P03Lubhu64Qur+0FpyS+2p35Xc/v+bGzTsKGIlolZOozoeagvLAKBu3Dr03/J5tTpsqaLXbBUE4rTxx+YHGSMbYvnOE3/7U6hWr/muHziSdfnBKn71pufj5d694/IYPLIBKhSBfCR/QZEjkFOpCivA9tYJgaBRDeXzihkU8dv+ld//BdUsFQDbbWnjo8S36ij98wtrbPYpRGzkKjiT4L7d7vOufFp1w+8u759985693bdmRD6m+SeAAKQWqEoDv8ce/18bvXtWywlm2YPzO1dPr9ul7H9rIT9d2oQs+xExEzMKoMld6kjGXNyJ2RHXAN1AaXfahXCGSivKBS1v4499bjrOscVzFbkfu6n/89+2Pf/eR7RCNIC05+RmEQI16tLTUsOqed7w3u2Th6lOKhrpuznacTEmY0Q3bdxcQUfOoWIzWGjNmILTBPX+/kSfWdm+489MB85qNFUStvksvmCMuvWAO7is9vT96cmf9Y8/sY8fuAv5o9VHpEQlmyIoJACGrjy8T4SSF1iglwmFg3w8fbRUEEDNZ0prgg5fO5f2Xzt/gLG88L9x7R1rHYm2bdpbXfvXvXiK3c5hIOo4SejzscMTckUZEDDo7hykOm08C4kSZsKmBo8Pys/TMi93JYMTHnGHhV91WTLhSGiiN9gL8gg8qDEn5ssdja3bymY8svtmxO7/idpCmQMlxMjOd5Y186PLXzh/2rXVPvdDN8xsOsi1XoKe3RFAMwvkPpSZMwVWhaFNgxQ2aG2MsnlfHb503m8svaMJKDrVlW5duHk+cCWzHaet3X9176xo3h2maWKkIlYFSONMSNRARowoiVsdT9FizZuCXK6x5oYvL3z4X4VnWKXxqYsgIve+2n+nVa7qw6iJVhBKUF8BoEM6exCTNTTW8fUmaSy5o4rdWzMprS6zInjP2WMlDD2B1Xdcm0WK/Hnd3N3beAMbtg3kv29NXYmh4lJGyjwBq4xZ1NRGaZsVJ1FprqHh3OyszTxz2+x35NIV8abIu1u3oSOOnnl+3uX/x0+t6+PXGfvZ0FQifXWZAxEBGJVKGV6D8QoUL317PPX/WFD/lD+1zN+6+9Xduf+6Bg72VUNgVHyxJelaM81pTvOv8Bi4+v5F4VF/rLJ/7k8lC2BtVWG8VAn4zBmuyEOJu3HGp58XX/PLFbp558QAvbhngQM9IOGxqGmAaJGoNVn/38gedZS23vBVq8oQVMLbxhx/foj926y9IzEmy7KwE71o5m3ee38zMGcYdzrI5f324wF0bWmygdCx4iut2pJ/fUe6LGRFWnDMTKdXdmtFVwrZyLa2d/Zkwt5gAL2wScWINSyiZ13ueuG3D1kEGRgpccVFysdPWtv2Y4JQEdjpve62vU3r7hj0fHRpRDz374gGeffEgG18bZHDnIPfffRm3fXipcDvyaact2f+bfXZ01XofX7tLH+gr07aw7m5nefMXjrTAfFpbnne8iWpMwf/8n9v1jbc8CfU2dfEIqTqL+hkxEnGjWkOHPEN+JODgQJmhvE9+pAIHi/zjA5fx+9cuPSEeN1RI0j4ybLm2++rcO3bsHvxaTU2ED1x+lphe94Q78mmd97ypYI/GlHzDl36h/+XRXVBrQUUdmlx+/W08KSBiwMgo1145l0fvfZ94szB3PAYhPMs6UUs/iTflczb5pE0yX3IymdJUbxDgcx9dsuqJZ3PXF8tAzJj0nvzYlW0RaKIJky//wbINU7mHiR7s5nK2ztmmECX/rSp32n+GzFgivvPBdfqrd6/HmGEftU43jBBi+MIfLecvP5MVboebdtqcfs58hsxbsLxsfcF1c/b7svXZs5fMQI14k14El1KgSgHzFiW57tLma103Z0934Z82H+Kj0yUzu3yBe9dn3oYOgkkhbAHoiseff2YlzvK5P9HpknnmU5SmLP62Flw3Z3/w3YvENVfMIcgfTm0aRjhPevklLdx01dnCdXP20a6FnlHAW1x/8skVG2JJK7yDMD48BZG4wTduO6+HM5+kd3KW42RKbkcu7SxrPu/2j56NKowijRAeUPkSt3y4FWdFS1N7e19iKknzMwqYuJKUcm7O/uDFzdfMX1SHGvVRnk/T3AQ3Xb3glqnC6H+zCU7r0+r1/PO9Ca01Dz++RdP2oGbJg/rBf3tVa615flv4/06n12n5keYdOTfdYGvv6s/15Itln+/d01avS5Z3uiTe0/4TtQudlNqcbOm+z3cSKIWTmdM/leOCnPk01f8+S57Om3dzOXsqRkPOeMAZDzizTtX6/3XS6DuIabyVAAAAAElFTkSuQmCC" alt="BahaWatch logo">
+    <div><div class="p-name">BahaWatch</div><div class="p-place" id="p-place">Teachers Village, Quezon City</div></div></a>
     <div class="p-tools">
       <label class="sr-only" for="p-lang">Language</label>
       <select id="p-lang"></select>
@@ -2353,7 +2602,7 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
   <button role="tab" data-site="about" aria-selected="false">About</button>
   <button role="tab" data-site="access" aria-selected="false">Accessibility</button>
 </nav>
-  <button class="p-menu" id="p-menu" aria-expanded="false" aria-controls="p-bar" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="p-menu" id="p-menu" aria-expanded="false" aria-controls="p-bar" aria-label="Menu"><svg class="ua ua-menu" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="ua-t" d="M3 6h18"/><path class="ua-m" d="M3 12h18"/><path class="ua-b" d="M3 18h18"/></svg></button>
   </div>
   <p class="try-sim" id="try-sim" hidden></p>
   <div class="p-area" id="p-area" role="status" aria-live="polite">
@@ -2379,7 +2628,7 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
   <p class="c-sim"></p>
 </div>
   <div class="p-search" id="p-search" role="search">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <svg class="ua ua-search" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M21 21l-5.2-5.2"/></svg>
     <label class="sr-only" for="p-q">Search your street or barangay</label>
     <input id="p-q" type="search" autocomplete="off" spellcheck="false" placeholder="Search your street or barangay" role="combobox" aria-expanded="false" aria-controls="p-q-list" aria-autocomplete="list">
     <button id="p-q-clear" class="p-q-clear" aria-label="Clear my place" hidden>×</button>
@@ -2421,6 +2670,7 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
     <figure class="p-fig" id="p-fig">
       <div id="p-figure"></div>
       <figcaption class="f-cap" id="p-fig-cap"></figcaption>
+      <button type="button" class="fig-open" id="fig-open" aria-haspopup="dialog" aria-controls="fig-big" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Compare with a motorcycle and car</button>
       <ul class="p-pass" id="p-pass" aria-label="Who can pass"></ul>
       <span class="sr-only" id="p-fig-h"></span>
     </figure>
@@ -2463,7 +2713,7 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
         <div class="p-ctrl" id="p-ctrl">
         <div class="p-scen scen-group" role="group" aria-labelledby="p-scen-l"><span class="p-scen-l" id="p-scen-l"></span><button data-sc="clear"></button><button data-sc="monsoon"></button><button data-sc="typhoon"></button></div>
         <div class="p-tl" id="p-tl">
-          <button id="p-play" class="tl-play" aria-label="Pause the simulation">❚❚</button>
+          <button id="p-play" class="tl-play" aria-label="Pause the simulation"><svg class="ua ua-pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
           <div class="t-clock"><v id="p-clock">00:00</v><l id="p-clock-date"></l></div>
           <canvas id="p-scrub" class="scrub" tabindex="0" role="slider" aria-label="Simulation timeline" aria-valuemin="0" aria-valuemax="2160" aria-valuenow="0" aria-valuetext="00:00"></canvas>
         </div>
@@ -2560,11 +2810,18 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
     </div>
     <button class="nat-btn to-country" id="to-country" hidden></button>
     <div id="map-tooltip"></div>
+    <div class="s-card" id="s-card" role="dialog" aria-labelledby="s-card-h" hidden>
+      <button type="button" class="s-card-x" id="s-card-x" aria-label="Close sensor details">&times;</button>
+      <p class="s-card-st"><span class="shape" id="s-card-shape"></span><span id="s-card-st"></span></p>
+      <h3 id="s-card-h"></h3>
+      <dl id="s-card-dl"></dl>
+      <p class="s-card-note">Demo: the readings, battery and signal are simulated.</p>
+    </div>
     <div class="p-coach" id="p-coach" role="note"></div>
     <div class="map-attr">Map data © OpenStreetMap contributors · Terrain: Copernicus GLO-30 © ESA/DLR/Airbus via OpenTopography · Hazard: UP Project NOAH (ODbL)</div>
     <div class="map-note"><span class="tt" data-term="the map controls"><span class="tt-t">Map help</span>Scroll or pinch to zoom, drag to pan, and point at the water for its depth. Keys: + and − zoom, the arrow keys pan, 0 resets the view.</span></div>
     <button id="v3d-btn" class="v3d-btn" aria-pressed="false" aria-label="3D buildings view" hidden>3D</button>
-    <fieldset class="p-layers closed" id="p-layers"><legend><button type="button" id="lay-btn" aria-expanded="false" aria-controls="p-layers"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/></svg><span>Map layers</span></button></legend>
+    <fieldset class="p-layers closed" id="p-layers"><legend><button type="button" id="lay-btn" aria-expanded="false" aria-controls="p-layers"><svg class="ua ua-layers" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="ua-l1" d="M12 2 2 7l10 5 10-5-10-5z"/><path class="ua-l2" d="M2 12l10 5 10-5"/><path class="ua-l3" d="M2 17l10 5 10-5"/></svg><span>Map layers</span></button></legend>
       <label><input type="checkbox" id="lay-flood" checked><span>Flood depth</span></label>
       <label><input type="checkbox" id="lay-sensors" checked><span>Sensors</span></label>
       <label><input type="checkbox" id="lay-noah"><span>NOAH 100-year hazard</span></label>
@@ -2633,7 +2890,7 @@ body[data-view="public"]:not([data-try="1"]) #p-top-area .p-area,body[data-view=
 </main>
 
 <div id="timeline">
-  <button id="play" aria-label="Pause simulation">❚❚</button>
+  <button id="play" aria-label="Pause simulation"><svg class="ua ua-pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
   <div class="t-clock"><v id="clock">00:00</v><l id="clock-date">Simulated PHT</l></div>
   <div id="scrub-wrap"><canvas id="scrub" tabindex="0" role="slider" aria-label="Simulation timeline" aria-valuemin="0" aria-valuemax="2160" aria-valuenow="0" aria-valuetext="00:00"></canvas></div>
   <div class="speed" role="group" aria-label="Playback speed">
@@ -3021,7 +3278,7 @@ function zoomTo(x,y,z){zoomAnim=0;ZOOM.z=Math.max(zoomFloor(),Math.min(ZOOM.max,
 // simulated box keeps going on the same map, to the whole country; the flood layer and the sensors fade out as the box
 // gets small and fade back in as you zoom to it; other campuses show as pins. No WebGL: the old flood map alone.
 const SITEGL={map:null,state:"none",theme:null,set:null};
-const glOn=()=>SITEGL.state==="on"&&!!DATA&&phSite();   // our tiles cover the Philippines; UC Berkeley keeps its own base
+const glOn=()=>SITEGL.state==="on"&&!!DATA;   // Philippine sites on our tiles; UC Berkeley on OpenFreeMap (countrySet "world"), for its 3D view (Gregor, 2026-12-02)
 let zoomAnim=0;
 // The simulation grid measures a degree of latitude as 110,640 m (the pipeline's ellipsoid figure); the web map uses the
 // sphere's 111,320 m. Over the detailed map the flood canvas is stretched by that ratio about the view's centre line.
@@ -3040,11 +3297,13 @@ function siteFade(){
   const box=Math.min(W,H)*view.sc/Math.max(1,Math.min(view.w,view.h));
   return Math.max(0,Math.min(1,(box-0.12)/(0.45-0.12)));
 }
-function siteGLSync(){
-  if(!glOn()||!view.w||V3D.on)return;
+function siteGLCam(){
   const b=DATA.bbox,lon=b[0]+ZOOM.cx/W*(b[2]-b[0]),lat=b[3]-ZOOM.cy/H*(b[3]-b[1]);
-  const mpp=siteMpu()/view.sc,z=Math.log2(40075016.686*Math.cos(lat*Math.PI/180)/(512*mpp));
-  SITEGL.map.jumpTo({center:[lon,lat],zoom:z});
+  const mpp=siteMpu()/view.sc;return {center:[lon,lat],zoom:Math.log2(40075016.686*Math.cos(lat*Math.PI/180)/(512*mpp))};
+}
+function siteGLSync(){
+  if(!glOn()||!view.w||V3D.on||V3D.back)return;
+  SITEGL.map.jumpTo(siteGLCam());
   sitePinsSoon();
 }
 /* ---------- optional 3D view: the same map tilted, buildings raised, the flood layer drawn inside the map ----------
@@ -3059,50 +3318,140 @@ function v3dPaint(){
   if(!glOn()||ROUTE!=="site"||liveSimple()){v3dSet(false);return;}
   const src=SITEGL.map.getSource("bw-flood");
   if(src&&src.play){src.play();clearTimeout(V3D.t);V3D.t=setTimeout(()=>{try{src.pause();}catch(e){}},400);}
-  V3D.marks.forEach((mk,i)=>{const s=HOUSEHOLD[i],el=mk.getElement();if(s)el.dataset.st=el.firstChild.dataset.st=s.status||"ok";el.style.display=VIEW==="public"&&!LAY.sensors?"none":"";});
+  V3D.marks.forEach((mk,i)=>{const s=HOUSEHOLD[i],el=mk.getElement();if(s){el.dataset.st=el.firstChild.dataset.st=s.status||"ok";el.classList.toggle("sel",s===selected);}el.style.display=VIEW==="public"&&!LAY.sensors?"none":"";});
   {const key=tMin+"|"+scenario+"|"+(VIEW!=="public"||LAY.flood);if(key!==V3D.wk){V3D.wk=key;v3dWater();}}
   if(SITEGL.map.getLayer("bw-flood"))SITEGL.map.setLayoutProperty("bw-flood","visibility",VIEW==="public"&&!LAY.flood?"none":"visible");
 }
-// Wet model cells as low prisms. Depth is drawn at twice its height so shallow water reads next to 8 m buildings.
+// Flood water in 3D: one smooth sheet, not a block per model cell (Gregor, 2026-12-02). The model's water field
+// (shoreField: depth where wet, and next to water the height the ground stands above the water surface, so its zero line is
+// where the surface meets the terrain) goes to the graphics card as a GW x GH texture. A custom map layer draws one
+// rectangle over the site and, per screen pixel, reads that field with smooth (bicubic) sampling: no water where it is
+// below zero, a soft pale shoreline just above, bluer and less see-through with depth. Small waves are worked out in
+// metres on the ground, so they stay sharp at any zoom, catch the light, and fade when they would be smaller than a few
+// pixels. Buildings are drawn after it, so they stand in the water. Under reduced motion the surface is still.
+// The ground itself is still drawn flat: the water follows the terrain model, the map does not show its relief.
+const V3DW={F:null,dirty:false,show:true};
 function v3dWater(){
-  const m=SITEGL.map,src=m&&m.getSource("bw-water");if(!src)return;
-  const b=DATA.bbox,cw=(b[2]-b[0])/GW,ch=(b[3]-b[1])/GH,f=[];
-  if(VIEW!=="public"||LAY.flood)for(let i=0;i<N;i++){const d=depth[i];if(!(d>0.03))continue;const x=i%GW,y=(i/GW)|0,x0=b[0]+x*cw,y1=b[3]-y*ch;
-    f.push({type:"Feature",properties:{h:Math.max(0.35,d*2),d,p:(x*0.9+y*0.6)%6.283},geometry:{type:"Polygon",coordinates:[[[x0,y1],[x0+cw,y1],[x0+cw,y1-ch],[x0,y1-ch],[x0,y1]]]}});}
-  src.setData({type:"FeatureCollection",features:f});
+  const m=SITEGL.map;if(!m||!m.getLayer("bw-water"))return;
+  V3DW.show=VIEW!=="public"||LAY.flood;
+  const F=shoreField({elev,block:BLOCK,sea:SEA,GW,GH},depth,true),u=V3DW.F&&V3DW.F.length===N?V3DW.F:(V3DW.F=new Uint8Array(N));
+  for(let i=0;i<N;i++)u[i]=Math.max(0,Math.min(255,(F[i]+0.5)*127.5));   // -0.5 .. 1.5 m in a byte
+  V3DW.dirty=true;m.triggerRepaint();
 }
+function v3dWaterLayer(){
+  const b=DATA.bbox,lat=(b[1]+b[3])/2,mx=l=>(l+180)/360,my=l=>(1-Math.log(Math.tan(Math.PI/4+l*Math.PI/360))/Math.PI)/2,
+    ox=mx((b[0]+b[2])/2),oy=my(lat),gw=GW,gh=GH,span=[(b[2]-b[0])*111320*Math.cos(lat*Math.PI/180),(b[3]-b[1])*110640];
+  // corners relative to the site's centre (whole-world coordinates are too coarse in 32-bit floats), each with its place in the texture
+  const quad=new Float32Array([mx(b[0])-ox,my(b[3])-oy,0,0, mx(b[2])-ox,my(b[3])-oy,1,0, mx(b[0])-ox,my(b[1])-oy,0,1, mx(b[2])-ox,my(b[1])-oy,1,1]);
+  const VS="attribute vec2 a_p;attribute vec2 a_uv;uniform mat4 u_m;varying vec2 v_uv;void main(){v_uv=a_uv;gl_Position=u_m*vec4(a_p,0.0,1.0);}";
+  const FS=["#ifdef GL_FRAGMENT_PRECISION_HIGH","precision highp float;","#else","precision mediump float;","#endif",
+    "varying vec2 v_uv;uniform sampler2D u_tex;uniform vec2 u_size,u_span,u_view;uniform float u_t,u_pitch,u_mpp;uniform vec3 u_c0,u_c1,u_sky;",
+    "vec4 cub(float v){vec4 n=vec4(1.0,2.0,3.0,4.0)-v;vec4 s=n*n*n;float x=s.x;float y=s.y-4.0*s.x;float z=s.z-4.0*s.y+6.0*s.x;float w=6.0-x-y-z;return vec4(x,y,z,w)/6.0;}",
+    "float field(vec2 uv){vec2 p=uv*u_size-0.5;vec2 f=fract(p);p-=f;vec4 xc=cub(f.x);vec4 yc=cub(f.y);",
+    "  vec4 c=p.xxyy+vec2(-0.5,1.5).xyxy;vec4 s=vec4(xc.xz+xc.yw,yc.xz+yc.yw);vec4 o=(c+vec4(xc.yw,yc.yw)/s)/u_size.xxyy;",
+    "  float sx=s.x/(s.x+s.y);float sy=s.z/(s.z+s.w);",
+    "  return mix(mix(texture2D(u_tex,o.yw).r,texture2D(u_tex,o.xw).r,sx),mix(texture2D(u_tex,o.yz).r,texture2D(u_tex,o.xz).r,sx),sy)*2.0-0.5;}",
+    "vec2 wv(vec2 p,vec2 d,float k,float w,float a){return d*cos(dot(p,d)*k+u_t*w)*a*clamp((6.2832/k/u_mpp-3.0)/5.0,0.0,1.0);}",
+    "void main(){",
+    "  float F=field(v_uv);if(F<=0.0)discard;",
+    "  vec2 p=v_uv*u_span;",
+    "  vec2 n=wv(p,vec2(0.30,0.954),0.26,0.5,0.35)+wv(p,vec2(-0.92,0.39),0.52,0.8,0.35)+wv(p,vec2(0.8,0.6),1.1,1.2,0.45)",
+    "    +wv(p,vec2(-0.42,0.908),2.3,1.8,0.30)+wv(p,vec2(0.985,-0.17),3.7,2.4,0.16)+wv(p,vec2(-0.6,-0.8),5.9,3.1,0.08);",
+    "  n*=0.10+0.22*smoothstep(0.03,0.35,F);",
+    "  vec3 N=normalize(vec3(-n,1.0));",
+    "  vec3 V=normalize(vec3(u_view*sin(u_pitch),cos(u_pitch)));",
+    "  vec3 L=normalize(vec3(-u_view*0.55,0.83));",
+    "  float fres=pow(1.0-max(dot(N,V),0.0),3.0);",
+    "  float spec=pow(max(dot(N,normalize(L+V)),0.0),48.0);",
+    "  float deep=smoothstep(0.04,0.75,F);",
+    "  vec3 col=mix(u_c0,u_c1,deep);",
+    "  col+=dot(N.xy,vec2(0.6,-0.8))*0.22;",
+    "  col=mix(col,u_sky,clamp(fres*1.6,0.0,0.6))+spec*0.22;",
+    "  col=mix(col,u_sky,(1.0-smoothstep(0.0,0.09,F))*0.45);",
+    "  float a=smoothstep(0.0,0.035,F)*mix(0.62,0.9,deep);",
+    "  gl_FragColor=vec4(clamp(col,0.0,1.0)*a,a);",
+    "}"].join("\n");
+  let prog=null,buf=null,tex=null,aP=0,aUV=0,map=null;const U={};
+  return {id:"bw-water",type:"custom",renderingMode:"2d",
+    onAdd(m,gl){map=m;
+      const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn("bw-water shader: "+gl.getShaderInfoLog(o));return o;};
+      prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
+      if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.warn("bw-water program: "+gl.getProgramInfoLog(prog));prog=null;return;}
+      aP=gl.getAttribLocation(prog,"a_p");aUV=gl.getAttribLocation(prog,"a_uv");
+      for(const n of ["u_m","u_tex","u_size","u_span","u_t","u_view","u_pitch","u_mpp","u_c0","u_c1","u_sky"])U[n]=gl.getUniformLocation(prog,n);
+      buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,quad,gl.STATIC_DRAW);
+      tex=gl.createTexture();V3DW.dirty=true;},
+    render(gl,args){
+      if(!prog||!V3DW.show||!V3DW.F)return;
+      const M=(args&&args.defaultProjectionData&&args.defaultProjectionData.mainMatrix)||(args&&args.modelViewProjectionMatrix)||args;if(!M||M.length!==16)return;
+      const mt=new Float32Array(16);for(let i=0;i<16;i++)mt[i]=M[i];for(let i=0;i<4;i++)mt[12+i]=M[i]*ox+M[4+i]*oy+M[12+i];
+      gl.useProgram(prog);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+      if(V3DW.dirty){V3DW.dirty=false;gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,gw,gh,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,V3DW.F);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
+      const br=map.getBearing()*Math.PI/180,dark=curTheme()==="dark";
+      gl.uniformMatrix4fv(U.u_m,false,mt);gl.uniform1i(U.u_tex,0);gl.uniform2f(U.u_size,gw,gh);gl.uniform2f(U.u_span,span[0],span[1]);
+      gl.uniform1f(U.u_t,reducedMotion?0:(performance.now()/1000)%1000);gl.uniform2f(U.u_view,-Math.sin(br),Math.cos(br));gl.uniform1f(U.u_pitch,map.getPitch()*Math.PI/180);
+      gl.uniform1f(U.u_mpp,40075016.686*Math.cos(lat*Math.PI/180)/(512*Math.pow(2,map.getZoom())));
+      if(dark){gl.uniform3f(U.u_c0,0.16,0.42,0.60);gl.uniform3f(U.u_c1,0.22,0.55,0.78);gl.uniform3f(U.u_sky,0.66,0.88,0.96);}
+      else{gl.uniform3f(U.u_c0,0.42,0.70,0.88);gl.uniform3f(U.u_c1,0.05,0.25,0.66);gl.uniform3f(U.u_sky,0.90,0.96,1.0);}
+      gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,2,gl.FLOAT,false,16,0);gl.enableVertexAttribArray(aUV);gl.vertexAttribPointer(aUV,2,gl.FLOAT,false,16,8);
+      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.CULL_FACE);
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      if(!reducedMotion&&V3D.on&&!document.hidden)map.triggerRepaint();},
+    onRemove(m,gl){if(prog)gl.deleteProgram(prog);if(buf)gl.deleteBuffer(buf);if(tex)gl.deleteTexture(tex);prog=buf=tex=null;}};
+}
+const V3D_SHAPE='<svg viewBox="-16 -16 32 32" width="32" height="32" aria-hidden="true" focusable="false">'+
+  [["ok",'<circle r="9"/>'],["warn",'<path d="M0-12.6L12.6 9.6H-12.6Z"/>'],["alert",'<rect x="-10" y="-10" width="20" height="20"/>']]
+    .map(([k,d])=>`<g class="m-${k}">${d.replace("/>",' class="h"/>')}${d.replace("/>",' class="f"/>')}</g>`).join("")+"</svg>";
 function v3dSet(on){
   on=!!on;if(on===V3D.on)return;const m=SITEGL.map,btn=$("v3d-btn");if(on&&!v3dOK())return;
-  V3D.on=on;$("map-wrap").classList.toggle("v3d",on);$("v3d-nav").hidden=!on;btn.setAttribute("aria-pressed",on?"true":"false");btn.textContent=on?"2D":"3D";
+  if(on&&V3D.back)v3dTeardown();
+  V3D.on=on;if(on)$("map-wrap").classList.add("v3d");$("v3d-nav").hidden=!on;btn.setAttribute("aria-pressed",on?"true":"false");btn.textContent=on?"2D":"3D";
   btn.setAttribute("aria-label",on?"Back to the flat map":"3D buildings view");
   if(on){
     const b=DATA.bbox,dark=curTheme()==="dark",sym=m.getStyle().layers.find(l=>l.type==="symbol"),before=sym&&sym.id;
-    m.addSource("bw-flood",{type:"canvas",canvas:floodCv,animate:false,coordinates:[[b[0],b[3]],[b[2],b[3]],[b[2],b[1]],[b[0],b[1]]]});
-    m.addLayer({id:"bw-flood",type:"raster",source:"bw-flood",paint:{"raster-fade-duration":0,"raster-opacity":0.55}},before);
-    {const bd=mapPal().bands;m.addSource("bw-water",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-     m.addLayer({id:"bw-water",type:"fill-extrusion",source:"bw-water",paint:{"fill-extrusion-color":["interpolate",["linear"],["get","d"],0.05,bd[0],0.5,bd[1],1.2,bd[2]],"fill-extrusion-height":["get","h"],"fill-extrusion-base":0,"fill-extrusion-opacity":0.8,"fill-extrusion-vertical-gradient":false}},before);
-     V3D.wk="";clearInterval(V3D.rip);let rt=0;
-     if(!reducedMotion)V3D.rip=setInterval(()=>{if(!V3D.on||document.hidden||!m.getLayer("bw-water"))return;rt+=0.45;
-       m.setPaintProperty("bw-water","fill-extrusion-height",["+",["get","h"],["*",0.1,["sin",["+",rt,["get","p"]]]]]);},140);}
-    if(m.getSource("site-"+SITE))m.addLayer({id:"bw-3d",type:"fill-extrusion",source:"site-"+SITE,"source-layer":"buildings",minzoom:13,
-      paint:{"fill-extrusion-color":dark?"#3A424D":"#EDE8DF","fill-extrusion-height":["coalesce",["get","height"],8],"fill-extrusion-base":0,"fill-extrusion-opacity":0.88}},before);
+    V3D.wk="";m.addLayer(v3dWaterLayer(),before);
+    // Philippine sites: our footprints at one assumed 8 m. UC Berkeley: OpenStreetMap's buildings in the OpenFreeMap
+    // tiles, with their mapped heights (render_height) where OSM has them, 8 m where it does not
+    const bs=m.getSource("site-"+SITE)?{source:"site-"+SITE,"source-layer":"buildings",h:["coalesce",["get","height"],8],b:0}
+      :m.getSource("openmaptiles")?{source:"openmaptiles","source-layer":"building",h:["coalesce",["get","render_height"],8],b:["coalesce",["get","render_min_height"],0]}:null;
+    if(bs)m.addLayer({id:"bw-3d",type:"fill-extrusion",source:bs.source,"source-layer":bs["source-layer"],minzoom:13,
+      paint:{"fill-extrusion-color":dark?"#3A424D":"#EDE8DF","fill-extrusion-height":bs.h,"fill-extrusion-base":bs.b,"fill-extrusion-opacity":0.88}},before);
     V3D_H.forEach(h=>{if(m[h])m[h].enable();});if(m.touchZoomRotate)m.touchZoomRotate.enableRotation();
-    if(!V3D.hooked){V3D.hooked=1;m.on("rotate",v3dNeedle);}
+    if(!V3D.hooked){V3D.hooked=1;m.on("rotate",v3dNeedle);m.on("move",()=>{if(V3D.on)sCardPlace();});
+      m.on("click",e=>{if(V3D.on&&SCARD.s&&!(e.originalEvent&&e.originalEvent.target.closest&&e.originalEvent.target.closest(".v3d-mk")))sCardClose();});}
     {const I=viewInset();m.setPadding({left:I.l,right:I.r,top:I.t,bottom:I.b});}
     {const bb=DATA.bbox,n=HOUSEHOLD.length||1,mx=HOUSEHOLD.reduce((a,s)=>a+s.x,0)/n,my=HOUSEHOLD.reduce((a,s)=>a+s.y,0)/n;V3D.c=[bb[0]+mx/W*(bb[2]-bb[0]),bb[3]-my/H*(bb[3]-bb[1])];}
     m.easeTo({center:V3D.c,pitch:55,bearing:-20,zoom:m.getZoom()+0.5,duration:reducedMotion?0:300});
     bwLoadMapLibre().then(lib=>{if(!V3D.on)return;const bb=DATA.bbox;
-      V3D.marks=HOUSEHOLD.map(s=>{const el=document.createElement("div"),sh=document.createElement("i"),lb=document.createElement("span");el.className="v3d-mk";sh.className="v3d-m";el.dataset.st=sh.dataset.st=s.status||"ok";
+      V3D.marks=HOUSEHOLD.map(s=>{const el=document.createElement("div"),sh=document.createElement("i"),lb=document.createElement("span");el.className="v3d-mk";sh.className="v3d-m";sh.innerHTML=V3D_SHAPE;el.dataset.st=sh.dataset.st=s.status||"ok";
         lb.textContent=VIEW!=="public"?s.id:(s.short||(s.bld?s.bld:(s.hn?s.hn+" ":"")+(s.street||"").replace(" Street","").replace(" Road","").replace(" Avenue","")));el.append(sh,lb);
-        return new lib.Marker({element:el,anchor:"left",offset:[-10,0]}).setLngLat([bb[0]+s.x/W*(bb[2]-bb[0]),bb[3]-s.y/H*(bb[3]-bb[1])]).addTo(m);});v3dPaint();});
+        el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label",(s.name||s.id)+": sensor details");
+        const pick=kb=>{if(SCARD.s===s){selectSensor(null);sCardClose(kb);}else{selectSensor(s);sCardOpen(s,kb);}};
+        el.addEventListener("click",e=>{e.stopPropagation();pick(false);});el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(true);}});
+        return new lib.Marker({element:el,anchor:"left",offset:[-16,0]}).setLngLat([bb[0]+s.x/W*(bb[2]-bb[0]),bb[3]-s.y/H*(bb[3]-bb[1])]).addTo(m);});v3dPaint();});
     v3dPaint();
   }else{
-    V3D.marks.forEach(k=>k.remove());V3D.marks=[];clearTimeout(V3D.t);
-    clearInterval(V3D.rip);
-    try{if(m.getLayer("bw-water"))m.removeLayer("bw-water");if(m.getSource("bw-water"))m.removeSource("bw-water");if(m.getLayer("bw-3d"))m.removeLayer("bw-3d");if(m.getLayer("bw-flood"))m.removeLayer("bw-flood");if(m.getSource("bw-flood"))m.removeSource("bw-flood");}catch(e){}
-    V3D_H.forEach(h=>{if(m[h])m[h].disable();});m.stop();m.setPadding({left:0,right:0,top:0,bottom:0});m.jumpTo({pitch:0,bearing:0});
-    applyView();drawMap();drawOverlayCanvas();
+    // back to the flat map (Gregor, 2026-12-02: it was abrupt): the camera eases flat onto the flat map's own view
+    // (300 ms), the flat map's canvases fade in over the 3D one (200 ms), then the 3D layers and markers go
+    V3D_H.forEach(h=>{if(m[h])m[h].disable();});m.stop();clearTimeout(V3D.t);
+    const wrap=$("map-wrap");
+    if(reducedMotion||!glOn()||!view.w){v3dTeardown();m.setPadding({left:0,right:0,top:0,bottom:0});m.jumpTo({pitch:0,bearing:0});applyView();drawMap();drawOverlayCanvas();return;}
+    V3D.back=true;applyView();
+    m.easeTo({...siteGLCam(),pitch:0,bearing:0,padding:{left:0,right:0,top:0,bottom:0},duration:300,easing:t=>1-Math.pow(1-t,3)});
+    V3D.bt=setTimeout(()=>{
+      drawMap();drawOverlayCanvas();wrap.classList.add("v3d-in");wrap.classList.remove("v3d");
+      V3D.bt=setTimeout(()=>{v3dTeardown();V3D.back=false;wrap.classList.remove("v3d-in");applyView();drawMap();drawOverlayCanvas();},200);
+    },320);
   }
+}
+function v3dTeardown(){
+  const m=SITEGL.map;clearTimeout(V3D.bt);V3D.back=false;
+  V3D.marks.forEach(k=>k.remove());V3D.marks=[];clearTimeout(V3D.t);
+  try{if(m.getLayer("bw-water"))m.removeLayer("bw-water");if(m.getSource("bw-water"))m.removeSource("bw-water");if(m.getLayer("bw-3d"))m.removeLayer("bw-3d");if(m.getLayer("bw-flood"))m.removeLayer("bw-flood");if(m.getSource("bw-flood"))m.removeSource("bw-flood");}catch(e){}
+  const wrap=$("map-wrap");wrap.classList.remove("v3d","v3d-in");
 }
 const v3dNeedle=()=>{if(SITEGL.map)$("v3d-needle").setAttribute("transform",`rotate(${(-SITEGL.map.getBearing()).toFixed(1)} 12 12)`);};
 const v3dTurn=d=>{const m=SITEGL.map;if(!V3D.on||!m)return;m.easeTo({bearing:d===0?0:m.getBearing()+d,duration:reducedMotion?0:300});};
@@ -3113,11 +3462,12 @@ document.getElementById("v3d-btn").addEventListener("click",()=>v3dSet(!V3D.on))
 function mapGrey(m){
   let st;try{st=m.getStyle();}catch(e){return;}if(!st||!st.layers)return;
   const T=curTheme()==="dark"
-    ?{water:"#15273A",river:"#2B5878",land:"#1A2028",built:"#1F252D",bld:"#2A313A",bldLine:"#414A57",road:"#39414C",casing:"#12161B",major:"#514A38",majorCasing:"#12161B",label:"#B9C1CC",halo:"#12161B"}
-    :{water:"#CFE3F2",river:"#9CC3E0",land:"#F6F4F0",built:"#F1EEE9",bld:"#EBE7E0",bldLine:"#D3CCC0",road:"#FFFFFF",casing:"#DAD5CC",major:"#FBEFC9",majorCasing:"#DCC88C",label:"#45505F",halo:"#FFFFFF"};
+    ?{water:"#15273A",river:"#4A86B4",land:"#1A2028",built:"#1F252D",bld:"#1E252E",bldLine:"#2C3440",road:"#39414C",casing:"#12161B",major:"#514A38",majorCasing:"#12161B",label:"#AEB7C3",labelStrong:"#E4E9EF",halo:"#12161B"}
+    :{water:"#CFE3F2",river:"#6FA8D6",land:"#F6F4F0",built:"#F1EEE9",bld:"#EFECE6",bldLine:"#DDD6CB",road:"#FFFFFF",casing:"#DAD5CC",major:"#FBEFC9",majorCasing:"#DCC88C",label:"#5B6573",labelStrong:"#243040",halo:"#FFFFFF"};
   const set=(id,k,v)=>{try{if(JSON.stringify(m.getPaintProperty(id,k))!==JSON.stringify(v))m.setPaintProperty(id,k,v);}catch(e){}};
   for(const l of st.layers){const id=l.id;if(id.startsWith("bw-"))continue;
-    if(id==="water")set(id,"background-color",T.water);
+    if(id==="water")set(id,l.type==="background"?"background-color":"fill-color",T.water);
+    else if(id==="residential"||id==="park")set(id,"fill-color",T.built);   // the world style (UC Berkeley)
     else if(id==="land")set(id,"fill-color",T.land);
     else if(id==="builtup")set(id,"fill-color",T.built);
     else if(id==="coast"||id==="river"||id.startsWith("waterway"))set(id,"line-color",T.river);
@@ -3126,8 +3476,54 @@ function mapGrey(m){
     else if(/^road-major/.test(id))set(id,"line-color",T.major);
     else if(/^road-.*casing/.test(id))set(id,"line-color",T.casing);
     else if(/^road-(minor|mid)/.test(id))set(id,"line-color",T.road);
-    else if(l.type==="symbol"){set(id,"text-color",T.label);set(id,"text-halo-color",T.halo);}
+    else if(l.type==="symbol"){set(id,"text-color",/^road-label/.test(id)?T.labelStrong:T.label);set(id,"text-halo-color",T.halo);}
   }
+  mapLook(m);
+}
+/* ---------- map look (Gregor, 2026-12-02: the map "looks pretty dull", without going ultra detailed or colourful).
+   On top of mapGrey's colours: quieter buildings; main roads wider than side streets, with darker, larger names;
+   creeks drawn stronger and named; barangay names; and the civic places people look for in a flood (schools,
+   hospitals, barangay and town halls, police, fire stations) from OpenStreetMap via OpenFreeMap, as small grey dots
+   from zoom 16. A soft terrain relief was tried and left out: it distracted. Colour stays for meaning. */
+var MAPLOOK={key:""};
+const ROAD_W={minor:[12,0.4,15,1.8,18,7],"minor-casing":[12,1.2,15,3,18,8.6],mid:[9,0.8,14,3.2,18,15],"mid-casing":[9,1.8,14,5,18,17.5],
+  major:[4,0.8,14,4.6,18,20],"major-casing":[4,2,14,7,18,23]};
+function mapLook(m){
+  if(!m||m!==SITEGL.map||!DATA)return;
+  let st;try{st=m.getStyle();}catch(e){return;}if(!st||!st.layers)return;
+  const dark=curTheme()==="dark",key=[dark,SITE].join("|");
+  const put=(kind,id,k,v)=>{let cur;try{cur=kind==="p"?m.getPaintProperty(id,k):m.getLayoutProperty(id,k);}catch(e){return;}
+    if(JSON.stringify(cur)!==JSON.stringify(v))try{kind==="p"?m.setPaintProperty(id,k,v):m.setLayoutProperty(id,k,v);}catch(e){}};
+  for(const l of st.layers){
+    const r=/^road-(minor|mid|major)(-casing)?(?:-site-|$)/.exec(l.id);
+    if(r)put("p",l.id,"line-width",["interpolate",["exponential",1.5],["zoom"],...ROAD_W[r[1]+(r[2]||"")]]);
+    else if(/^road-label/.test(l.id)){put("l",l.id,"text-size",["match",["get","class"],["motorway","trunk","primary","major","secondary","tertiary","mid"],13.5,11.5]);put("p",l.id,"text-halo-width",2);}
+    else if(/^waterway/.test(l.id))put("p",l.id,"line-width",["interpolate",["exponential",1.5],["zoom"],12,1.6,18,8]);
+  }
+  if(key===MAPLOOK.key&&m.getLayer("bw-look-brgy"))return;
+  MAPLOOK.key=key;
+  for(const id of ["bw-look-poi-label","bw-look-poi","bw-look-brgy","bw-look-creek"])if(m.getLayer(id))m.removeLayer(id);
+  if(m.getSource("bw-look-brgy-src"))m.removeSource("bw-look-brgy-src");
+  const b=DATA.bbox,ink2=dark?"#A9B4C2":"#5B6573",halo=dark?"#1A2028":"#F6F4F0",sym=st.layers.find(l=>l.type==="symbol");
+  if(m.getSource("site-"+SITE))m.addLayer({id:"bw-look-creek",type:"symbol",source:"site-"+SITE,"source-layer":"waterways",minzoom:14,filter:["has","name"],
+    layout:{"symbol-placement":"line","text-field":["get","name"],"text-font":["Atkinson Hyperlegible Next Regular"],"text-size":12,"text-letter-spacing":0.04,"symbol-spacing":420},
+    paint:{"text-color":dark?"#8CC3EA":"#2C6A9C","text-halo-color":halo,"text-halo-width":2}},sym&&sym.id);
+  const br=(DATA.places||[]).filter(p=>p.kind==="barangay"&&p.lon>=b[0]&&p.lon<=b[2]&&p.lat>=b[1]&&p.lat<=b[3]);
+  m.addSource("bw-look-brgy-src",{type:"geojson",data:{type:"FeatureCollection",features:br.map(p=>({type:"Feature",properties:{name:p.name},geometry:{type:"Point",coordinates:[p.lon,p.lat]}}))}});
+  m.addLayer({id:"bw-look-brgy",type:"symbol",source:"bw-look-brgy-src",minzoom:13,
+    layout:{"text-field":["get","name"],"text-font":["Atkinson Hyperlegible Next Medium"],"text-size":11,"text-transform":"uppercase","text-letter-spacing":0.16,"text-max-width":8},
+    paint:{"text-color":dark?"#7F8A99":"#8A919B","text-halo-color":halo,"text-halo-width":2}});
+  // civic places: from the world style's own source on UC Berkeley, else OpenFreeMap's; skipped under automation,
+  // where the test server can't reach OpenFreeMap
+  if(navigator.webdriver)return;
+  const src=m.getSource("openmaptiles")?"openmaptiles":"bw-omt";
+  if(!m.getSource(src))m.addSource(src,{type:"vector",url:"https://tiles.openfreemap.org/planet"});
+  const civic=["any",["match",["get","class"],["school","college","town_hall","police","fire_station"],true,false],["==",["get","subclass"],"hospital"]];   // hospitals, not every clinic or lab
+  m.addLayer({id:"bw-look-poi",type:"circle",source:src,"source-layer":"poi",minzoom:16,filter:civic,
+    paint:{"circle-radius":4,"circle-color":ink2,"circle-stroke-color":halo,"circle-stroke-width":1.5}});
+  m.addLayer({id:"bw-look-poi-label",type:"symbol",source:src,"source-layer":"poi",minzoom:16,filter:civic,
+    layout:{"text-field":["get","name"],"text-font":["Atkinson Hyperlegible Next Regular"],"text-size":11.5,"text-anchor":"left","text-offset":[0.7,0],"text-max-width":10,"text-optional":true},
+    paint:{"text-color":ink2,"text-halo-color":halo,"text-halo-width":2}});
 }
 function siteGLStart(){
   if(SITEGL.state!=="none")return;
@@ -3324,7 +3720,17 @@ const mapDrawn={flood:false,statusMarkers:0,placeMarker:false};
  window.bwSheet=setSheet;}
 // the simple view's "Map layers" switches
 const LAY={flood:true,sensors:true,noah:false};
-document.getElementById("lay-btn").addEventListener("click",e=>{const c=document.getElementById("p-layers").classList.toggle("closed");e.currentTarget.setAttribute("aria-expanded",c?"false":"true");});
+// Map layers opens from its round button and closes back to it: the panel shrinks and fades towards the button
+// (150 ms, ease-in), then the button fades in. The heading row with its × closes it, and so does Escape.
+{const f=document.getElementById("p-layers"),b=document.getElementById("lay-btn");let tm=0;
+ const set=o=>{clearTimeout(tm);b.setAttribute("aria-expanded",o?"true":"false");
+   if(o){f.classList.remove("closed","closing","back");return;}
+   if(f.classList.contains("closed"))return;
+   const done=()=>{f.classList.remove("closing");f.classList.add("closed","back");};
+   if(reducedMotion)return done();
+   f.classList.add("closing");tm=setTimeout(done,150);};
+ b.addEventListener("click",()=>set(f.classList.contains("closed")||f.classList.contains("closing")));
+ f.addEventListener("keydown",e=>{if(e.key==="Escape"&&!f.classList.contains("closed")){e.stopPropagation();set(false);b.focus();}});}
 for(const k of ["flood","sensors","noah"])document.getElementById("lay-"+k).addEventListener("change",e=>{LAY[k]=e.target.checked;
   if(k==="noah"){const b=document.querySelector('.noah-chips [data-noah="'+(LAY.noah?"100":"off")+'"]');if(b)b.click();}
   drawMap();drawOverlayCanvas();});
@@ -3356,6 +3762,7 @@ function drawOverlayCanvas(){
   const fade=siteFade();if(fade<=0){mapDrawn.statusMarkers=0;return;}
   ctx.globalAlpha=fade;                          // the sensors fade in as you zoom to the campus
   drawOverlayInner(ctx);ctx.globalAlpha=1;
+  if(SCARD&&SCARD.s&&!(window.V3D&&V3D.on))sCardPlace();
 }
 function drawOverlayInner(ctx){
   const wx=x=>view.ox+x*view.sc, wy=y=>view.oy+y*view.sc;
@@ -3497,7 +3904,7 @@ function endPtr(e){
     const x=(e.clientX-r.left-view.ox)/view.sc, y=(e.clientY-r.top-view.oy)/view.sc;
     let hit=null;
     for(const s of HOUSEHOLD)if(Math.hypot(s.x-x,s.y-y)<20/view.sc*Math.min(view.sc,1.4))hit=s;
-    selectSensor(hit);if(hit&&typeof dismissCoach==="function")dismissCoach();
+    if(hit&&SCARD.s===hit){selectSensor(null);sCardClose();}else{selectSensor(hit);sCardOpen(hit);}if(hit&&typeof dismissCoach==="function")dismissCoach();
   }
 }
 ovCv.addEventListener("pointerup",endPtr);
@@ -3561,7 +3968,57 @@ function buildCards(){
     grid.appendChild(c);hh.el=c;
   }
 }
+/* ---------- sensor card (Gregor, 2026-12-02): click a sensor on the map, flat or 3D, to see what it is, where, who
+   looks after it and how its battery and signal are doing. Beside the sensor on wide screens, under the bar on phones;
+   it follows the map as it moves and its readings follow the clock. */
+var SCARD={s:null,t:0,html:""};
+function sCardOpen(s,kb){
+  const c=$("s-card");if(!c)return;if(!s){sCardClose();return;}
+  SCARD.s=s;clearTimeout(SCARD.t);c.classList.remove("closing");c.hidden=false;SCARD.html="";
+  sCardFill();if(kb)$("s-card-x").focus({preventScroll:true});
+}
+function sCardClose(back){
+  const c=$("s-card");if(!c||!SCARD||!SCARD.s)return;
+  const s=SCARD.s;SCARD.s=null;
+  if(back||c.contains(document.activeElement)){const k=HOUSEHOLD.indexOf(s),mk=window.V3D&&V3D.on&&V3D.marks[k];try{(mk?mk.getElement():ovCv).focus({preventScroll:true});}catch(e){}}
+  if(reducedMotion){c.hidden=true;return;}
+  c.classList.add("closing");SCARD.t=setTimeout(()=>{c.hidden=true;c.classList.remove("closing");},150);
+}
+function sCardFill(){
+  const s=SCARD&&SCARD.s;if(!s)return;
+  if(ROUTE!=="site"||liveSimple()||!HOUSEHOLD.includes(s)||(VIEW==="public"&&!LAY.sensors)){sCardClose();return;}
+  const r=SyntheticSensorAPI.latest(s.id,tMin),bv=r.battery_v,dbm=r.rssi_dbm,rate=r.rate_cm_per_hr;
+  const addr=s.bld||((s.hn?s.hn+" ":"")+s.street),deg=(v,p,n)=>Math.abs(v).toFixed(5)+"° "+(v>=0?p:n),sh=t=>t.replace(" Street"," St").replace(" Road"," Rd").replace(" Avenue"," Ave");
+  const rows=[["Sensor",esc(s.id+" · "+(s.bld?"on a post":"on a gate post"))],
+    ["Water now",esc(r.water_depth_cm+" cm · "+(rate>0?"rising "+rate+" cm/h":rate<0?"falling "+(-rate)+" cm/h":"steady"))],
+    ["Location",(s.near?esc("Near "+sh(s.near)):"")+(s.lat!=null&&s.lon!=null?`<span class="s-card-sub">${esc(deg(s.lat,"N","S")+", "+deg(s.lon,"E","W"))}</span>`:"")],
+    ["Ground",esc(s.gElev.toFixed(1)+" m above sea level")],
+    ["Caretaker",esc(s.bld?(SITE_CFG&&SITE_CFG.name?SITE_CFG.name+" campus team":"The campus team"):"Household at "+sh(addr))],
+    ["Battery",esc((bv>=3.6?"Good":bv>=3.4?"Low":"Replace soon")+" · "+bv.toFixed(2)+" V")],
+    ["Signal",esc((dbm>-90?"Strong":dbm>-110?"Fair":"Weak")+" · "+String(dbm).replace("-","−")+" dBm (LoRaWAN)")],
+    ["Updated",esc(clockStr(tMin))]];
+  const html=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join("");
+  if(html!==SCARD.html){SCARD.html=html;$("s-card-dl").innerHTML=html;}
+  $("s-card-shape").className="shape "+s.status;$("s-card-st").textContent=STATUS_LABEL[s.status];$("s-card-h").textContent=addr;
+  sCardPlace();
+}
+function sCardPlace(){
+  const c=$("s-card"),s=SCARD&&SCARD.s;if(!c||!s||c.hidden)return;
+  const wr=$("map-wrap").getBoundingClientRect();let x,y;
+  if(window.V3D&&V3D.on&&SITEGL.map){const bb=DATA.bbox,m=SITEGL.map,p=m.project([bb[0]+s.x/W*(bb[2]-bb[0]),bb[3]-s.y/H*(bb[3]-bb[1])]),gr=m.getContainer().getBoundingClientRect();x=p.x+gr.left-wr.left;y=p.y+gr.top-wr.top;}
+  else{const r=ovCv.getBoundingClientRect();x=view.ox+s.x*view.sc+r.left-wr.left;y=view.oy+s.y*view.sc+r.top-wr.top;}
+  const I=viewInset(),w=c.offsetWidth,h=c.offsetHeight,g=8,lo=I.l+g,hi=wr.width-I.r-g,top=Math.max(I.t,g),bot=wr.height-Math.max(I.b,g);
+  let L,T;
+  if(wr.width<600){c.style.maxWidth=Math.max(240,wr.width-I.r-2*g)+"px";L=g;T=top;}
+  else{c.style.maxWidth="";L=x+30;if(L+w>hi)L=x-30-w;L=Math.max(lo,Math.min(L,hi-w));T=Math.max(top,Math.min(y-h/2,bot-h));}
+  c.style.left=Math.round(L)+"px";c.style.top=Math.round(T)+"px";c.style.transformOrigin=Math.round(x-L)+"px "+Math.round(y-T)+"px";
+}
+document.getElementById("s-card-x").addEventListener("click",()=>{selectSensor(null);sCardClose(true);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&SCARD.s){sCardClose(true);}});
+addEventListener("hashchange",()=>setTimeout(()=>{if(SCARD.s&&ROUTE!=="site")sCardClose();},0));
+addEventListener("resize",()=>sCardPlace());
 function selectSensor(s){
+  if(SCARD&&SCARD.s&&SCARD.s!==s)sCardClose();
   selected=s;
   renderFlood();drawMap();refreshCards();
   if(VIEW==="public")renderPublic();
@@ -3593,6 +4050,7 @@ function refreshCards(){
   document.getElementById("f-nh").textContent=f.noahCls;
   drawSpark(f);
   document.getElementById("api-dev").textContent=f.id;
+  sCardFill();
 }
 function drawSpark(s){
   const c=document.getElementById("f-spark"),ctx=c.getContext("2d");
@@ -3722,7 +4180,7 @@ c.addEventListener("keydown",e=>{
 
 /* ---------- controls ---------- */
 const playBtn=document.getElementById("play"), pPlayBtn=document.getElementById("p-play");
-function setPlay(p){playing=p;playBtn.textContent=pPlayBtn.textContent=p?"❚❚":"▶";playBtn.setAttribute("aria-label",p?"Pause simulation":"Play simulation");
+function setPlay(p){playing=p;playBtn.innerHTML=pPlayBtn.innerHTML=ua(p?"pause":"play");playBtn.setAttribute("aria-label",p?"Pause simulation":"Play simulation");
   pTlLabels();}
 function pTlLabels(){try{pPlayBtn.setAttribute("aria-label",playing?NL().simPause:NL().simPlay);pScrub.setAttribute("aria-label",NL().simTimeline);}catch(e){}}   // the language helpers load later in the page
 playBtn.addEventListener("click",()=>setPlay(!playing));
@@ -3826,6 +4284,11 @@ function loop(now){
 }
 
 /* ---------- theme ---------- */
+// Icons from useAnimations (useanimations.com, MIT, Feather geometry), Gregor's choice 2026-12-02: drawn as plain SVG,
+// with each icon's motion redone in CSS (search "useAnimations icons" in the style sheet) instead of their Lottie player.
+function ua(n){const P={sun:'<circle cx="12" cy="12" r="5"/><path class="ua-rays" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>',
+  moon:'<path class="ua-crescent" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',play:'<path d="M5 3l14 9-14 9z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'};
+  return `<svg class="ua ua-${n}" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;}
 const themeBtn=document.getElementById("theme-toggle");
 function setTheme(t,render){
   document.documentElement.dataset.theme=t;
@@ -3833,10 +4296,10 @@ function setTheme(t,render){
   if(render)bwThemeChanged(t);        // not on the boot call: the map code below hasn't run yet (NATGL would be in its TDZ)
   STATUS_COL=t==="dark"?STATUS_COL_DARK:STATUS_COL_LIGHT;
   try{localStorage.setItem("bw-theme",t);}catch(e){}
-  themeBtn.textContent=t==="dark"?"☀":"☾";
+  themeBtn.innerHTML=ua(t==="dark"?"sun":"moon");
   themeBtn.setAttribute("aria-label",t==="dark"?"Switch to light theme":"Switch to dark theme");
   themeBtn.setAttribute("aria-pressed",t==="dark"?"true":"false");
-  for(const pt of [document.getElementById("p-theme"),document.getElementById("nat-theme"),document.getElementById("ab-theme"),document.getElementById("hm-theme"),document.getElementById("ax-theme"),document.getElementById("hi-theme")])if(pt){pt.textContent=t==="dark"?"☀":"☾";pt.setAttribute("aria-label",t==="dark"?"Switch to light theme":"Switch to dark theme");}
+  for(const pt of [document.getElementById("p-theme"),document.getElementById("nat-theme"),document.getElementById("ab-theme"),document.getElementById("hm-theme"),document.getElementById("ax-theme"),document.getElementById("hi-theme")])if(pt){pt.innerHTML=ua(t==="dark"?"sun":"moon");pt.setAttribute("aria-label",t==="dark"?"Switch to light theme":"Switch to dark theme");}
   if(render&&siteBooted){renderBase();renderNoah();renderFlood();drawMap();}   // on the national map no site is drawn yet
 }
 let savedTheme=null;try{savedTheme=localStorage.getItem("bw-theme");}catch(e){}
@@ -4276,10 +4739,16 @@ function openWhere(){
   const set=(act,txt)=>{const b=w.querySelector(`[data-act="${act}"]`);b.textContent=txt;return b;};
   set("loc",L.useLoc);set("sensor",L.pickSensor);set("skip",L.skip);
   set("brgy",L.pickBrgy).hidden=!placesForSite().some(p=>p.kind==="barangay");
+  clearTimeout(w._t);w.classList.remove("closing");
   $("p-where-list").hidden=true;w.hidden=false;
   w.querySelector('button:not([hidden])').focus();
 }
-function closeWhere(){$("p-where").hidden=true;try{localStorage.setItem(siteKey("bw-asked"),"1");}catch(e){}}
+// closing sinks and fades the sheet (Gregor, 2026-12-02: Skip hid it abruptly); at once under reduced motion and
+// under automation, so the tests still see it hidden straight away
+function closeWhere(){const w=$("p-where");try{localStorage.setItem(siteKey("bw-asked"),"1");}catch(e){}
+  if(w.hidden)return;clearTimeout(w._t);
+  if(reducedMotion||navigator.webdriver){w.hidden=true;w.classList.remove("closing");return;}
+  w.classList.add("closing");w._t=setTimeout(()=>{w.hidden=true;w.classList.remove("closing");},150);}
 $("p-where").addEventListener("keydown",e=>{
   if(e.key!=="Escape")return;
   e.preventDefault();closeWhere();renderPublic();
@@ -4659,15 +5128,15 @@ function peopleSVG(ink){
     ${personBody(ink,"")}
     <path d="M82 58 L81 64 Q86 68 91 64 L90 58"/>
     <ellipse cx="86" cy="48" rx="11.5" ry="13"/>
-    <path d="M74.9 42 L74.9 50 L77 50 L77.2 42 Z M97.1 42 L97.1 50 L95 50 L94.8 42 Z" fill="${ink}" fill-opacity="0.45" stroke="none"/>
-    <path d="M73.4 42.6 Q72 30.6 86 30.2 Q100 30.6 98.6 42.6 Q96.6 43 95.2 40.6 Q92 37.4 89 41.4 Q87.4 37.6 81 38.2 Q77.6 38.8 77 42 Q75.2 43.4 73.4 42.6 Z" fill="${ink}"/>
+    <path d="M74.6 44 Q72.6 31.4 86 30.4 Q99.6 31.2 97.7 43.6 Q96.8 40.2 94.4 39.2 Q88.6 38.2 82.6 38.9 Q80.2 37.9 79 36.4 Q77.8 39.4 76.4 40.6 Q75.3 42 74.6 44 Z" fill="${ink}"/>
+    <path d="M79.4 36 Q81.6 33.2 86.4 32.2" fill="none" stroke="var(--panel-2)" stroke-width="1.1"/>
     <g transform="translate(150 232) scale(0.72) translate(-86 -232)">
     ${nss(personBody(ink,' fill="#E7B800"'))}
     </g>
     <path d="M147 107 L146.5 111 Q150 114 153.5 111 L153 107"/>
     <ellipse cx="150" cy="98" rx="11" ry="12"/>
-    <path d="M139.4 93 L139.4 100 L141.3 100 L141.5 93 Z M160.6 93 L160.6 100 L158.7 100 L158.5 93 Z" fill="${ink}" fill-opacity="0.45" stroke="none"/>
-    <path d="M138 93.4 Q136.8 82.2 150 81.8 Q163.2 82.2 162 93.4 Q160.2 93.8 158.8 91.6 Q155.8 88.6 153 92.4 Q151.4 88.8 145.4 89.4 Q142.2 90 141.6 93 Q139.8 94.2 138 93.4 Z" fill="${ink}"/>`;
+    <path d="M139.3 96 Q137.4 82.4 150 81.8 Q162.6 82.4 160.7 95.6 Q160 91.6 158 90 Q152.6 93.2 145.8 91.8 Q142.8 91.2 141.5 92.6 Q140.2 94 139.3 96 Z" fill="${ink}"/>
+    <path d="M146 88.4 Q151.6 89.6 156.4 87" fill="none" stroke="var(--panel-2)" stroke-width="1.1"/>`;
 }
 // Sedan, front view, at the size of the Toyota Vios, the best-selling sedan in the Philippines in 2025: 1,730 mm wide,
 // 1,475 mm tall, 133 mm ground clearance, 185/60 R15 tires (603 mm across, so their tops are at 60 cm). A generic
@@ -4764,13 +5233,55 @@ function figureSVG(){
       <text x="${FIG.rulerX-8}" y="${cmY(160)-2}" text-anchor="end" font-size="11" font-weight="700" fill="${ink}">cm</text>
       <text class="ft" x="${FIG.rulerX+8}" y="${cmY(160)-2}" font-size="11" font-weight="700" fill="${ink}">ft</text>
     </g>
-    <defs><filter id="fig-water-sh" x="-5%" y="-400%" width="110%" height="900%"><feGaussianBlur stdDeviation="1.6"/></filter><clipPath id="fig-water-clip"><rect x="4" y="0" width="${FIG.rulerX-7}" height="${FIG.groundY}"/></clipPath></defs>
+    <defs><filter id="fig-water-sh" x="-5%" y="-400%" width="110%" height="900%"><feGaussianBlur stdDeviation="1.6"/></filter><clipPath id="fig-water-clip"><rect id="fig-clip-r" x="4" y="0" width="${FIG.rulerX-7}" height="${FIG.groundY}"/></clipPath></defs>
     <g id="fig-water" clip-path="url(#fig-water-clip)">
       <g transform="translate(0 -1.5)" filter="url(#fig-water-sh)"><path id="fig-wave-shadow" fill="none" stroke="#0F1B2D" stroke-opacity="0.3" stroke-width="3" d=""/></g>
       <path id="fig-wave" fill="${water}" fill-opacity="0.5" d=""/>
     </g>
-    <line x1="4" x2="${FIG.rulerX}" y1="${FIG.groundY}" y2="${FIG.groundY}" stroke="${ink}" stroke-width="1.6"/>
+    <line id="fig-ground" x1="4" x2="${FIG.rulerX}" y1="${FIG.groundY}" y2="${FIG.groundY}" stroke="${ink}" stroke-width="1.6"/>
   </svg>`;
+}
+/* ---------- depth figure, two sizes (Gregor, 2026-12-02: "feeling a little cramped"). In the simple map view the
+   panel shows the two people only, with the ruler moved beside them, so the labels read at full size. "Compare with a
+   motorcycle and car" (or a click on the figure) moves the same live drawing into a wider glass panel beside the map,
+   with the vehicles back. Moving it, not copying it, keeps one set of ids and the moving wave. */
+var FB={open:false,t:0,opener:null};
+const FIG_RULER_C=236;   // the ruler's x in the compact figure
+function figMode(){
+  const svg=document.querySelector("#p-figure svg, #fig-big svg");if(!svg)return;
+  const compact=!FB.open&&fullMap(),rx=compact?FIG_RULER_C:FIG.rulerX;
+  svg.classList.toggle("fig-compact",compact);
+  const ru=document.getElementById("fig-ruler");if(compact)ru.setAttribute("transform",`translate(${FIG_RULER_C-FIG.rulerX} 0)`);else ru.removeAttribute("transform");
+  document.getElementById("fig-clip-r").setAttribute("width",rx-7);document.getElementById("fig-ground").setAttribute("x2",rx);
+  // the body-part words sit left of the adult; long ones (Ilocano "kagudua ti tumeng") widen the view to the left
+  let x0=-46;try{const bb=document.getElementById("fig-ticks").getBBox();if(bb.width>0)x0=Math.min(x0,Math.floor(bb.x)-4);}catch(e){}
+  const right=compact?FIG_RULER_C+48:FIG.rulerX+44;
+  svg.setAttribute("viewBox",`${x0} 0 ${right-x0} 250`);
+  if(FB.open){const c=document.getElementById("fig-big-cap");if(c)c.innerHTML=$("p-fig-cap").innerHTML;}
+}
+function figBigPlace(){
+  const b=document.getElementById("fig-big");if(!b||b.hidden)return;
+  const pr=$("p-panel").getBoundingClientRect(),br=$("p-bar").getBoundingClientRect(),g=8;
+  if(innerWidth<900){b.style.left=g+"px";b.style.width=(innerWidth-2*g)+"px";b.style.top=Math.round(br.bottom+g)+"px";b.style.transformOrigin="50% 100%";}
+  else{const L=pr.right+12;b.style.left=Math.round(L)+"px";b.style.width=Math.round(Math.max(320,Math.min(860,innerWidth-L-76)))+"px";b.style.top=Math.round(Math.max(pr.top,br.bottom+g))+"px";b.style.transformOrigin="0 30%";}
+}
+function figOpen(){
+  const ph=$("p-figure"),svg=ph.querySelector("svg"),b=document.getElementById("fig-big");if(!svg||!b||FB.open||!fullMap())return;
+  FB.open=true;FB.opener=document.activeElement;clearTimeout(FB.t);
+  ph.style.minHeight=ph.offsetHeight+"px";ph.classList.add("moved");
+  document.getElementById("fig-big-h").textContent=T().figTitle;
+  document.getElementById("fig-big-body").appendChild(svg);
+  b.classList.remove("closing");b.hidden=false;figMode();figBigPlace();
+  $("fig-open").setAttribute("aria-expanded","true");
+  document.getElementById("fig-big-x").focus({preventScroll:true});
+}
+function figClose(){
+  const b=document.getElementById("fig-big");if(!FB.open||!b)return;
+  FB.open=false;$("fig-open").setAttribute("aria-expanded","false");
+  if(b.contains(document.activeElement)){const o=FB.opener&&document.contains(FB.opener)?FB.opener:$("fig-open");try{o.focus({preventScroll:true});}catch(e){}}
+  const back=()=>{const svg=b.querySelector("svg"),ph=$("p-figure");if(svg)ph.appendChild(svg);ph.style.minHeight="";ph.classList.remove("moved");b.hidden=true;b.classList.remove("closing");figMode();};
+  if(reducedMotion){back();return;}
+  b.classList.add("closing");FB.t=setTimeout(back,150);
 }
 function renderFigure(s){
   const L=T(),t=tierOf(s.depth),cm=Math.round(s.depth*100);
@@ -4802,11 +5313,12 @@ function renderFigure(s){
   const bikeLine=cm>=5?`${esc(L.bike)}: ${esc(L.bikeAt[bikePart(s.depth)])} · ${esc(L.bikePass[bikeIdx(s.depth)])}`:"";
   const carLine=cm>=5?`${esc(L.car)}: ${esc(L.carAt[carPart(s.depth)])} · ${esc(L.carPass?L.carPass[passIdx(s.depth)]:L.pass[passIdx(s.depth)])}`:"";
   $("fig-car-w").textContent=L.car;$("fig-bike-w").textContent=L.bike;
-  {const tone=(i,n)=>i<=0?"ok":i>=n?"alert":"warn",ic={walk:'<circle cx="13" cy="4.5" r="2"/><path d="M12 8l-3 4 3 2v6M12 8l3 3 3 1M9 20l2-4"/>',bike:'<circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l4-6h5l4 6M14 7h3l1.5 3.5"/>',car:'<path d="M3 16v-3l2-5h14l2 5v3zM5 16v2M19 16v2M3.5 12.5h17"/>'};
+  {const tone=(i,n)=>i<=0?"ok":i>=n?"alert":"warn",ic={walk:'<circle cx="13.5" cy="4.5" r="1.9"/><path d="M12.6 8.2 11.6 13M12.6 8.2 9.2 10.2 8.2 13M12.6 8.2l2.6 2.9 2.9.5M11.6 13l-2 4-1.5 4M11.6 13l2.6 3.4.9 4.6"/>',bike:'<circle cx="5.5" cy="16.5" r="2.8"/><circle cx="18.5" cy="16.5" r="2.8"/><path d="M5.5 16.5 8 11h4.5M8.5 16.5h5l3-5.2M18.5 16.5l-3-9M13.8 7.5h3"/>',car:'<path d="M5 17H3.8a.8.8 0 0 1-.8-.8v-2.6c0-.6.4-1.1 1-1.3l2.6-.8 2.2-2.9c.4-.5 1-.8 1.6-.8h4.3c.6 0 1.1.3 1.5.7l2.6 3 1.9.5c.7.2 1.2.8 1.2 1.5v2.7a.8.8 0 0 1-.8.8H19M9 17h6M6.6 11.5h11.2M12.6 8.3v3.2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>'};
    const rows=[["walk",L.walk||"Walking",L.tier[t],tone(t,3)],["bike",L.bike,L.bikePass[bikeIdx(s.depth)],tone(bikeIdx(s.depth),3)],["car",L.car,L.carPass?L.carPass[passIdx(s.depth)]:L.pass[passIdx(s.depth)],tone(passIdx(s.depth)-1,2)]];
    $("p-pass").innerHTML=rows.map(r=>`<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[r[0]]}</svg><b>${esc(r[1])}</b><span data-tone="${r[3]}">${esc(r[2])}</span></li>`).join("");}
   $("p-fig-cap").innerHTML=`${esc(L.tier[t])} · ${fmtDepth(cm)} · ${where}<small>${[childLine,bikeLine,carLine].filter(Boolean).join(" · ")}</small>`;
   $("p-fig-h").textContent=L.figTitle;
+  figMode();
 }
 
 function renderPublic(){
@@ -4839,6 +5351,7 @@ function renderPublic(){
   const coach=$("p-coach");coach.textContent=L.mapHint;
   let seen=false;try{seen=localStorage.getItem("bw-coach")==="1";}catch(e){}
   coach.className="p-coach"+((seen||selected||myStreet)?" off":"");
+  sCardFill();
   $("p-details").textContent=L.details;$("d-simple").textContent=L.simple;
   $("p-demo").hidden=LIVE||TRY;if(!LIVE&&!TRY)$("p-demo").textContent=L.demo;   // the "Demo: … simulated" claim never appears in LIVE
   $("p-emerg").textContent=L.notEmergency;
@@ -4899,6 +5412,36 @@ function savedLang(){let v=null;try{v=localStorage.getItem(langKey())||localStor
   LANG=savedLang()||NAV_LANG;
   sel.value=LANG;
   $("p-figure").innerHTML=figureSVG();
+})();
+/* every <details>: a click that would close it first plays the contents out (see details.bw-closing in the CSS), then
+   folds it. A second click during those 150 ms keeps it open. Keyboard Enter and Space arrive here as clicks too. */
+document.addEventListener("click",e=>{
+  const sm=e.target.closest&&e.target.closest("summary"),d=sm&&sm.parentElement;
+  if(!d||d.tagName!=="DETAILS"||d.firstElementChild!==sm||!d.open||reducedMotion)return;
+  e.preventDefault();
+  if(d.classList.contains("bw-closing")){clearTimeout(d._bwT);d.classList.remove("bw-closing");return;}
+  d.classList.add("bw-closing");
+  d._bwT=setTimeout(()=>{d.classList.remove("bw-closing");d.open=false;},150);
+});
+(function initFigBig(){
+  const b=document.createElement("div");
+  b.className="fig-big";b.id="fig-big";b.hidden=true;b.setAttribute("role","dialog");b.setAttribute("aria-modal","true");b.setAttribute("aria-labelledby","fig-big-h");
+  b.innerHTML=`<div class="fig-big-head"><h2 id="fig-big-h"></h2><button type="button" class="s-card-x fig-big-x" id="fig-big-x" aria-label="Close the full figure">&times;</button></div>
+    <div class="fig-big-body" id="fig-big-body" tabindex="0" aria-label="Figure, scrolls sideways on small screens"></div><p class="f-cap fig-big-cap" id="fig-big-cap"></p>`;
+  document.body.appendChild(b);
+  document.getElementById("fig-open").addEventListener("click",figOpen);
+  document.getElementById("p-figure").addEventListener("click",()=>{if(fullMap())figOpen();});
+  document.getElementById("fig-big-x").addEventListener("click",figClose);
+  document.addEventListener("keydown",e=>{
+    if(!FB.open)return;
+    if(e.key==="Escape"){figClose();return;}
+    if(e.key==="Tab"&&b.contains(document.activeElement)){   // keep Tab inside the panel while it is open
+      const f=[document.getElementById("fig-big-x"),document.getElementById("fig-big-body")],i=f.indexOf(document.activeElement);
+      e.preventDefault();f[(i+(e.shiftKey?f.length-1:1))%f.length].focus();}
+  });
+  document.addEventListener("pointerdown",e=>{if(FB.open&&!b.contains(e.target)&&!document.getElementById("p-fig").contains(e.target))figClose();},true);
+  addEventListener("resize",figBigPlace);
+  addEventListener("hashchange",()=>setTimeout(()=>{if(FB.open&&(ROUTE!=="site"||!fullMap()))figClose();},0));
 })();
 
 /* ---------- view switching: the map canvas moves between the two layouts ---------- */
@@ -5006,18 +5549,32 @@ function syncTabs(){const cur=ROUTE==="home"||READ[ROUTE]?ROUTE:TRY?"try":(ROUTE
 document.querySelectorAll('.site-tabs [role="tab"]').forEach(b=>{
   b.addEventListener("click",()=>selectTab(b.dataset.site));
   b.addEventListener("keydown",e=>{
-    const tabs=[...b.parentElement.querySelectorAll('[role="tab"]')],i=tabs.indexOf(b);
+    const tabs=[...b.closest('.site-tabs').querySelectorAll('[role="tab"]')],i=tabs.indexOf(b);
     const j=e.key==="ArrowRight"?(i+1)%tabs.length:e.key==="ArrowLeft"?(i-1+tabs.length)%tabs.length:-1;
     if(j<0)return;e.preventDefault();tabs[j].click();tabs[j].focus();
   });
 });
-/* "Places" opens the row of demo places. On a place page the row stays open, so it doubles as the place switcher. */
+/* "Places" opens a menu of the demo places, and on a place page the button names the current one. The four place tabs
+   move into .st-menu, which floats under the button (placed when it opens, kept inside the window). A click anywhere
+   else or Escape closes it; opened from the keyboard, focus goes to the current place. */
 const ST_PLACES=["ph","tv","sjq","berkeley"],ST_WIDE=matchMedia("(min-width:700px)");
-document.querySelectorAll('.site-tabs').forEach(n=>{
+document.querySelectorAll('.site-tabs').forEach((n,k)=>{
   const t=document.createElement("button");t.type="button";t.className="st-toggle";t.textContent="Places";t.setAttribute("aria-expanded","false");
-  n.insertBefore(t,n.querySelector('[data-site="ph"]'));
-  t.addEventListener("click",()=>{const o=n.classList.toggle("st-open");t.setAttribute("aria-expanded",o?"true":"false");});
+  const m=document.createElement("div");m.className="st-menu";m.id="st-menu-"+k;m.setAttribute("role","presentation");t.setAttribute("aria-controls",m.id);
+  n.insertBefore(m,n.querySelector('[data-site="ph"]'));n.insertBefore(t,m);
+  ST_PLACES.forEach((s,i)=>{const b=n.querySelector('[data-site="'+s+'"]');if(b){b.style.setProperty("--i",i);m.appendChild(b);}});
+  const place=()=>{const r=n.getBoundingClientRect(),vw=document.documentElement.clientWidth;
+    m.style.minWidth=Math.max(216,t.offsetWidth)+"px";
+    m.style.left=Math.max(12-r.left,Math.min(t.offsetLeft,vw-12-r.left-m.offsetWidth))+"px";m.style.top=(t.offsetTop+t.offsetHeight+6)+"px";};
+  n.stSet=(o,kb)=>{if(o)place();n.classList.toggle("st-open",o);t.setAttribute("aria-expanded",o?"true":"false");
+    if(o&&kb)(m.querySelector('[aria-selected="true"]')||m.firstElementChild).focus();};
+  t.addEventListener("click",e=>n.stSet(!n.classList.contains("st-open"),e.detail===0));
+  addEventListener("resize",()=>{if(n.classList.contains("st-open"))place();});
 });
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".st-toggle");
+  document.querySelectorAll('.site-tabs.st-open').forEach(n=>{if(!t||!n.contains(t))n.stSet(false);});});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
+  document.querySelectorAll('.site-tabs.st-open').forEach(n=>{const back=n.contains(document.activeElement);n.stSet(false);if(back)n.querySelector(".st-toggle").focus();});});
 function syncPlaces(cur){document.querySelectorAll('.site-tabs').forEach(n=>{const p=ST_PLACES.includes(cur);n.classList.toggle("st-place",p);n.classList.remove("st-open");
   const tg=n.querySelector(".st-toggle"),b=p&&n.querySelector('[data-site="'+cur+'"]');tg.textContent=b?b.textContent:"Places";tg.setAttribute("aria-expanded","false");});}
 /* Strings for the national map, campus pages and loading: i18n/nat.json (English, and five languages drafted by
@@ -5548,13 +6105,91 @@ function homeEnter(sec,from){
   HOME_SEC=HOME_SECS[sec]?sec:"";
   if(HOME_SEC){const h=$(HOME_SECS[HOME_SEC]),s=h.closest(".hm-fade");if(s)s.classList.add("hm-shown");
     h.scrollIntoView({behavior:reducedMotion||from!=="home"?"auto":"smooth",block:"start"});h.focus({preventScroll:true});}
-  else window.scrollTo(0,0);
+  else{window.scrollTo(0,0);hmWave();}
   homeAnim();
+}
+// the headline rides a swell the first time the homepage opens: words are wrapped, each line (found by its top edge,
+// so it follows however the text wraps) starts 180 ms after the line above, and the plain heading comes back at the end
+function hmWave(){
+  if(hmWave.done||reducedMotion)return;hmWave.done=true;
+  const h=$("hm-h"),html=h.innerHTML,go=()=>{
+    if(ROUTE!=="home"||!h.getClientRects().length)return;
+    const wrap=n=>[...n.childNodes].forEach(c=>{if(c.nodeType===1)return wrap(c);if(c.nodeType!==3)return;
+      const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;
+        if(/^\s+$/.test(w))return f.appendChild(document.createTextNode(w));const s=document.createElement("span");s.className="hm-w";s.textContent=w;f.appendChild(s);});
+      n.replaceChild(f,c);});
+    wrap(h);let line=-1,top=null;
+    h.querySelectorAll(".hm-w").forEach(w=>{const t=w.getBoundingClientRect().top;if(top===null||Math.abs(t-top)>8){line++;top=t;}w.style.animationDelay=line*180+"ms";});
+    h.classList.add("hm-wave");setTimeout(()=>{h.classList.remove("hm-wave");h.innerHTML=html;},2*1400+line*180+100);};
+  (document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>setTimeout(go,300));
 }
 // the illustrations move while they are on screen (always on repeat, at Gregor's request), never under reduced motion
 let hmSeen=false;
 function homeAnim(){$("hm-how").classList.toggle("hm-run",ROUTE==="home"&&hmSeen&&!reducedMotion);}
 if(window.IntersectionObserver)new IntersectionObserver(es=>{hmSeen=es.some(e=>e.isIntersecting);homeAnim();}).observe($("hm-how"));else hmSeen=true;
+// The hero map floods (Gregor, 2026-12-02). shared/home/hero-flood.png is data, not a picture: per pixel, when the
+// simulated typhoon's water first reaches it (red, 1..255 across the storm's rise), how much of the pixel is wet at the
+// peak (green) and how deep (blue, cm). tools/build_hero_flood.mjs makes it with the page's own flood model, so the
+// water goes where the Teachers Village demo puts it. Each pixel fades in as the clock passes its time and deepens to
+// its peak colour; the peak holds, the water fades, and it starts again while the hero is on screen. The sensors are
+// drawn live over the ones in the photo: a green ring while dry, an amber triangle from 5 cm, an orange square from
+// 33 cm (statusOf), each sending a ring while it measures water. Under reduced motion the peak is drawn once, still.
+// The loop (Gregor, 2026-12-02): the map zooms into one sensor, 43 Mayaman (the card quotes its peak), the water
+// spreads around it, holds, the map zooms back out to show the whole storm at its peak, fades and starts again.
+{const cv=$("hm-flood"),host=cv.parentElement,img=host.querySelector("img"),ZIN=1400,RISE=5200,HOLD=1400,ZOUT=1400,VIEW=2200,OUT=300,GAP=600,END=270,
+   KZ=2.2,FOCUS=6,io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,
+   PAL={light:[[47,134,194],[0,48,160]],dark:[[63,147,191],[167,224,245]]},
+   SENS=[[599,722,17,71],[562,412,120,0],[411,479,55,0],[353,594,44,0],[380,206,66,0],[506,342,163,0],[230,247,17,77],[411,808,28,71]];   // x, y in the image; clock at 5 cm and at 33 cm: printed by the build script
+ let px=null,im=null,ctx=null,off=null,octx=null,raf=0,start=0,on=!window.IntersectionObserver,loading=null,sk=null;
+ const skin=()=>{const th=document.documentElement.dataset.theme==="dark"?"dark":"light";if(sk&&sk.th===th)return sk;
+   const st=getComputedStyle(document.documentElement),v=n=>st.getPropertyValue(n).trim();
+   return sk={th,ok:v("--ok"),warn:v("--warn"),alert:v("--alert"),ink:th==="dark"?"#F2F5F9":"#111111",fill:th==="dark"?"#17202C":"#FFFFFF",paper:th==="dark"?"#1b1b1b":"#f2eee6"};};
+ const paint=(T,k,now)=>{const d=im.data,K=skin(),[a,b]=PAL[K.th];
+   for(let n=0;n<px.length;n+=4){const o=px[n],r=px[n+1],f=(T-r)/14;
+     if(f<=0||!k){d[o+3]=0;continue;}
+     const m=Math.min(1,Math.max(0,(px[n+3]*(0.3+0.7*Math.min(1,(T-r)/(END-r)))-26)/14));
+     d[o]=a[0]+(b[0]-a[0])*m;d[o+1]=a[1]+(b[1]-a[1])*m;d[o+2]=a[2]+(b[2]-a[2])*m;d[o+3]=235*px[n+2]/255*Math.min(1,f)*k;}
+   octx.putImageData(im,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(off,0,0,cv.width,cv.height);
+   for(const [x,y,tw,ta] of SENS){const s=k&&ta&&T>=ta?"alert":k&&tw&&T>=tw?"warn":"ok";let z=1;
+     ctx.fillStyle=K.paper;ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.fill();
+     if(s!=="ok"&&now!=null){const ph=(now/1700+x*0.013)%1;z=1+0.14*Math.sin(Math.min(1,ph/0.16)*Math.PI);
+       ctx.globalAlpha=0.75*(1-ph)*k;ctx.strokeStyle=K[s];ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(x,y,13+26*ph,0,7);ctx.stroke();ctx.globalAlpha=1;}
+     z/=Math.pow(MK,0.6);ctx.save();ctx.translate(x,y);ctx.scale(z,z);ctx.lineJoin="round";ctx.beginPath();
+     if(s==="ok"){ctx.arc(0,0,9.5,0,7);ctx.fillStyle=K.fill;ctx.fill();ctx.strokeStyle=K.ok;ctx.lineWidth=5;ctx.stroke();}
+     else{if(s==="warn"){ctx.moveTo(0,-14);ctx.lineTo(13.5,10);ctx.lineTo(-13.5,10);ctx.closePath();}else ctx.rect(-11,-11,22,22);
+       ctx.fillStyle=K[s];ctx.fill();ctx.strokeStyle=K.ink;ctx.lineWidth=2.5;ctx.stroke();}
+     ctx.restore();}};
+ // zoom: z 0 (whole map) .. 1 (the focus sensor large, a little above the middle, clear of the card); the map's edges
+ // never come into the frame
+ let MK=1;
+ const zoom=z=>{const W0=host.clientWidth,H0=host.clientHeight;if(!W0)return;const c=Math.max(W0/1100,H0/900),
+     px=(W0-1100*c)*.45+SENS[FOCUS][0]*c,py=(H0-900*c)*.8+SENS[FOCUS][1]*c,k=1+(KZ-1)*z,
+     pl=host.querySelector(".hm-hero-place"),cd=host.querySelector(".hm-hero-card"),gy=pl&&cd?(pl.offsetTop+pl.offsetHeight+cd.offsetTop)/2:H0*.36,
+     qx=px+(W0*.45-px)*z,qy=py+(gy-py)*z,tx=Math.min(0,Math.max(W0-k*W0,qx-k*px)),ty=Math.min(0,Math.max(H0-k*H0,qy-k*py)),
+     tf=z?`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${k.toFixed(4)})`:"";
+   MK=k;img.style.transform=cv.style.transform=tf;};
+ const run=t=>{if(!start)start=t;let e=t-start;const T1=ZIN,T2=T1+RISE,T3=T2+HOLD,T4=T3+ZOUT,T5=T4+VIEW,T6=T5+OUT;
+   if(e>=T6+GAP){start=t;e=0;}
+   zoom(e<T1?io(e/ZIN):e<T3?1:e<T4?1-io((e-T3)/ZOUT):0);
+   if(e<T1)paint(0,1,t);else if(e<T2)paint(END*(e-T1)/RISE,1,t);else if(e<T5)paint(END,1,t);else paint(END,Math.max(0,1-(e-T5)/OUT),t);
+   raf=requestAnimationFrame(run);};
+ const sync=()=>{if(!px)return;if(reducedMotion){zoom(0);paint(END,1,null);return;}
+   const want=on&&ROUTE==="home"&&!document.hidden;
+   if(want&&!raf){start=0;raf=requestAnimationFrame(run);}else if(!want&&raf){cancelAnimationFrame(raf);raf=0;}};
+ const load=()=>loading||(loading=new Promise((ok,no)=>{const i=new Image();i.onerror=no;i.onload=()=>{
+     off=document.createElement("canvas");off.width=i.naturalWidth;off.height=i.naturalHeight;octx=off.getContext("2d",{willReadFrequently:true});octx.drawImage(i,0,0);
+     const s=octx.getImageData(0,0,off.width,off.height).data,q=[];for(let o=0;o<s.length;o+=4)if(s[o])q.push(o,s[o],s[o+1],s[o+2]);
+     ctx=cv.getContext("2d");im=octx.createImageData(off.width,off.height);px=Int32Array.from(q);ok();};
+     i.src="shared/home/hero-flood.png";}).then(()=>{ans();sync();},()=>{}));
+ // the third "Three parts" card shows the same map, cropped, at the storm's peak (Gregor, 2026-12-02: a real map, not a sketch)
+ const ans=()=>{const g=document.getElementById("hm-ans-flood");if(!g||g.getAttribute("href"))return;
+   const c=document.createElement("canvas");c.width=off.width;c.height=off.height;const x=c.getContext("2d"),o=x.createImageData(c.width,c.height),d=o.data,[a,b]=PAL.light;
+   for(let n=0;n<px.length;n+=4){const q=px[n],m=Math.min(1,Math.max(0,(px[n+3]-26)/14));d[q]=a[0]+(b[0]-a[0])*m;d[q+1]=a[1]+(b[1]-a[1])*m;d[q+2]=a[2]+(b[2]-a[2])*m;d[q+3]=235*px[n+2]/255;}
+   x.putImageData(o,0,0);g.setAttribute("href",c.toDataURL());};
+ if(window.IntersectionObserver)new IntersectionObserver((es,ob)=>{if(es.some(e=>e.isIntersecting)){ob.disconnect();load();}},{rootMargin:"200px"}).observe(document.getElementById("hm-parts"));
+ if(window.IntersectionObserver)new IntersectionObserver(es=>{on=es.some(e=>e.isIntersecting);if(on)load();sync();},{threshold:0.15}).observe(host);else load();
+ document.addEventListener("visibilitychange",sync);
+ new MutationObserver(()=>{if(px&&(reducedMotion||!raf))paint(reducedMotion?END:0,reducedMotion?1:0,null);}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});}
 $("hm-theme").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark",true));
 document.querySelectorAll('#home a[href^="#home/"]').forEach(a=>a.addEventListener("click",e=>{if(location.hash===a.getAttribute("href")){e.preventDefault();homeEnter(a.getAttribute("href").split("/")[1],"home");}}));
 // "Listen" next to Baha (Gregor, 2026-10-01): a Tagalog speaker's recording, samurai19817 on Forvo (non-commercial use,
@@ -5563,6 +6198,7 @@ document.querySelectorAll('#home a[href^="#home/"]').forEach(a=>a.addEventListen
 // and the button hides on devices with none, since an English voice would get the word wrong.
 const BAHA_AUDIO="shared/home/baha.mp3";
 {const btn=$("hm-hear");
+ btn.addEventListener("click",()=>{btn.classList.remove("ua-go");void btn.offsetWidth;btn.classList.add("ua-go");clearTimeout(btn._ua);btn._ua=setTimeout(()=>btn.classList.remove("ua-go"),700);});
  const filVoice=()=>{try{return (window.speechSynthesis&&speechSynthesis.getVoices()||[]).find(v=>/^(fil|tl)([-_]|$)/i.test(v.lang))||null;}catch(e){return null;}};
  const check=()=>{btn.hidden=!(BAHA_AUDIO||filVoice());};
  check();
@@ -5724,7 +6360,16 @@ function applySiteHash(h,ctx){
   if(LIVE!==ctx.wasLive){setPlay(!reducedMotion&&!LIVE);syncLiveUI();renderPublic();drawMap();drawOverlayCanvas();pollNow();}
   syncTabs();writeHash();
 }
-window.addEventListener("hashchange",()=>{const ctx={wasLive:LIVE,wasTry:TRY};go(parseHash(),ctx);});
+// Moving between pages (home, a place, the national map, the reading pages) cross-fades instead of cutting: the old
+// page fades out in 150 ms and the new one fades and rises in over 300 ms (View Transitions; browsers without it cut
+// as before). Only when the next page is ready to draw, so a place whose file is still loading shows its loading
+// screen at once; never under reduced motion, and not under automation, where the tests read the page straight away.
+function goSoft(h,ctx){
+  const to=h.route==="ph"||h.route==="home"||READ[h.route]?h.route:"site",ready=to!=="site"||!!DATA_ALL[h.site];
+  if(!document.startViewTransition||reducedMotion||navigator.webdriver||!ROUTE||ROUTE===to||!ready||document.hidden)return go(h,ctx);
+  try{return document.startViewTransition(()=>go(h,ctx)).updateCallbackDone;}catch(e){return go(h,ctx);}
+}
+window.addEventListener("hashchange",()=>{const ctx={wasLive:LIVE,wasTry:TRY};goSoft(parseHash(),ctx);});
 $("load-retry").addEventListener("click",()=>{if(lastNav)go(lastNav.h,lastNav.ctx);});
 
 /* ---------- boot ---------- */

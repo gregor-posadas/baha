@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "bahawatch-preview",
+      "runtimeExecutable": "deno",
+      "runtimeArgs": ["run", "--unstable-detect-cjs", "--allow-net=127.0.0.1", "--allow-read", "--allow-env", "tools/test_server.js"],
+      "port": 8765
+    }
+  ]
+}
