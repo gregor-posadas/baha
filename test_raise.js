@@ -20,7 +20,7 @@ const flat=t=>t==="none"||t==="matrix(1, 0, 0, 1, 0, 0)";
     const box=await pg.locator('#p-theme').boundingBox();
     await pg.mouse.move(box.x+box.width/2,box.y+box.height/2);await pg.mouse.down();await pg.waitForTimeout(350);
     const down=await tf(pg,'#p-theme');await pg.mouse.up();await pg.waitForTimeout(350);const up=await tf(pg,'#p-theme');
-    assert(/matrix\(0\.96, 0, 0, 0\.96, 0, 0\)/.test(down)&&flat(up),`${w}: a pressed button dips and comes back: ${down} → ${up}`);
+    assert(/matrix\(0\.96, 0, 0, 0\.96, 0, 0\)/.test(down)&&(flat(up)||/1\.04/.test(up)),`${w}: a pressed button dips and comes back (to rest, or to its hover lift): ${down} → ${up}`);
     const hard=await pg.evaluate(()=>[...document.querySelectorAll('button,a')].filter(e=>e.offsetParent&&/[3-5]px [3-5]px 0px/.test(getComputedStyle(e).boxShadow)).length);
     assert(hard===0,`${w}: no control keeps the old hard offset shadow: ${hard}`);
     await pg.goto(U+'#home/explore');await ready(pg,"home");await pg.waitForTimeout(600);

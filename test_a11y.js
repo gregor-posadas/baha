@@ -175,9 +175,9 @@ const TEXT=`(sel)=>{const bg=e=>{for(let x=e;x;x=x.parentElement){const c=getCom
   // (fix round 1: .p-maplegend span / #legend .row set display, which used to beat [hidden] and show Sea on every campus regardless of the attribute)
   const sp=await b.newPage({viewport:{width:1280,height:900}});
   await sp.addInitScript(()=>{try{localStorage.setItem("bw-asked:ctu","1");localStorage.setItem("bw-asked:upd","1");}catch(e){}});
-  await sp.goto(U+'#ctu');await ready(sp,"ctu");
+  await sp.goto(U+'#ctu');await ready(sp,"ctu");await sp.click('#lay-btn');
   s=await sp.evaluate(()=>({pal:mapPal().sea.join(),lg:document.getElementById('p-lg-sea').getClientRects().length>0,t:document.getElementById('p-lg6').textContent,has:HAS_SEA}));
-  assert(s.has&&s.lg&&s.t==="Sea"&&s.pal==="214,221,222","CTU has sea: the map legend renders Sea, drawn in #d6ddde: "+JSON.stringify(s));
+  assert(s.has&&s.lg&&s.t==="Sea"&&s.pal==="207,227,242","CTU has sea: the map legend (under Map layers) renders Sea, drawn in #cfe3f2: "+JSON.stringify(s));
   await sp.goto(U+'#ctu/details');await ready(sp,"ctu");
   s=await sp.evaluate(()=>({lg:document.getElementById('lg-sea').getClientRects().length>0,t:document.getElementById('lg-sea-t').textContent}));
   assert(s.lg&&s.t==="Sea","CTU details: the map legend renders Sea: "+JSON.stringify(s));
