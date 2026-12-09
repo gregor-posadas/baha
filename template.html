@@ -1766,6 +1766,16 @@ body[data-plan="1"] #p-plan,body[data-plan="1"] #p-details,body[data-plan="1"] #
 .plan-sum{margin:0 0 12px; font-weight:600}
 .plan-msg{margin:0 0 12px; font-weight:600}
 .plan-msg:empty{display:none}
+.plan-note,.plan-nolink{margin:0 0 12px}
+.plan-note[hidden],.plan-nolink[hidden],.plan-range[hidden]{display:none}
+.plan-sub{margin:20px 0 4px; font-size:15px}
+.plan-range label{display:flex; justify-content:space-between; gap:12px; font-weight:600; padding-top:8px}
+.plan-range input{display:block; width:100%; height:48px; margin:0; accent-color:var(--ink)}
+.plan-check{display:flex; align-items:center; gap:10px; min-height:48px; font-weight:600; cursor:pointer}
+.plan-check input{width:20px; height:20px; margin:0; accent-color:var(--ink)}
+.plan-assume,.plan-hint{margin:4px 0 12px; color:var(--ink-2); font-size:14px}
+.plan-sel-dl p{margin:0 0 4px}
+.plan-reset{margin-top:20px}
 .plan-acts{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px}
 #plan-add[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--panel)}
 .plan-sel{margin:0 0 16px; padding:16px; border:1px solid var(--edge); border-radius:16px; background:var(--panel)}
@@ -2738,6 +2748,8 @@ body[data-plan="1"] #p-plan,body[data-plan="1"] #p-details,body[data-plan="1"] #
   <section class="plan-panel" id="plan-panel" aria-labelledby="plan-h" hidden>
     <h2 id="plan-h" tabindex="-1">Sensor plan</h2>
     <p class="plan-sum" id="plan-sum"></p>
+    <p class="plan-note" id="plan-note" hidden>Drag the base station to where it will be installed.</p>
+    <p class="plan-nolink" id="plan-nolink" hidden></p>
     <p class="plan-msg" id="plan-msg" role="status" aria-live="polite"></p>
     <div class="plan-acts"><button class="plan-btn" id="plan-add" type="button" aria-pressed="false">Add sensor</button></div>
     <div class="plan-sel" id="plan-sel" hidden>
@@ -2749,8 +2761,22 @@ body[data-plan="1"] #p-plan,body[data-plan="1"] #p-details,body[data-plan="1"] #
         <div class="plan-acts"><button class="plan-btn primary" id="plan-confirm-yes" type="button">Remove</button><button class="plan-btn" id="plan-confirm-no" type="button">Keep</button></div>
       </div>
     </div>
+    <h3 class="plan-sub">Radio</h3>
+    <div class="plan-range"><label for="plan-base-m">Reach to base station <span id="plan-base-v"></span></label>
+      <input type="range" id="plan-base-m" min="200" max="5000" step="100" value="2000"></div>
+    <label class="plan-check"><input type="checkbox" id="plan-mesh"> Sensors relay for each other (mesh)</label>
+    <div class="plan-range" id="plan-mesh-row" hidden><label for="plan-mesh-m">Reach between sensors <span id="plan-mesh-v"></span></label>
+      <input type="range" id="plan-mesh-m" min="100" max="1000" step="50" value="300"></div>
+    <p class="plan-assume">Assumed ranges. Replace them with the radio's tested range.</p>
+    <button class="plan-btn" id="plan-base-btn" type="button" aria-describedby="plan-base-hint">Base station</button>
+    <p class="plan-hint" id="plan-base-hint">Drag it on the map, or select it here and use the arrow keys.</p>
     <h3 class="plan-list-h" id="plan-list-h">Sensors</h3>
     <ul class="plan-list" id="plan-list" aria-labelledby="plan-list-h"></ul>
+    <div class="plan-reset"><button class="plan-btn" id="plan-reset" type="button">Reset to proposed spots</button>
+      <div class="plan-confirm" id="plan-reset-confirm" hidden>
+        <p id="plan-reset-q"></p>
+        <div class="plan-acts"><button class="plan-btn primary" id="plan-reset-yes" type="button">Replace plan</button><button class="plan-btn" id="plan-reset-no" type="button">Keep my plan</button></div>
+      </div></div>
   </section>
 <div class="c-bar" data-cbar hidden>
   <a href="#ph" class="c-back"></a><span aria-hidden="true">·</span><button class="c-pick"></button>
@@ -3999,6 +4025,7 @@ function drawOverlayInner(ctx){
       drawPlaceMarker(ctx,wx(w.x),wy(w.y),P,p.name);mapDrawn.placeMarker=true;}
     return;
   }
+  if(document.body.dataset.plan==="1")drawPlan(ctx,wx,wy,P,false);   // planner links, under the markers
   if(VIEW==="public"&&!LAY.sensors)return;
   for(const s of HOUSEHOLD){
     mapDrawn.statusMarkers++;
@@ -4030,6 +4057,7 @@ function drawOverlayInner(ctx){
       ctx.fillStyle=P.markerInk;ctx.fillText(nm,lx,ly);
     }
   }
+  if(document.body.dataset.plan==="1")drawPlan(ctx,wx,wy,P,true);    // no-link rings and the base station, over them
 }
 // The picked place in LIVE simple view: an ink disc with a paper centre — no status colour and none of the
 // status shapes (ring = normal, triangle, square), so it can't be read as a simulated sensor state.
@@ -5745,7 +5773,7 @@ function planEnter(){
   else Object.assign(PLANNER,{sensors:pub,removed:[],base:planBaseDefault(),mesh:false,baseM:PLAN.BASE_M.def,meshM:PLAN.MESH_M.def});
   PLANNER.fresh=PLANNER.sensors.reduce((m,s)=>{const k=+((/^BW-N(\d+)$/.exec(s.id)||[])[1]||0);return k>m?k:m;},0);
   document.body.dataset.plan="1";$("plan-bar").hidden=false;$("plan-panel").hidden=false;
-  planApply();if(window.bwSetSheet&&innerWidth<900)bwSetSheet(true);$("plan-h").focus({preventScroll:true});}
+  planSliders();planApply();if(window.bwSetSheet&&innerWidth<900)bwSetSheet(true);$("plan-h").focus({preventScroll:true});}
 // HOUSEHOLD from the plan: an unmoved published unit is a copy of itself; a moved or new one is rebuilt as initSite()
 // builds it, its model cell snapped to a street (spec: the marker stays where it was dropped), gRef frozen.
 function planApply(){
@@ -5761,11 +5789,21 @@ function planApply(){
       expos:pub?pub.expos:0.92+mulberry32(900+k)()*0.2,readings:[],depth:0,rate:0,status:"ok",fresh:!!p.fresh};});
   if(PLANNER.sel!=null&&!HOUSEHOLD[PLANNER.sel])PLANNER.sel=null;
   selected=PLANNER.sel!=null?HOUSEHOLD[PLANNER.sel]:null;
-  lastEmit=-999;step(0,true);planPanel();}
+  PLANNER.net=null;lastEmit=-999;step(0,true);planPanel();}
 function planPanel(){
-  $("plan-sum").textContent=HOUSEHOLD.length+(HOUSEHOLD.length===1?" sensor":" sensors");
+  const n=HOUSEHOLD.length,net=planNet(),c=net.connected,k=n-c;
+  $("plan-sum").textContent=n+(n===1?" sensor":" sensors")+(n?` · ${c} reach${c===1?"es":""} the base station`+(k?` · ${k} ${k===1?"has":"have"} no link`:""):"");
+  const ctr=planBaseDefault();$("plan-note").hidden=!!SITE_CFG.campus||!(PLANNER.base.lon===ctr.lon&&PLANNER.base.lat===ctr.lat);
+  const lost=HOUSEHOLD.filter((h,i)=>net.hops[i]===null).map(planName);$("plan-nolink").hidden=!lost.length;
+  $("plan-nolink").textContent=lost.length?"No link to base station: "+lost.join(", "):"";
   const sel=PLANNER.sel!=null?HOUSEHOLD[PLANNER.sel]:null;$("plan-sel").hidden=!sel;
-  if(sel){$("plan-sel-h").textContent=planName(sel)+(sel.fresh?"":" · "+sel.id);$("plan-sel-dl").textContent="";}
+  if(sel){const i=PLANNER.sel,hp=net.hops[i],B=PLANNER.base;
+    $("plan-sel-h").textContent=planName(sel)+(sel.fresh?"":" · "+sel.id);
+    const ln=[];if(sel.street&&sel.street!==planName(sel))ln.push(sel.street);
+    ln.push(`Ground: ${sel.gElev.toFixed(1)} m above sea level`,`Peak in this weather: ${Math.round(planPeak(sel)*100)} cm`,`Base station: ${planFmtM(distM(B.lat,B.lon,sel.lat,sel.lon))} away`);
+    if(PLANNER.mesh){const nb=net.links.filter(l=>l[0]===i||l[1]===i).length;ln.push(`Links to other sensors: ${nb}`,hp===null?"No link to base station":`Hops to base station: ${hp}`);}
+    else ln.push(hp===null?"No link to base station":"Reaches the base station");
+    $("plan-sel-dl").innerHTML=ln.map(t=>`<p>${esc(t)}</p>`).join("");}
   const list=$("plan-list"),had=list.contains(document.activeElement);
   list.innerHTML=HOUSEHOLD.map((h,i)=>`<li><button type="button" data-i="${i}" aria-current="${i===PLANNER.sel}"><span>${esc(planName(h))}</span><span>${Math.round(h.depth*100)} cm</span></button></li>`).join("");
   if(had&&PLANNER.sel!=null){const b=list.querySelector(`[data-i="${PLANNER.sel}"]`);if(b)b.focus({preventScroll:true});}}
@@ -5780,6 +5818,7 @@ const planName=h=>h.short||(h.bld?h.bld:(h.hn?h.hn+" ":"")+h.street);
 function planSnap(x,y){if(!(x>=0&&y>=0&&x<=W&&y<=H))return null;
   return snapToStreet(STREETMASK,GW,GH,Math.min((x/W*GW)|0,GW-1),Math.min((y/H*GH)|0,GH-1),PLAN.SNAP_M/CELL_M);}
 function planHit(cx,cy){const m=planXY(cx,cy),rr=20/view.sc*Math.min(view.sc,1.4);let best=null,bd=rr;
+  if(PLANNER.base){const b=lonLatToMap(DATA.bbox,W,H,PLANNER.base.lon,PLANNER.base.lat),d=Math.hypot(b.x-m.x,b.y-m.y);if(d<=bd){bd=d;best={kind:"base"};}}
   HOUSEHOLD.forEach((h,i)=>{const d=Math.hypot(h.x-m.x,h.y-m.y);if(d<=bd){bd=d;best={kind:"sensor",i};}});
   return best;}
 function planMove(i,x,y){const sn=planSnap(x,y);if(!sn){planSay("Sensors go near a street. Drop it closer to one.");return false;}
@@ -5800,15 +5839,20 @@ function planAddMode(on){PLANNER.adding=on;$("plan-add").setAttribute("aria-pres
 function planPtrDown(e){
   if(ptrs.size>1){planDragCancel();return;}            // a second finger: this is a pinch, the unit stays
   const h=planHit(e.clientX,e.clientY);
-  PLANNER.drag=h?{h,sx:HOUSEHOLD[h.i].x,sy:HOUSEHOLD[h.i].y,moved:false,x0:e.clientX,y0:e.clientY}:null;}
-function planDragCancel(){const d=PLANNER.drag;PLANNER.drag=null;if(!d)return;const h=HOUSEHOLD[d.h.i];if(h){h.x=d.sx;h.y=d.sy;}drawMap();}
+  PLANNER.drag=!h?null:h.kind==="base"?{h,b0:Object.assign({},PLANNER.base),moved:false,x0:e.clientX,y0:e.clientY}
+    :{h,sx:HOUSEHOLD[h.i].x,sy:HOUSEHOLD[h.i].y,moved:false,x0:e.clientX,y0:e.clientY};}
+function planDragCancel(){const d=PLANNER.drag;PLANNER.drag=null;if(!d)return;
+  if(d.h.kind==="base"){PLANNER.base=d.b0;PLANNER.net=null;}else{const h=HOUSEHOLD[d.h.i];if(h){h.x=d.sx;h.y=d.sy;}}drawMap();}
 function planPtrMove(e){const d=PLANNER.drag;
   if(!d.moved&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>4){d.moved=true;tip.style.display="none";}
-  if(d.moved){const m=planXY(e.clientX,e.clientY),h=HOUSEHOLD[d.h.i];h.x=m.x;h.y=m.y;drawMap();}}
+  if(d.moved){const m=planXY(e.clientX,e.clientY);
+    if(d.h.kind==="base"){PLANNER.base=mapToLonLat(DATA.bbox,W,H,m.x,m.y);PLANNER.net=null;}else{const h=HOUSEHOLD[d.h.i];h.x=m.x;h.y=m.y;}drawMap();}}
 function planPtrUp(e,p){const d=PLANNER.drag;
   if(!p)return;
   if(e.type!=="pointerup"){planDragCancel();return;}
   PLANNER.drag=null;
+  if(d&&d.h.kind==="base"){if(d.moved){const m=planXY(e.clientX,e.clientY);
+      if(!planBaseTo(m.x,m.y)){PLANNER.drag=d;planDragCancel();}}return;}
   if(d){if(!d.moved){planSelect(PLANNER.sel===d.h.i?null:d.h.i);return;}
     const m=planXY(e.clientX,e.clientY);if(!planMove(d.h.i,m.x,m.y)){PLANNER.drag=d;planDragCancel();}return;}
   if(dragMoved||ptrs.size)return;                     // the end of a pan or a pinch
@@ -5824,11 +5868,56 @@ $("plan-list").addEventListener("focusin",e=>{const b=e.target.closest("button[d
 const PLAN_ARROWS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 $("plan-panel").addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(PLANNER.adding)planAddMode(false);else if(PLANNER.sel!=null)planSelect(null);e.preventDefault();return;}
+  if(PLAN_ARROWS[e.key]&&e.target.id==="plan-base-btn"){e.preventDefault();const v=PLAN_ARROWS[e.key],k=e.shiftKey?5:1,b=lonLatToMap(DATA.bbox,W,H,PLANNER.base.lon,PLANNER.base.lat);
+    PLANNER.base=mapToLonLat(DATA.bbox,W,H,Math.max(0,Math.min(W,b.x+v[0]*k*W/GW)),Math.max(0,Math.min(H,b.y+v[1]*k*H/GH)));PLANNER.net=null;PLANNER.kbBase=true;drawMap();return;}
   const v=PLAN_ARROWS[e.key],b=e.target.closest&&e.target.closest("#plan-list button[data-i]");if(!v||!b)return;e.preventDefault();
   const i=+b.dataset.i,h=HOUSEHOLD[i],k=e.shiftKey?5:1;if(!h)return;
   if(!PLANNER.kb)PLANNER.kb={i,sx:h.x,sy:h.y};h.x+=v[0]*k*W/GW;h.y+=v[1]*k*H/GH;drawMap();});
-$("plan-panel").addEventListener("keyup",e=>{const kb=PLANNER.kb;if(!kb||!PLAN_ARROWS[e.key])return;PLANNER.kb=null;
+$("plan-panel").addEventListener("keyup",e=>{if(PLANNER.kbBase&&PLAN_ARROWS[e.key]){PLANNER.kbBase=false;planSave();planPanel();return;}
+  const kb=PLANNER.kb;if(!kb||!PLAN_ARROWS[e.key])return;PLANNER.kb=null;
   const h=HOUSEHOLD[kb.i];if(!planMove(kb.i,h.x,h.y)){h.x=kb.sx;h.y=kb.sy;drawMap();}});
+
+// ---- the base station, the radio links and the panel (spec: Radio)
+function planNet(){return PLANNER.net||(PLANNER.net=network(HOUSEHOLD,PLANNER.base,{mesh:PLANNER.mesh,baseM:PLANNER.baseM,meshM:PLANNER.meshM}));}
+function planBaseTo(x,y){if(!(x>=0&&y>=0&&x<=W&&y<=H)){planSay("Keep the base station on the map.");return false;}
+  PLANNER.base=mapToLonLat(DATA.bbox,W,H,x,y);PLANNER.net=null;planSay("");planSave();planPanel();drawMap();return true;}
+const planFmtM=v=>Math.round(v).toLocaleString("en-US")+" m";
+function planPeak(h){let m=0;for(let t=0;t<=T_END;t+=15)m=Math.max(m,hhDepth(h,t));return m;}   // the highest reading in this weather, as the chart samples it
+function planSliders(){const b=$("plan-base-m"),m=$("plan-mesh-m");b.value=PLANNER.baseM;m.value=PLANNER.meshM;$("plan-mesh").checked=PLANNER.mesh;
+  $("plan-mesh-row").hidden=!PLANNER.mesh;$("plan-base-v").textContent=planFmtM(PLANNER.baseM);$("plan-mesh-v").textContent=planFmtM(PLANNER.meshM);
+  b.setAttribute("aria-valuetext",planFmtM(PLANNER.baseM));m.setAttribute("aria-valuetext",planFmtM(PLANNER.meshM));}
+function planRadio(){PLANNER.baseM=+$("plan-base-m").value;PLANNER.meshM=+$("plan-mesh-m").value;PLANNER.mesh=$("plan-mesh").checked;PLANNER.net=null;planSliders();drawMap();planPanel();}
+for(const id of ["plan-base-m","plan-mesh-m"]){$(id).addEventListener("input",planRadio);$(id).addEventListener("change",planSave);}
+$("plan-mesh").addEventListener("change",()=>{planRadio();planSave();});
+$("plan-base-btn").addEventListener("click",()=>planSay("Use the arrow keys to move the base station, or drag it on the map."));
+function planReset(){try{localStorage.removeItem("bw-plan-"+PLANNER.site);}catch(e){}
+  Object.assign(PLANNER,{sensors:PLANNER.published.map(h=>({id:h.id,x:h.x,y:h.y,lon:h.lon,lat:h.lat})),removed:[],base:planBaseDefault(),
+    mesh:false,baseM:PLAN.BASE_M.def,meshM:PLAN.MESH_M.def,fresh:0,sel:null});planSay("");planSliders();planApply();}
+$("plan-reset").addEventListener("click",()=>{const n=PLANNER.published.length;
+  $("plan-reset-q").textContent=`Replace your plan with the ${n} proposed spot${n===1?"":"s"}?`;$("plan-reset-confirm").hidden=false;$("plan-reset-no").focus();});
+$("plan-reset-yes").addEventListener("click",()=>{$("plan-reset-confirm").hidden=true;planReset();$("plan-h").focus({preventScroll:true});});
+$("plan-reset-no").addEventListener("click",()=>{$("plan-reset-confirm").hidden=true;$("plan-reset").focus();});
+// lines under the markers (base links 3 px, sensor links 1.5 px, ink at reduced opacity); over them a dashed ring on each
+// unit with no path to the base station, then the base station: a small mast with two radio arcs and a halo label
+function drawPlan(ctx,wx,wy,P,over){
+  if(!PLANNER.on||!PLANNER.base)return;
+  const net=planNet(),b=lonLatToMap(DATA.bbox,W,H,PLANNER.base.lon,PLANNER.base.lat),bx=wx(b.x),by=wy(b.y);
+  ctx.save();ctx.strokeStyle=P.markerInk;ctx.lineCap="round";ctx.lineJoin="round";
+  if(!over){ctx.globalAlpha=0.55;
+    ctx.lineWidth=1.5;ctx.beginPath();for(const[i,j]of net.links){const a=HOUSEHOLD[i],c=HOUSEHOLD[j];if(a&&c){ctx.moveTo(wx(a.x),wy(a.y));ctx.lineTo(wx(c.x),wy(c.y));}}ctx.stroke();
+    ctx.lineWidth=3;ctx.beginPath();for(const i of net.baseLinks){const a=HOUSEHOLD[i];if(a){ctx.moveTo(bx,by);ctx.lineTo(wx(a.x),wy(a.y));}}ctx.stroke();
+    ctx.restore();return;}
+  ctx.setLineDash([4,4]);ctx.lineWidth=2;
+  net.hops.forEach((hp,i)=>{const a=HOUSEHOLD[i];if(hp!==null||!a)return;ctx.beginPath();ctx.arc(wx(a.x),wy(a.y),17,0,7);ctx.stroke();});   // inside the label gap (labels start 22 px out)
+  ctx.setLineDash([]);
+  const mast=()=>{ctx.beginPath();ctx.moveTo(bx-7,by+10);ctx.lineTo(bx,by-9);ctx.lineTo(bx+7,by+10);ctx.moveTo(bx-4,by+3);ctx.lineTo(bx+4,by+3);
+    for(const r of[6,11]){ctx.moveTo(bx+r*Math.cos(-2.5),by-9+r*Math.sin(-2.5));ctx.arc(bx,by-9,r,-2.5,-0.64);}};
+  ctx.lineWidth=6;ctx.strokeStyle=P.markerFill;mast();ctx.stroke();
+  ctx.lineWidth=2.25;ctx.strokeStyle=P.markerInk;mast();ctx.stroke();
+  ctx.font="700 12.5px "+CANVAS_FONT;ctx.textAlign="left";ctx.textBaseline="middle";
+  ctx.lineWidth=5;ctx.strokeStyle=P.labelHalo;ctx.strokeText("Base station",bx+16,by);
+  ctx.fillStyle=P.markerInk;ctx.fillText("Base station",bx+16,by);
+  ctx.restore();mapDrawn.planBase=true;}
 
 function planExit(){
   if(!PLANNER.on)return;

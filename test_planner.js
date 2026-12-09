@@ -155,11 +155,70 @@ async function task4(b){
   await ctx.close();
 }
 
+async function task5(b,w){
+  const ctx=await b.newContext({viewport:{width:w,height:w<900?812:900}});
+  await ctx.addInitScript(()=>{try{for(const k of ["tv","pup"]){localStorage.setItem("bw-asked:"+k,"1");localStorage.removeItem("bw-plan-"+k);}sessionStorage.setItem("bw-plan-unlocked","1");}catch(e){}});
+  const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+  // PUP: the base station starts at the university; the summary is network() on the published layout
+  await pg.goto(U+'#pup');await up(pg);await menu(pg);await pg.click('#p-plan');await pg.waitForTimeout(300);
+  let s=await pg.evaluate(()=>{const c=SITE_CFG.campus,n=network(HOUSEHOLD,PLANNER.base,{mesh:false,baseM:2000,meshM:300}),k=HOUSEHOLD.length-n.connected;
+    return {base:PLANNER.base.lon===c.lon&&PLANNER.base.lat===c.lat,sum:document.getElementById('plan-sum').textContent,
+      want:`${HOUSEHOLD.length} sensors · ${n.connected} reach${n.connected===1?"es":""} the base station`+(k?` · ${k} ${k===1?"has":"have"} no link`:""),
+      note:!document.getElementById('plan-note').hidden};});
+  assert(s.base&&s.sum===s.want&&!s.note,`${w}px PUP: base station at the university; summary "${s.sum}" matches network() ("${s.want}")`);
+  // sliders, mesh switch, the assumption line
+  s=await pg.evaluate(()=>{const r=id=>{const i=document.getElementById(id);return i&&{type:i.type,min:+i.min,max:+i.max,step:+i.step,val:+i.value,label:i.labels[0]&&i.labels[0].textContent.replace(/\s+/g," ").trim(),shown:!!i.offsetParent};};
+    const m=document.getElementById('plan-mesh');return {base:r('plan-base-m'),mesh:r('plan-mesh-m'),sw:m&&{type:m.type,checked:m.checked,label:m.labels[0].textContent.trim()},
+      assume:document.querySelector('.plan-assume').textContent.trim()};});
+  assert(s.base.type==="range"&&s.base.min===200&&s.base.max===5000&&s.base.step===100&&s.base.val===2000&&s.base.label==="Reach to base station 2,000 m"&&!s.mesh.shown
+    &&s.sw.type==="checkbox"&&!s.sw.checked&&s.sw.label==="Sensors relay for each other (mesh)"&&s.assume==="Assumed ranges. Replace them with the radio's tested range.",
+    "the base-station range slider (2,000 m; 200–5,000; step 100), the mesh switch off, the assumption line: "+JSON.stringify(s));
+  await pg.check('#plan-mesh');await pg.waitForTimeout(150);
+  s=await pg.evaluate(()=>{const i=document.getElementById('plan-mesh-m');return {shown:!!i.offsetParent,min:+i.min,max:+i.max,step:+i.step,val:+i.value,label:i.labels[0].textContent.replace(/\s+/g," ").trim(),
+    links:network(HOUSEHOLD,PLANNER.base,{mesh:true,baseM:PLANNER.baseM,meshM:PLANNER.meshM}).links.length};});
+  assert(s.shown&&s.min===100&&s.max===1000&&s.step===50&&s.val===300&&s.label==="Reach between sensors 300 m","mesh on shows the between-sensors slider (300 m; 100–1,000; step 50): "+JSON.stringify(s));
+  // a smaller reach leaves sensors without a link: they are listed
+  await pg.evaluate(()=>{const i=document.getElementById('plan-base-m');i.value=200;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));});
+  s=await pg.evaluate(()=>({nolink:document.getElementById('plan-nolink').textContent,n:network(HOUSEHOLD,PLANNER.base,{mesh:true,baseM:200,meshM:300}).hops.filter(h=>h===null).length,saved:JSON.parse(localStorage.getItem('bw-plan-pup')).baseM}));
+  assert(s.n>0&&s.nolink.startsWith("No link to base station: ")&&s.saved===200,"sensors out of reach are listed under No link to base station, and the range is saved: "+JSON.stringify(s));
+  // the selected sensor's details
+  await pg.evaluate(()=>planSelect(0));
+  s=await pg.evaluate(()=>document.getElementById('plan-sel-dl').textContent);
+  assert(/Ground: [\d.]+ m above sea level/.test(s)&&/Peak in this weather: \d+ cm/.test(s)&&/Base station: [\d,]+ m away/.test(s)&&/(Hops to base station: \d+|No link to base station)/.test(s),"the selected sensor shows ground, peak, distance to the base station and (mesh on) its links and hops: "+s);
+  // Reset asks, then restores the published layout and the default ranges
+  await pg.evaluate(()=>{planMove(0,HOUSEHOLD[0].x+20,HOUSEHOLD[0].y);});
+  await pg.click('#plan-reset');
+  s=await pg.evaluate(()=>document.getElementById('plan-reset-q').textContent);
+  assert(s==="Replace your plan with the 8 proposed spots?","Reset asks first: "+s);
+  await pg.click('#plan-reset-yes');await pg.waitForTimeout(200);
+  s=await pg.evaluate(()=>({same:HOUSEHOLD.every((h,i)=>h.id===PLANNER.published[i].id&&h.x===PLANNER.published[i].x),baseM:PLANNER.baseM,mesh:PLANNER.mesh,stored:localStorage.getItem('bw-plan-pup')}));
+  assert(s.same&&s.baseM===2000&&!s.mesh&&s.stored===null,"Reset restores the proposed spots and default ranges and clears the saved plan: "+JSON.stringify(s));
+  // an empty plan reads "0 sensors"
+  s=await pg.evaluate(()=>{while(HOUSEHOLD.length)planRemove(0,true);return document.getElementById('plan-sum').textContent;});
+  assert(s==="0 sensors","an empty plan's summary: "+s);
+  // layout: no sideways scroll; panel controls 48 px or taller
+  s=await pg.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:innerWidth,small:[...document.querySelectorAll('#plan-panel button,#plan-panel input,#plan-bar button')].filter(e=>e.offsetParent&&e.type!=="checkbox"&&e.getBoundingClientRect().height<48).map(e=>e.id||e.textContent)}));
+  assert(s.sw<=s.iw&&!s.small.length,`${w}px: no sideways scroll and every planner control 48 px or taller: `+JSON.stringify(s));
+  // Teachers Village: no university in the data — the middle of the map, with the note; the base drags freely
+  await pg.click('#plan-exit');await pg.goto(U+'#tv');await up(pg);await menu(pg);await pg.click('#p-plan');await pg.waitForTimeout(300);
+  s=await pg.evaluate(()=>{const b=DATA.bbox;return {mid:Math.abs(PLANNER.base.lon-(b[0]+b[2])/2)<1e-9&&Math.abs(PLANNER.base.lat-(b[1]+b[3])/2)<1e-9,
+    note:document.getElementById('plan-note').hidden?null:document.getElementById('plan-note').textContent};});
+  assert(s.mid&&s.note==="Drag the base station to where it will be installed.","Teachers Village: the base station starts in the middle, with the note: "+JSON.stringify(s));
+  s=await pg.evaluate(()=>{const o=document.getElementById('overlay');o.setPointerCapture=()=>{};const r=o.getBoundingClientRect(),m=lonLatToMap(DATA.bbox,W,H,PLANNER.base.lon,PLANNER.base.lat),
+    x=r.left+view.ox+m.x*view.sc,y=r.top+view.oy+m.y*view.sc,ev=(t,px,py)=>o.dispatchEvent(new PointerEvent(t,{pointerId:1,clientX:px,clientY:py,isPrimary:true,pointerType:"mouse",bubbles:true}));
+    const z=[ZOOM.cx,ZOOM.cy];ev("pointerdown",x,y);for(let k=1;k<=5;k++)ev("pointermove",x+7*k,y+3*k);ev("pointerup",x+35,y+15);
+    const n=lonLatToMap(DATA.bbox,W,H,PLANNER.base.lon,PLANNER.base.lat);return {dx:(n.x-m.x)*view.sc,dy:(n.y-m.y)*view.sc,map:ZOOM.cx===z[0]&&ZOOM.cy===z[1]};});
+  assert(Math.abs(s.dx-35)<0.5&&Math.abs(s.dy-15)<0.5&&s.map,"the base station drags to exactly where it is dropped (no street snap), and the map stays: "+JSON.stringify(s));
+  assert(!errs.length,"no page errors: "+errs.join(" | "));
+  await ctx.close();
+}
+
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.BW_CHROMIUM||'/opt/pw-browsers/chromium',args:['--no-sandbox']});
   assert(!fs.readFileSync(__dirname+'/bahawatch_dashboard.html','utf8').includes('"'+WORD+'"'),"the page holds only the password's hash, not the word");
   for(const w of [375,1280])await task2(b,w);
   await task3(b);
   await task4(b);
+  for(const w of [375,1280])await task5(b,w);
   await b.close();
 })();
