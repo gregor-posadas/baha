@@ -58,19 +58,19 @@ export function sensorModel({ x, y, cx, cy, W, H, GW, GH, elev, noah5, noah25, n
 // Who can talk to whom. LoRaWAN: each sensor needs its own link to the base station (hops 1 or null). Mesh: sensors
 // within meshM relay for each other; hops by breadth-first search from the base. Distances are straight-line.
 export function network(sensors, base, { mesh, baseM, meshM }) {
-  const n = sensors.length, hops = new Array(n).fill(null), baseLinks = [], links = [];
+  const n = sensors.length, hops = new Array(n).fill(null), next = new Array(n).fill(null), baseLinks = [], links = [];
   if (base) for (let i = 0; i < n; i++) if (distM(base.lat, base.lon, sensors[i].lat, sensors[i].lon) <= baseM) baseLinks.push(i);
   if (mesh)
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++)
       if (distM(sensors[i].lat, sensors[i].lon, sensors[j].lat, sensors[j].lon) <= meshM) links.push([i, j]);
   const q = [];
-  for (const i of baseLinks) { hops[i] = 1; q.push(i); }
+  for (const i of baseLinks) { hops[i] = 1; next[i] = -1; q.push(i); }
   if (mesh) {
     const adj = Array.from({ length: n }, () => []);
     for (const [i, j] of links) { adj[i].push(j); adj[j].push(i); }
-    while (q.length) { const i = q.shift(); for (const j of adj[i]) if (hops[j] === null) { hops[j] = hops[i] + 1; q.push(j); } }
+    while (q.length) { const i = q.shift(); for (const j of adj[i]) if (hops[j] === null) { hops[j] = hops[i] + 1; next[j] = i; q.push(j); } }
   }
-  return { baseLinks, links, hops, connected: hops.filter((h) => h !== null).length };
+  return { baseLinks, links, hops, next, connected: hops.filter((h) => h !== null).length };
 }
 
 // A name typed in the planner (caretaker, site name, operator): trimmed, at most 80 characters; anything else is "".
@@ -109,4 +109,26 @@ export function parsePlan(text, publishedIds, bbox, size) {
     caretakers: Object.fromEntries(sensors.map((s) => [s.id, cleanName(p.caretakers && p.caretakers[s.id])]).filter(([, v]) => v)),
     baseInfo: { name: cleanName(p.baseInfo && p.baseInfo.name), operator: cleanName(p.baseInfo && p.baseInfo.operator) },
   };
+}
+
+// Packets on the planner map: one dot per reading. A sensor sends once per window (10 simulated minutes) at its own
+// phase; the dot walks the route's legs at an even pace per metre for `travel` of the window, then the base station
+// shows a ring for travel/4. t and phase are 0-1 within the window.
+export function packetAt(t, phase, legsM, travel) {
+  const e = (t - phase + 1) % 1;
+  if (e >= travel) { const k = (e - travel) / (travel / 4); return k < 1 ? { ring: k } : null; }
+  const total = legsM.reduce((a, b) => a + b, 0);
+  let d = e / travel * total;
+  for (let leg = 0; leg < legsM.length; leg++) { if (d < legsM[leg] || leg === legsM.length - 1) return { leg, f: legsM[leg] ? Math.min(d / legsM[leg], 1) : 1 }; d -= legsM[leg]; }
+  return null;
+}
+// The share of the window the longest route takes: about 0.9 s of real time (speed is simulated minutes per real minute,
+// so a window lasts 600/speed s), at least 35 % at slow speeds, at most 80 % at fast ones.
+export function packetTravel(speed) { return Math.min(0.8, Math.max(0.35, 0.9 * speed / 600)); }
+// Each sensor's fixed send time within the window, from its id (FNV-1a, then a murmur3 finaliser so similar ids spread).
+export function packetPhase(id) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0; h ^= h >>> 16;   // mix: ids differ only at the end
+  return (h >>> 0) / 4294967296;
 }

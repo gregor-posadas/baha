@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PLAN, distM, mapToLonLat, lonLatToMap, snapToStreet, sensorModel, network, parsePlan, signalEstimate, cleanName } from './planner.js';
+import { PLAN, distM, mapToLonLat, lonLatToMap, snapToStreet, sensorModel, network, parsePlan, signalEstimate, cleanName, packetAt, packetTravel, packetPhase } from './planner.js';
 
 const near = (a, b, eps, m) => assert.ok(Math.abs(a - b) <= eps, `${m}: ${a} vs ${b}`);
 const TV = { bbox: [121.047, 14.63, 121.0755, 14.6545], W: 1200, H: 1059 };
@@ -55,16 +55,16 @@ const ROW = [150, 400, 650, 1200].map(east);
 
 test('network, LoRaWAN only: a sensor is linked when it reaches the base directly', () => {
   assert.deepEqual(network(ROW, BASE, { mesh: false, baseM: 200, meshM: 300 }),
-    { baseLinks: [0], links: [], hops: [1, null, null, null], connected: 1 });
+    { baseLinks: [0], links: [], hops: [1, null, null, null], next: [-1, null, null, null], connected: 1 });
 });
 
 test('network, mesh: sensors relay; hops counted from the base', () => {
   assert.deepEqual(network(ROW, BASE, { mesh: true, baseM: 200, meshM: 300 }),
-    { baseLinks: [0], links: [[0, 1], [1, 2]], hops: [1, 2, 3, null], connected: 3 });
+    { baseLinks: [0], links: [[0, 1], [1, 2]], hops: [1, 2, 3, null], next: [-1, 0, 1, null], connected: 3 });
 });
 
 test('network: no sensors, or no base station', () => {
-  assert.deepEqual(network([], BASE, { mesh: true, baseM: 2000, meshM: 300 }), { baseLinks: [], links: [], hops: [], connected: 0 });
+  assert.deepEqual(network([], BASE, { mesh: true, baseM: 2000, meshM: 300 }), { baseLinks: [], links: [], hops: [], next: [], connected: 0 });
   const r = network(ROW, null, { mesh: true, baseM: 2000, meshM: 300 });
   assert.deepEqual(r.hops, [null, null, null, null]); assert.equal(r.connected, 0); assert.deepEqual(r.baseLinks, []);
 });
@@ -136,4 +136,38 @@ test('cleanName trims, cuts to 80 and refuses non-strings', () => {
   assert.equal(cleanName('b'.repeat(90)).length, 80);
   assert.equal(cleanName(null), '');
   assert.equal(cleanName({}), '');
+});
+
+test('network next: direct, relayed, none', () => {
+  const three = ROW.slice(0, 3);
+  assert.deepEqual(network(three, BASE, { mesh: true, baseM: 200, meshM: 300 }).next, [-1, 0, 1]);
+  assert.deepEqual(network(three, BASE, { mesh: false, baseM: 200, meshM: 300 }).next, [-1, null, null]);
+});
+
+const sameAs = (a, b) => { for (const k of Object.keys(b)) assert.ok(Math.abs(a[k] - b[k]) < 1e-9, `${k}: ${a[k]} vs ${b[k]}`); assert.deepEqual(Object.keys(a).sort(), Object.keys(b).sort()); };
+test('packetAt walks the legs at an even pace', () => {
+  sameAs(packetAt(0.15, 0.1, [100, 300], 0.4), { leg: 0, f: 0.5 });
+  sameAs(packetAt(0.4, 0.1, [100, 300], 0.4), { leg: 1, f: 2 / 3 });
+});
+
+test('packetAt rings after arrival, then nothing', () => {
+  sameAs(packetAt(0.55, 0.1, [100], 0.4), { ring: 0.5 });
+  assert.equal(packetAt(0.7, 0.1, [100], 0.4), null);
+});
+
+test('packetAt wraps across the window', () => {
+  sameAs(packetAt(0.05, 0.9, [100], 0.4), { leg: 0, f: 0.375 });
+});
+
+test('packetTravel limits', () => {
+  assert.equal(packetTravel(60), 0.35);
+  assert.ok(Math.abs(packetTravel(240) - 0.36) < 1e-9);
+  assert.equal(packetTravel(720), 0.8);
+});
+
+test('packetPhase is stable and spread', () => {
+  assert.equal(packetPhase('BW-H01'), packetPhase('BW-H01'));
+  const ps = Array.from({ length: 40 }, (_, k) => packetPhase('BW-H' + String(k + 1).padStart(2, '0')));
+  assert.ok(ps.every((p) => p >= 0 && p < 1));
+  assert.ok(new Set(ps.map((p) => p.toFixed(2))).size >= 30);
 });
