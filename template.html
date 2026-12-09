@@ -1777,6 +1777,14 @@ body[data-plan="1"] #p-plan,body[data-plan="1"] #p-details,body[data-plan="1"] #
 .plan-check input{width:20px; height:20px; margin:0; accent-color:var(--ink)}
 .plan-assume,.plan-hint{margin:4px 0 12px; color:var(--ink-2); font-size:14px}
 .plan-sel-dl p{margin:0 0 4px; line-height:1.5}
+.plan-sel h3{overflow-wrap:anywhere}
+.plan-rows{display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 12px; margin:0; line-height:1.5}
+.plan-rows dt{color:var(--ink-2)}
+.plan-rows dd{margin:0; overflow-wrap:anywhere}
+.plan-field{margin:12px 0}
+.plan-field label{display:block; font-weight:600; margin-bottom:4px}
+.plan-field input{box-sizing:border-box; width:100%; min-height:48px; padding:0 14px; border:1px solid var(--edge); border-radius:12px; background:var(--panel); color:var(--ink); font:inherit}
+.plan-field .plan-hint{margin:4px 0 0}
 #plan-panel input:focus-visible,#plan-pw input:focus-visible{outline:3px solid var(--brand); outline-offset:2px}
 .plan-reset{margin-top:20px}
 .plan-acts{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px}
@@ -2758,11 +2766,18 @@ body[data-plan="1"] #p-plan,body[data-plan="1"] #p-details,body[data-plan="1"] #
     <div class="plan-sel" id="plan-sel" hidden>
       <h3 id="plan-sel-h"></h3>
       <div class="plan-sel-dl" id="plan-sel-dl"></div>
+      <div class="plan-field"><label for="plan-care">Caretaker</label><input type="text" id="plan-care" maxlength="80" autocomplete="off" aria-describedby="plan-care-h"><p class="plan-hint" id="plan-care-h">Saved on this device only.</p></div>
       <button class="plan-btn" id="plan-remove" type="button">Remove sensor</button>
       <div class="plan-confirm" id="plan-confirm" hidden>
         <p id="plan-confirm-q"></p>
         <div class="plan-acts"><button class="plan-btn primary" id="plan-confirm-yes" type="button">Remove</button><button class="plan-btn" id="plan-confirm-no" type="button">Keep</button></div>
       </div>
+    </div>
+    <div class="plan-sel" id="plan-base" hidden>
+      <h3 id="plan-base-h">Base station</h3>
+      <div class="plan-sel-dl" id="plan-base-dl"></div>
+      <div class="plan-field"><label for="plan-site">Site name</label><input type="text" id="plan-site" maxlength="80" autocomplete="off" aria-describedby="plan-site-h"><p class="plan-hint" id="plan-site-h">Saved on this device only.</p></div>
+      <div class="plan-field"><label for="plan-op">Operator</label><input type="text" id="plan-op" maxlength="80" autocomplete="off" aria-describedby="plan-op-h"><p class="plan-hint" id="plan-op-h">Saved on this device only.</p></div>
     </div>
     <h3 class="plan-sub">Radio</h3>
     <div class="plan-range"><label for="plan-base-m">Reach to base station <span id="plan-base-v"></span></label>
@@ -5763,7 +5778,7 @@ $("plan-pw").addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagati
 $("p-plan").addEventListener("click",planAsk);
 // Planning works on a copy: HOUSEHOLD is swapped for the planned units while planning and the published array comes
 // back on exit, so the public answer, street list and saved street never see a plan.
-const PLANNER={on:false,site:null,published:null,sensors:[],removed:[],base:null,mesh:false,baseM:PLAN.BASE_M.def,meshM:PLAN.MESH_M.def,sel:null,gRef:0,fresh:0};
+const PLANNER={on:false,site:null,published:null,sensors:[],removed:[],base:null,mesh:false,baseM:PLAN.BASE_M.def,meshM:PLAN.MESH_M.def,sel:null,gRef:0,fresh:0,selBase:false,caretakers:{},baseInfo:{name:"",operator:""},careFor:null};
 function planBaseDefault(){const c=SITE_CFG.campus;if(c&&Number.isFinite(c.lat)&&Number.isFinite(c.lon))return {lon:c.lon,lat:c.lat};
   const b=DATA.bbox;return {lon:(b[0]+b[2])/2,lat:(b[1]+b[3])/2};}   // no university in the data: the middle, until it is dragged
 function planEnter(){
@@ -5778,8 +5793,9 @@ function planEnter(){
       .filter(s=>{const o=byId.get(s.id);return (o&&o.x===s.x&&o.y===s.y)||planSnap(s.x,s.y);});}
   if(p){const have=new Set([...p.sensors.map(s=>s.id),...p.removed]);   // units added to the data since the plan was saved join it
     Object.assign(PLANNER,{sensors:p.sensors.concat(pub.filter(h=>!have.has(h.id))).slice(0,PLAN.MAX_SENSORS),removed:p.removed,
-      base:p.base||planBaseDefault(),mesh:p.mesh,baseM:p.baseM,meshM:p.meshM});}
-  else Object.assign(PLANNER,{sensors:pub,removed:[],base:planBaseDefault(),mesh:false,baseM:PLAN.BASE_M.def,meshM:PLAN.MESH_M.def});
+      base:p.base||planBaseDefault(),mesh:p.mesh,baseM:p.baseM,meshM:p.meshM,caretakers:p.caretakers,baseInfo:p.baseInfo});}
+  else Object.assign(PLANNER,{sensors:pub,removed:[],base:planBaseDefault(),mesh:false,baseM:PLAN.BASE_M.def,meshM:PLAN.MESH_M.def,caretakers:{},baseInfo:{name:"",operator:""}});
+  Object.assign(PLANNER,{selBase:false,careFor:null});
   PLANNER.fresh=PLANNER.sensors.reduce((m,s)=>{const k=+((/^BW-N(\d+)$/.exec(s.id)||[])[1]||0);return k>m?k:m;},0);
   document.body.dataset.plan="1";$("plan-bar").hidden=false;$("plan-panel").hidden=false;planBarPlace();
   planSliders();planApply();if(window.bwSetSheet&&innerWidth<900)bwSetSheet(true);$("plan-h").focus({preventScroll:true});}
@@ -5796,19 +5812,43 @@ function planApply(){
     const st=planStreetAt(p.x,p.y),lab=p.fresh?"New sensor "+(+p.id.slice(4)):(st||p.id);
     return {id:p.id,idx:k,name:p.fresh?lab:"Household unit · "+p.id+" (moved)",street:st,bld:null,x:p.x,y:p.y,cx:p.cx,cy:p.cy,lon:p.lon,lat:p.lat,
       gElev:m.gElev,gRef:PLANNER.gRef,hn:"",near:null,short:lab,labelPos:"right",noahCls:m.noahCls,sus:m.sus,
-      expos:pub?pub.expos:0.92+mulberry32(900+k)()*0.2,readings:[],depth:0,rate:0,status:"ok",fresh:!!p.fresh};});
+      expos:pub?pub.expos:0.92+mulberry32(900+k)()*0.2,readings:[],depth:0,rate:0,status:"ok",fresh:!!p.fresh,moved:!p.fresh};});
   if(PLANNER.sel!=null&&!HOUSEHOLD[PLANNER.sel])PLANNER.sel=null;
   selected=PLANNER.sel!=null?HOUSEHOLD[PLANNER.sel]:null;
   PLANNER.net=null;lastEmit=-999;step(0,true);planPanel();}
 // the selected unit: name, street, ground, peak in this weather, base station distance, links
+const planRows=r=>`<dl class="plan-rows">${r.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+const planDeg=(lat,lon)=>Math.abs(lat).toFixed(5)+"° "+(lat>=0?"N":"S")+", "+Math.abs(lon).toFixed(5)+"° "+(lon>=0?"E":"W");
+// the signal estimate for unit i: from its distance to the planned base station against the reach (spec: Sensor details)
+function planSignal(i){const h=HOUSEHOLD[i],B=PLANNER.base,d=distM(B.lat,B.lon,h.lat,h.lon),hp=planNet().hops[i],far=planFmtM(d)+" to the base station";
+  const est=signalEstimate(d,PLANNER.baseM);
+  if(est==="No link"&&hp!=null)return `By relay · ${hp} hops · ${far}`;
+  return est+" · "+far;}
 function planPanelSel(){const sel=PLANNER.sel!=null?HOUSEHOLD[PLANNER.sel]:null;if(!sel)return;
-  const net=planNet(),i=PLANNER.sel,hp=net.hops[i],B=PLANNER.base;
-    $("plan-sel-h").textContent=planName(sel)+(sel.fresh||planName(sel)===sel.id?"":" · "+sel.id);
-    const ln=[];if(sel.street&&sel.street!==planName(sel))ln.push(sel.street);
-    ln.push(`Ground: ${sel.gElev.toFixed(1)} m above sea level`,`Peak in this weather: ${Math.round(planPeak(sel)*100)} cm`,`Base station: ${planFmtM(distM(B.lat,B.lon,sel.lat,sel.lon))} away`);
-    if(PLANNER.mesh){const nb=net.links.filter(l=>l[0]===i||l[1]===i).length;ln.push(`Links to other sensors: ${nb}`,hp===null?"No link to base station":`Hops to base station: ${hp}`);}
-    else ln.push(hp===null?"No link to base station":"Reaches the base station");
-    $("plan-sel-dl").innerHTML=ln.map(t=>`<p>${esc(t)}</p>`).join("");}
+  const net=planNet(),i=PLANNER.sel,now=Math.round(sel.depth*100)+" cm";
+  $("plan-sel-h").textContent=planName(sel)+(sel.fresh||planName(sel)===sel.id?"":" · "+sel.id);
+  const r=[["Status",sel.fresh?`Planned, not installed · ${now} here (simulated)`:`${STATUS_LABEL[sel.status]} · ${now} now`+(sel.moved?" (simulated here)":"")],
+    ["Mount",sel.fresh?"Not installed":sel.bld?"Post":"Gate post"]];
+  if(!sel.fresh){const bv=SyntheticSensorAPI.latest(sel.id,tMin).battery_v;r.push(["Battery",(bv>=3.6?"Good":bv>=3.4?"Low":"Replace soon")+" · "+bv.toFixed(2)+" V"]);}
+  r.push(["Signal (estimate)",planSignal(i)],["Location",(sel.street?sel.street+" · ":"")+planDeg(sel.lat,sel.lon)],
+    ["Ground",sel.gElev.toFixed(1)+" m above sea level"],["Peak in this weather",Math.round(planPeak(sel)*100)+" cm"]);
+  if(PLANNER.mesh)r.push(["Links to other sensors",String(net.links.filter(l=>l[0]===i||l[1]===i).length)]);
+  $("plan-sel-dl").innerHTML=planRows(r);
+  if(PLANNER.careFor!==sel.id){PLANNER.careFor=sel.id;$("plan-care").value=PLANNER.caretakers[sel.id]||"";}}
+// the base station: what it is, where, what it reaches
+function planPanelBase(){$("plan-base").hidden=!PLANNER.selBase;if(!PLANNER.selBase)return;
+  const net=planNet(),B=PLANNER.base,m=lonLatToMap(DATA.bbox,W,H,B.lon,B.lat),st=planStreetAt(m.x,m.y),n=HOUSEHOLD.length,dir=net.baseLinks.length,relay=net.connected-dir;
+  let far=null;for(const k of net.baseLinks){const h=HOUSEHOLD[k],d=distM(B.lat,B.lon,h.lat,h.lon);if(!far||d>far.d)far={d,h};}
+  $("plan-base-h").textContent=PLANNER.baseInfo.name.trim()||"Base station";
+  $("plan-base-dl").innerHTML=planRows([["Type","LoRaWAN gateway"],["Location",(st?st+" · ":"")+planDeg(B.lat,B.lon)],
+    ["Sensors in reach",`${dir} directly`+(PLANNER.mesh?`, ${relay} by relay`:"")+` of ${n}`],
+    ["Farthest direct link",far?planFmtM(far.d)+" · "+planName(far.h):"None in reach"],["Reach setting",planFmtM(PLANNER.baseM)]]);}
+// typed names: kept as typed while typing, cleaned when saved
+let planNameT=0;const planNameSave=()=>{clearTimeout(planNameT);planNameT=setTimeout(planSave,300);};
+$("plan-care").addEventListener("input",e=>{const h=PLANNER.sel!=null&&HOUSEHOLD[PLANNER.sel];if(!h)return;PLANNER.caretakers[h.id]=e.target.value.slice(0,80);planNameSave();});
+$("plan-site").addEventListener("input",e=>{PLANNER.baseInfo.name=e.target.value.slice(0,80);$("plan-base-h").textContent=PLANNER.baseInfo.name.trim()||"Base station";planNameSave();});
+$("plan-op").addEventListener("input",e=>{PLANNER.baseInfo.operator=e.target.value.slice(0,80);planNameSave();});
+for(const id of["plan-care","plan-site","plan-op"])$(id).addEventListener("blur",()=>{clearTimeout(planNameT);planSave();});
 function planPanel(){
   const n=HOUSEHOLD.length,net=planNet(),c=net.connected,k=n-c;
   $("plan-sum").textContent=n+(n===1?" sensor":" sensors")+(n?` · ${c} reach${c===1?"es":""} the base station`+(k?` · ${k} ${k===1?"has":"have"} no link`:""):"");
@@ -5817,13 +5857,16 @@ function planPanel(){
   $("plan-nolink").textContent=lost.length?"No link to base station: "+lost.join(", "):"";
   const sel=PLANNER.sel!=null?HOUSEHOLD[PLANNER.sel]:null;$("plan-sel").hidden=!sel;
   if(!sel||sel.id!==PLANNER.confirmId)$("plan-confirm").hidden=true;
-  planPanelSel();
+  if(PLANNER.sel!=null)PLANNER.selBase=false;   // one thing selected at a time
+  planPanelSel();planPanelBase();
   const list=$("plan-list"),had=list.contains(document.activeElement);
   list.innerHTML=HOUSEHOLD.map((h,i)=>`<li><button type="button" data-i="${i}" aria-current="${i===PLANNER.sel}"><span>${esc(planName(h))}</span><span>${Math.round(h.depth*100)} cm</span></button></li>`).join("");
   if(had&&PLANNER.sel!=null){const b=list.querySelector(`[data-i="${PLANNER.sel}"]`);if(b)b.focus({preventScroll:true});}}
 function planSave(){if(!PLANNER.on)return;
   try{localStorage.setItem("bw-plan-"+PLANNER.site,JSON.stringify({v:1,sensors:PLANNER.sensors.map(s=>s.fresh?{id:s.id,x:s.x,y:s.y,lon:s.lon,lat:s.lat,fresh:true}:{id:s.id,x:s.x,y:s.y,lon:s.lon,lat:s.lat}),
-    removed:PLANNER.removed,base:PLANNER.base,mesh:PLANNER.mesh,baseM:PLANNER.baseM,meshM:PLANNER.meshM}));}catch(e){}}
+    removed:PLANNER.removed,base:PLANNER.base,mesh:PLANNER.mesh,baseM:PLANNER.baseM,meshM:PLANNER.meshM,
+    caretakers:Object.fromEntries(PLANNER.sensors.map(o=>[o.id,cleanName(PLANNER.caretakers[o.id])]).filter(([,v])=>v)),   // removed units' names go
+    baseInfo:{name:cleanName(PLANNER.baseInfo.name),operator:cleanName(PLANNER.baseInfo.operator)}}));}catch(e){}}
 // ---- moving, adding and removing (spec: Sensors)
 const planSay=m=>{$("plan-msg").textContent=m;};
 const planXY=(cx,cy)=>{const r=ovCv.getBoundingClientRect();return {x:(cx-r.left-view.ox)/view.sc,y:(cy-r.top-view.oy)/view.sc};};
@@ -5848,7 +5891,12 @@ function planRemove(i,sure){const o=PLANNER.sensors[i];if(!o)return;
   if(!o.fresh&&!sure){const h=HOUSEHOLD[i];$("plan-confirm-q").textContent="Remove "+o.id+(h&&h.street?" ("+h.street+")":"")+" from this plan? Reset brings it back.";
     PLANNER.confirmId=o.id;$("plan-confirm").hidden=false;$("plan-confirm-no").focus();return;}
   if(!o.fresh)PLANNER.removed.push(o.id);PLANNER.sensors.splice(i,1);PLANNER.sel=null;planApply();planSave();}
-function planSelect(i){PLANNER.sel=i==null||!HOUSEHOLD[i]?null:i;selected=PLANNER.sel==null?null:HOUSEHOLD[PLANNER.sel];$("plan-confirm").hidden=true;drawMap();planPanel();}
+function planSelect(i){PLANNER.sel=i==null||!HOUSEHOLD[i]?null:i;if(PLANNER.sel!=null)PLANNER.selBase=false;selected=PLANNER.sel==null?null:HOUSEHOLD[PLANNER.sel];$("plan-confirm").hidden=true;drawMap();planPanel();
+  if(PLANNER.sel!=null)planShow($("plan-sel"));}
+function planSelectBase(){PLANNER.sel=null;selected=null;PLANNER.selBase=true;$("plan-confirm").hidden=true;
+  $("plan-site").value=PLANNER.baseInfo.name;$("plan-op").value=PLANNER.baseInfo.operator;drawMap();planPanel();planShow($("plan-base"));}
+// bring a details block into view: on phones the sheet opens to it
+function planShow(el){if(innerWidth<900&&window.bwSetSheet)bwSetSheet(true);requestAnimationFrame(()=>el.scrollIntoView({block:"nearest"}));}
 function planAddMode(on){PLANNER.adding=on;$("plan-add").setAttribute("aria-pressed",on?"true":"false");planSay(on?"Tap the map where the new sensor goes.":"");}
 function planPtrDown(e){
   if(ptrs.size>1){planDragCancel();return;}            // a second finger: this is a pinch, the unit stays
@@ -5866,7 +5914,7 @@ function planPtrUp(e,p){const d=PLANNER.drag;
   if(e.type!=="pointerup"){planDragCancel();return;}
   PLANNER.drag=null;
   if(d&&d.h.kind==="base"){if(d.moved){const m=planXY(e.clientX,e.clientY);
-      if(!planBaseTo(m.x,m.y)){PLANNER.drag=d;planDragCancel();}}return;}
+      if(!planBaseTo(m.x,m.y)){PLANNER.drag=d;planDragCancel();}}else planSelectBase();return;}
   if(d){if(!d.moved){planSelect(PLANNER.sel===d.h.i?null:d.h.i);return;}
     const m=planXY(e.clientX,e.clientY);if(!planMove(d.h.i,m.x,m.y)){PLANNER.drag=d;planDragCancel();}return;}
   if(dragMoved||ptrs.size)return;                     // the end of a pan or a pinch
@@ -5884,7 +5932,7 @@ const PLAN_ARROWS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0
 $("plan-panel").addEventListener("keydown",e=>{
   if(e.key==="Escape"&&!$("plan-confirm").hidden){$("plan-confirm").hidden=true;$("plan-remove").focus();e.preventDefault();return;}
   if(e.key==="Escape"&&!$("plan-reset-confirm").hidden){$("plan-reset-confirm").hidden=true;$("plan-reset").focus();e.preventDefault();return;}
-  if(e.key==="Escape"){if(PLANNER.adding)planAddMode(false);else if(PLANNER.sel!=null)planSelect(null);e.preventDefault();return;}
+  if(e.key==="Escape"){if(PLANNER.adding)planAddMode(false);else if(PLANNER.sel!=null)planSelect(null);else if(PLANNER.selBase){PLANNER.selBase=false;planPanel();drawMap();}e.preventDefault();return;}
   if(PLAN_ARROWS[e.key]&&e.target.id==="plan-base-btn"){e.preventDefault();const v=PLAN_ARROWS[e.key],k=e.shiftKey?5:1,b=lonLatToMap(DATA.bbox,W,H,PLANNER.base.lon,PLANNER.base.lat);
     PLANNER.base=mapToLonLat(DATA.bbox,W,H,Math.max(0,Math.min(W,b.x+v[0]*k*W/GW)),Math.max(0,Math.min(H,b.y+v[1]*k*H/GH)));PLANNER.net=null;PLANNER.kbBase=true;drawMap();return;}
   const v=PLAN_ARROWS[e.key],b=e.target.closest&&e.target.closest("#plan-list button[data-i]");if(!v||!b)return;e.preventDefault();
@@ -5906,10 +5954,10 @@ function planSliders(){const b=$("plan-base-m"),m=$("plan-mesh-m");b.value=PLANN
 function planRadio(){PLANNER.baseM=+$("plan-base-m").value;PLANNER.meshM=+$("plan-mesh-m").value;PLANNER.mesh=$("plan-mesh").checked;PLANNER.net=null;planSliders();drawMap();planPanel();}
 for(const id of ["plan-base-m","plan-mesh-m"]){$(id).addEventListener("input",planRadio);$(id).addEventListener("change",planSave);}
 $("plan-mesh").addEventListener("change",()=>{planRadio();planSave();});
-$("plan-base-btn").addEventListener("click",()=>planSay("Use the arrow keys to move the base station, or drag it on the map."));
+$("plan-base-btn").addEventListener("click",()=>{planSelectBase();planSay("Use the arrow keys to move the base station, or drag it on the map.");});
 function planReset(){try{localStorage.removeItem("bw-plan-"+PLANNER.site);}catch(e){}
   Object.assign(PLANNER,{sensors:PLANNER.published.map(h=>({id:h.id,x:h.x,y:h.y,lon:h.lon,lat:h.lat})),removed:[],base:planBaseDefault(),
-    mesh:false,baseM:PLAN.BASE_M.def,meshM:PLAN.MESH_M.def,fresh:0,sel:null});planSay("");planSliders();planApply();}
+    mesh:false,baseM:PLAN.BASE_M.def,meshM:PLAN.MESH_M.def,fresh:0,sel:null,selBase:false,caretakers:{},baseInfo:{name:"",operator:""},careFor:null});planSay("");planSliders();planApply();}
 $("plan-reset").addEventListener("click",()=>{const n=PLANNER.published.length;
   $("plan-reset-q").textContent=`Replace your plan with the ${n} proposed spot${n===1?"":"s"}?`;$("plan-reset-confirm").hidden=false;$("plan-reset-no").focus();});
 $("plan-reset-yes").addEventListener("click",()=>{$("plan-reset-confirm").hidden=true;planReset();$("plan-h").focus({preventScroll:true});});
@@ -5930,7 +5978,7 @@ function drawPlan(ctx,wx,wy,P,over){
   const mast=()=>{ctx.beginPath();ctx.moveTo(bx-7,by+10);ctx.lineTo(bx,by-9);ctx.lineTo(bx+7,by+10);ctx.moveTo(bx-4,by+3);ctx.lineTo(bx+4,by+3);
     for(const r of[6,11]){ctx.moveTo(bx+r*Math.cos(-2.5),by-9+r*Math.sin(-2.5));ctx.arc(bx,by-9,r,-2.5,-0.64);}};
   ctx.lineWidth=6;ctx.strokeStyle=P.markerFill;mast();ctx.stroke();
-  ctx.lineWidth=2.25;ctx.strokeStyle=P.markerInk;mast();ctx.stroke();
+  ctx.lineWidth=PLANNER.selBase?3:2.25;ctx.strokeStyle=PLANNER.selBase?P.select:P.markerInk;mast();ctx.stroke();
   ctx.font="700 12.5px "+CANVAS_FONT;ctx.textAlign="left";ctx.textBaseline="middle";
   ctx.lineWidth=5;ctx.strokeStyle=P.labelHalo;ctx.strokeText("Base station",bx+16,by);
   ctx.fillStyle=P.markerInk;ctx.fillText("Base station",bx+16,by);

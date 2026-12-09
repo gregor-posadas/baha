@@ -183,8 +183,8 @@ async function task5(b,w){
   assert(s.n>0&&s.nolink.startsWith("No link to base station: ")&&s.saved===200,"sensors out of reach are listed under No link to base station, and the range is saved: "+JSON.stringify(s));
   // the selected sensor's details
   await pg.evaluate(()=>planSelect(0));
-  s=await pg.evaluate(()=>document.getElementById('plan-sel-dl').textContent);
-  assert(/Ground: [\d.]+ m above sea level/.test(s)&&/Peak in this weather: \d+ cm/.test(s)&&/Base station: [\d,]+ m away/.test(s)&&/(Hops to base station: \d+|No link to base station)/.test(s),"the selected sensor shows ground, peak, distance to the base station and (mesh on) its links and hops: "+s);
+  s=await pg.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#plan-sel-dl dt')].map(d=>[d.textContent,d.nextElementSibling.textContent])));
+  assert(/^[\d.]+ m above sea level$/.test(s["Ground"])&&/^\d+ cm$/.test(s["Peak in this weather"])&&/[\d,]+ m to the base station/.test(s["Signal (estimate)"])&&/^\d+$/.test(s["Links to other sensors"]),"the selected sensor shows ground, peak, signal with distance to the base station and (mesh on) its links: "+JSON.stringify(s));
   // Reset asks, then restores the published layout and the default ranges
   await pg.evaluate(()=>{planMove(0,HOUSEHOLD[0].x+20,HOUSEHOLD[0].y);});
   await pg.click('#plan-reset');
@@ -279,6 +279,60 @@ async function details2(b,w){
   assert(!errs.length,"no page errors: "+errs.join(" | "));await ctx.close();
 }
 
+async function details3(b){
+  const {ctx,pg,errs}=await planCtx(b,1280);
+  const rows=sel=>pg.evaluate(sel=>Object.fromEntries([...document.querySelectorAll(sel+' dt')].map(d=>[d.textContent,d.nextElementSibling.textContent])),sel);
+  await pg.goto(U+'#tv');await up(pg);await pg.evaluate(()=>localStorage.removeItem('bw-plan-tv'));await pg.click('#p-plan');await pg.waitForTimeout(300);
+  // an installed sensor
+  await pg.evaluate(()=>planSelect(0));let r=await rows('#plan-sel-dl');
+  let want=await pg.evaluate(()=>{const h=HOUSEHOLD[0],B=PLANNER.base;const d=distM(B.lat,B.lon,h.lat,h.lon);return signalEstimate(d,PLANNER.baseM)+" · "+Math.round(d).toLocaleString("en-US")+" m to the base station";});
+  assert(r["Status"]&&r["Mount"]==="Gate post"&&/^(Good|Low|Replace soon) · \d\.\d\d V$/.test(r["Battery"])&&r["Signal (estimate)"]===want&&r["Location"]&&r["Ground"]&&r["Peak in this weather"],"an installed sensor's rows: "+JSON.stringify(r));
+  // a new sensor
+  await pg.evaluate(()=>{const h=HOUSEHOLD[4];planAdd(h.x+30,h.y);});r=await rows('#plan-sel-dl');
+  assert(/^Planned, not installed/.test(r["Status"])&&r["Mount"]==="Not installed"&&!("Battery" in r),"a planned sensor says it is not installed and has no battery: "+JSON.stringify(r));
+  // a moved sensor
+  await pg.evaluate(()=>{const p=PLANNER.published[2],f=PLANNER.published[6];planMove(2,f.x+6,f.y);});r=await rows('#plan-sel-dl');
+  assert(/\(simulated here\)/.test(r["Status"])&&"Battery" in r,"a moved sensor's reading is simulated at its new spot and it keeps its battery: "+JSON.stringify(r));
+  // caretaker: typing survives the clock; saved; back after reload
+  await pg.evaluate(()=>planSelect(0));await pg.fill('#plan-care','Aling Nena');
+  let s=await pg.evaluate(()=>{for(let k=0;k<5;k++)step(0,true);return {v:document.getElementById('plan-care').value,f:document.activeElement.id};});
+  assert(s.v==="Aling Nena"&&s.f==="plan-care","typing a caretaker survives the clock's redraws: "+JSON.stringify(s));
+  await pg.locator('#plan-care').blur();
+  await pg.reload();await up(pg);await pg.click('#p-plan');await pg.waitForTimeout(300);
+  s=await pg.evaluate(()=>{const i=HOUSEHOLD.findIndex(h=>h.id==="BW-H01");planSelect(i);return document.getElementById('plan-care').value;});
+  assert(s==="Aling Nena","the caretaker is back after a reload: "+s);
+  s=await pg.evaluate(()=>{planRemove(HOUSEHOLD.findIndex(h=>h.id==="BW-H01"),true);return JSON.parse(localStorage.getItem('bw-plan-tv')).caretakers||{};});
+  assert(!("BW-H01" in s),"a removed sensor's caretaker is dropped: "+JSON.stringify(s));
+  // the base station: a tap selects it
+  s=await pg.evaluate(()=>{const o=document.getElementById('overlay');o.setPointerCapture=()=>{};const r=o.getBoundingClientRect(),m=lonLatToMap(DATA.bbox,W,H,PLANNER.base.lon,PLANNER.base.lat),x=r.left+view.ox+m.x*view.sc,y=r.top+view.oy+m.y*view.sc;
+    planSelect(0);const ev=t=>o.dispatchEvent(new PointerEvent(t,{pointerId:1,clientX:x,clientY:y,isPrimary:true,pointerType:"mouse",bubbles:true}));ev("pointerdown");ev("pointerup");
+    return {base:!document.getElementById('plan-base').hidden,sel:document.getElementById('plan-sel').hidden,idx:PLANNER.sel};});
+  assert(s.base&&s.sel&&s.idx===null,"a tap on the base station shows its block and deselects the sensor: "+JSON.stringify(s));
+  r=await rows('#plan-base-dl');
+  assert(r["Type"]==="LoRaWAN gateway"&&r["Location"]&&/directly/.test(r["Sensors in reach"])&&r["Farthest direct link"],"the base station's rows: "+JSON.stringify(r));
+  await pg.fill('#plan-site','Barangay hall roof');await pg.fill('#plan-op','Barangay Teachers Village East');await pg.locator('#plan-op').blur();
+  await pg.reload();await up(pg);await pg.click('#p-plan');await pg.waitForTimeout(300);await pg.click('#plan-base-btn');
+  s=await pg.evaluate(()=>({base:!document.getElementById('plan-base').hidden,site:document.getElementById('plan-site').value,op:document.getElementById('plan-op').value,h:document.getElementById('plan-base-h').textContent}));
+  assert(s.base&&s.site==="Barangay hall roof"&&s.op==="Barangay Teachers Village East"&&s.h==="Barangay hall roof","Move base station selects it; site name and operator are back after a reload: "+JSON.stringify(s));
+  s=await pg.evaluate(()=>{planSelect(1);return document.getElementById('plan-base').hidden&&!document.getElementById('plan-sel').hidden;});
+  assert(s,"selecting a sensor hides the base station block");
+  // reset clears every name
+  await pg.click('#plan-reset');await pg.click('#plan-reset-yes');
+  s=await pg.evaluate(()=>({c:PLANNER.caretakers,b:PLANNER.baseInfo}));
+  assert(!Object.keys(s.c).length&&!s.b.name&&!s.b.operator,"Reset clears the typed names: "+JSON.stringify(s));
+  assert(!errs.length,"no page errors: "+errs.join(" | "));await ctx.close();
+  // 375: a long name doesn't widen the page; a tap on a sensor opens the sheet
+  const m=await planCtx(b,375);await m.pg.goto(U+'#tv');await up(m.pg);await m.pg.evaluate(()=>localStorage.removeItem('bw-plan-tv'));await menu(m.pg);await m.pg.click('#p-plan');await m.pg.waitForTimeout(300);
+  await m.pg.evaluate(()=>planSelect(0));await m.pg.fill('#plan-care','x'.repeat(80));
+  s=await m.pg.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:innerWidth,pw:Math.round(document.getElementById('plan-panel').getBoundingClientRect().width)}));
+  assert(s.sw<=s.iw&&s.pw<=s.iw,"375px: an 80-character name doesn't widen the page: "+JSON.stringify(s));
+  s=await m.pg.evaluate(async()=>{bwSetSheet(false);await new Promise(r=>setTimeout(r,400));const o=document.getElementById('overlay');o.setPointerCapture=()=>{};const r=o.getBoundingClientRect(),h=HOUSEHOLD[2],x=r.left+view.ox+h.x*view.sc,y=r.top+view.oy+h.y*view.sc;
+    const ev=t=>o.dispatchEvent(new PointerEvent(t,{pointerId:1,clientX:x,clientY:y,isPrimary:true,pointerType:"touch",bubbles:true}));ev("pointerdown");ev("pointerup");await new Promise(r=>setTimeout(r,400));
+    return {sel:PLANNER.sel,open:document.getElementById('p-panel').classList.contains('open')};});
+  assert(s.sel===2&&s.open,"375px: a tap on a sensor selects it and opens the sheet to its details: "+JSON.stringify(s));
+  assert(!m.errs.length,"no page errors (375): "+m.errs.join(" | "));await m.ctx.close();
+}
+
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.BW_CHROMIUM||'/opt/pw-browsers/chromium',args:['--no-sandbox']});
   assert(!new RegExp('\\b'+WORD+'\\b','i').test(fs.readFileSync(__dirname+'/bahawatch_dashboard.html','utf8')),"the page holds only the password's hash, not the word (not even in a comment)");
@@ -288,5 +342,6 @@ async function details2(b,w){
   for(const w of [375,1280])await task5(b,w);
   await reviewFixes(b);
   for(const w of [375,1280])await details2(b,w);
+  await details3(b);
   await b.close();
 })();
