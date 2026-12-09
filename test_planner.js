@@ -213,6 +213,51 @@ async function task5(b,w){
   await ctx.close();
 }
 
+// final review fixes (2026-12-08)
+async function reviewFixes(b){
+  const ctx=await b.newContext({viewport:{width:1280,height:900}});
+  await ctx.addInitScript(()=>{try{localStorage.setItem("bw-asked:tv","1");sessionStorage.setItem("bw-plan-unlocked","1");}catch(e){}});
+  const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+  await pg.goto(U+'#tv');await up(pg);
+  const enter=()=>pg.evaluate(async()=>{if(PLANNER.on)planExit();localStorage.removeItem('bw-plan-tv');document.getElementById('p-plan').click();await new Promise(r=>setTimeout(r,250));});
+  await enter();
+  let s=await pg.evaluate(()=>{planSelect(0);document.getElementById('plan-remove').click();planMove(4,HOUSEHOLD[4].x+4,HOUSEHOLD[4].y);
+    const shown=!document.getElementById('plan-confirm').hidden;return {shown,ids:HOUSEHOLD.map(h=>h.id).join()};});
+  assert(!s.shown&&s.ids.includes('BW-H01')&&s.ids.includes('BW-H05'),"a remove question closes when another sensor is moved; nothing is removed: "+JSON.stringify(s));
+  await enter();
+  s=await pg.evaluate(()=>{planSelect(0);const pk=document.getElementById('plan-sel-dl').textContent;document.querySelector('.p-scen [data-sc="typhoon"]').click();tMin=300;step(0,true);
+    return {changed:document.getElementById('plan-sel-dl').textContent!==pk,list:document.querySelector('#plan-list button[data-i="0"] span:last-child').textContent,want:Math.round(HOUSEHOLD[0].depth*100)+" cm"};});
+  assert(s.changed&&s.list===s.want,"the panel's peak and readings follow the weather and the clock: "+JSON.stringify(s));
+  await pg.evaluate(()=>document.querySelector('.p-scen [data-sc="monsoon"]').click());
+  await enter();
+  s=await pg.evaluate(()=>{const pub=PLANNER.published[2],far=PLANNER.published[6];planMove(2,far.x+6,far.y);return {street:HOUSEHOLD[2].street,old:pub.street,head:document.getElementById('plan-sel-h').textContent};});
+  assert(s.street!==s.old&&!/BW-H03 · BW-H03/.test(s.head),"a moved sensor takes the street it now sits on: "+JSON.stringify(s));
+  await enter();
+  s=await pg.evaluate(()=>{const p=PLANNER.published[1],gx=Math.floor(p.x/W*GW),gy=Math.floor(p.y/H*GH);planMove(1,(gx+0.5)*W/GW,(gy+0.5)*H/GH);
+    return {same:HOUSEHOLD[1].cx===p.cx&&HOUSEHOLD[1].cy===p.cy&&HOUSEHOLD[1].gElev===p.gElev};});
+  assert(s.same,"a nudge within the sensor's own cell keeps its published model cell and reading");
+  await enter();
+  s=await pg.evaluate(()=>{setView('details');const a={on:PLANNER.on};setView('public');return a;});
+  assert(!s.on,"opening Details ends planning");
+  await enter();
+  s=await pg.evaluate(async()=>{planRemove(2,true);selectTab('try');await new Promise(r=>setTimeout(r,600));return {on:PLANNER.on,n:HOUSEHOLD.length};});
+  assert(!s.on&&s.n===8,"the Try reporting tab ends planning and restores the published sensors: "+JSON.stringify(s));
+  // a saved plan with bad x/y, an off-street new sensor and a malformed id opens cleanly
+  await pg.evaluate(()=>{const b=DATA_ALL.tv.bbox;localStorage.setItem('bw-plan-tv',JSON.stringify({v:1,sensors:[{id:'BW-H01',x:-50,y:-9999,lon:b[0]*0.7+b[2]*0.3,lat:b[1]*0.4+b[3]*0.6},
+    {id:'BW-N03',x:5,y:5,lon:b[0]+1e-5,lat:b[3]-1e-5,fresh:true},{id:'zz',x:5,y:5,lon:(b[0]+b[2])/2,lat:(b[1]+b[3])/2,fresh:true}],removed:[],base:null,mesh:false,baseM:2000,meshM:300}));});
+  await pg.goto(U+'#tv');await up(pg);await pg.click('#p-plan');await pg.waitForTimeout(300);
+  s=await pg.evaluate(()=>({ids:HOUSEHOLD.map(h=>h.id).join(),inside:HOUSEHOLD.every(h=>h.x>=0&&h.y>=0&&h.x<=W&&h.y<=H&&h.cx>=0&&h.cy>=0)}));
+  assert(s.inside&&!s.ids.includes('BW-N03')&&!s.ids.includes('zz'),"a saved plan is placed from lon/lat; off-street and malformed new sensors are dropped: "+JSON.stringify(s));
+  assert(!errs.length,"no page errors: "+errs.join(" | "));
+  await ctx.close();
+  // phones: exiting returns focus to the menu button
+  const m=await b.newContext({viewport:{width:375,height:812}});
+  await m.addInitScript(()=>{try{localStorage.setItem("bw-asked:tv","1");localStorage.removeItem("bw-plan-tv");sessionStorage.setItem("bw-plan-unlocked","1");}catch(e){}});
+  const mp=await m.newPage();await mp.goto(U+'#tv');await up(mp);await menu(mp);await mp.click('#p-plan');await mp.waitForTimeout(300);await mp.click('#plan-exit');await mp.waitForTimeout(300);
+  assert(await mp.evaluate(()=>document.activeElement.id==="p-menu"),"375px: exiting the planner returns focus to the menu button");
+  await m.close();
+}
+
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.BW_CHROMIUM||'/opt/pw-browsers/chromium',args:['--no-sandbox']});
   assert(!new RegExp('\\b'+WORD+'\\b','i').test(fs.readFileSync(__dirname+'/bahawatch_dashboard.html','utf8')),"the page holds only the password's hash, not the word (not even in a comment)");
@@ -220,5 +265,6 @@ async function task5(b,w){
   await task3(b);
   await task4(b);
   for(const w of [375,1280])await task5(b,w);
+  await reviewFixes(b);
   await b.close();
 })();

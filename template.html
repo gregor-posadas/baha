@@ -4477,6 +4477,7 @@ function step(dtMs,force){
     refreshCards();
     updateImpact();
     renderPublic();
+    if(document.body.dataset.plan==="1")planTick();   // the planner panel's readings and peak
   }
   document.getElementById("clock").textContent=clockStr(tMin);
   scrub.setAttribute("aria-valuenow",Math.round(tMin));scrub.setAttribute("aria-valuetext",clockStr(tMin)+(playing?" playing":" paused"));
@@ -4797,6 +4798,7 @@ function syncTryUI(){
 }
 let tryWasLive=false;                                           // live mode is restored when the person leaves the tab
 function enterTry(){
+  if(window.bwPlanLeave)bwPlanLeave();   // the Try tab keeps the hash's place, so neither switchSite nor hashchange ends planning
   countryBack(true);
   if(!TRY||LIVE)tryWasLive=LIVE;
   TRY=true;LIVE=false;
@@ -5669,6 +5671,7 @@ document.addEventListener("click",e=>{
 /* ---------- view switching: the map canvas moves between the two layouts ---------- */
 function dismissCoach(){try{localStorage.setItem("bw-coach","1");}catch(e){}const c=$("p-coach");if(c)c.className="p-coach off";}
 function setView(v){
+  if(v!=="public"&&window.bwPlanLeave)bwPlanLeave();   // planning lives in the public view only
   const prevView=VIEW;
   VIEW=v;document.body.dataset.view=v;
   syncLiveUI();syncCampusUI();
@@ -5765,9 +5768,12 @@ function planEnter(){
   if(PLANNER.on)return;
   if(SCARD&&SCARD.s)sCardClose();selected=null;
   document.body.dataset.plan="1";if(window.V3D&&V3D.on)v3dSet(false);v3dPaint();   // planning is on the flat map (v3dOK)
-  Object.assign(PLANNER,{on:true,site:SITE,published:HOUSEHOLD,gRef:HOUSEHOLD.length?HOUSEHOLD[0].gRef:0,sel:null,drag:null,kb:null,adding:false});planSay("");$("plan-add").setAttribute("aria-pressed","false");
+  Object.assign(PLANNER,{on:true,site:SITE,published:HOUSEHOLD,gRef:HOUSEHOLD.length?HOUSEHOLD[0].gRef:0,sel:null,drag:null,kb:null,adding:false,confirmId:null});$("plan-confirm").hidden=true;$("plan-reset-confirm").hidden=true;planSay("");$("plan-add").setAttribute("aria-pressed","false");
   const pub=HOUSEHOLD.map(h=>({id:h.id,x:h.x,y:h.y,lon:h.lon,lat:h.lat}));
-  let p=null;try{const t=localStorage.getItem("bw-plan-"+SITE);if(t)p=parsePlan(t,pub.map(h=>h.id),DATA.bbox);}catch(e){}
+  let p=null;try{const t=localStorage.getItem("bw-plan-"+SITE);if(t)p=parsePlan(t,pub.map(h=>h.id),DATA.bbox,{W,H});}catch(e){}
+  if(p){const byId=new Map(pub.map(h=>[h.id,h]));   // lon/lat round trips to within a map unit: that is the published spot
+    p.sensors=p.sensors.map(s=>{const o=byId.get(s.id);return o&&Math.hypot(s.x-o.x,s.y-o.y)<1?Object.assign({},s,{x:o.x,y:o.y,lon:o.lon,lat:o.lat}):s;})
+      .filter(s=>{const o=byId.get(s.id);return (o&&o.x===s.x&&o.y===s.y)||planSnap(s.x,s.y);});}
   if(p){const have=new Set([...p.sensors.map(s=>s.id),...p.removed]);   // units added to the data since the plan was saved join it
     Object.assign(PLANNER,{sensors:p.sensors.concat(pub.filter(h=>!have.has(h.id))).slice(0,PLAN.MAX_SENSORS),removed:p.removed,
       base:p.base||planBaseDefault(),mesh:p.mesh,baseM:p.baseM,meshM:p.meshM});}
@@ -5780,17 +5786,27 @@ function planEnter(){
 function planApply(){
   const byId=new Map(PLANNER.published.map(h=>[h.id,h]));
   HOUSEHOLD=PLANNER.sensors.map((p,k)=>{
-    const pub=byId.get(p.id),same=pub&&pub.x===p.x&&pub.y===p.y;
-    if(same){p.cx=pub.cx;p.cy=pub.cy;return Object.assign({},pub,{idx:k,readings:[],el:null,_hs:1});}
+    const pub=byId.get(p.id),cell=o=>Math.min((o.x/W*GW)|0,GW-1)+","+Math.min((o.y/H*GH)|0,GH-1);
+    if(pub&&(pub.x===p.x&&pub.y===p.y||cell(pub)===cell(p))){p.cx=pub.cx;p.cy=pub.cy;   // in place, or nudged within its cell: the published unit, reading unchanged
+      return Object.assign({},pub,{idx:k,x:p.x,y:p.y,lon:p.lon,lat:p.lat,readings:[],el:null,_hs:1});}
     if(p.cx==null){const gx=Math.min((p.x/W*GW)|0,GW-1),gy=Math.min((p.y/H*GH)|0,GH-1),sn=snapToStreet(STREETMASK,GW,GH,gx,gy,PLAN.SNAP_M/CELL_M);p.cx=sn?sn.cx:gx;p.cy=sn?sn.cy:gy;}
     const m=sensorModel({x:p.x,y:p.y,cx:p.cx,cy:p.cy,W,H,GW,GH,elev,noah5:NOAH["5"],noah25:NOAH["25"],noah100:NOAH["100"],nb:NB,gRef:PLANNER.gRef});
-    const lab=p.fresh?"New sensor "+(+p.id.slice(4)):p.id;
-    return {id:p.id,idx:k,name:p.fresh?lab:"Household unit · "+p.id+" (moved)",street:pub?pub.street:"",bld:null,x:p.x,y:p.y,cx:p.cx,cy:p.cy,lon:p.lon,lat:p.lat,
+    const st=planStreetAt(p.x,p.y),lab=p.fresh?"New sensor "+(+p.id.slice(4)):(st||p.id);
+    return {id:p.id,idx:k,name:p.fresh?lab:"Household unit · "+p.id+" (moved)",street:st,bld:null,x:p.x,y:p.y,cx:p.cx,cy:p.cy,lon:p.lon,lat:p.lat,
       gElev:m.gElev,gRef:PLANNER.gRef,hn:"",near:null,short:lab,labelPos:"right",noahCls:m.noahCls,sus:m.sus,
       expos:pub?pub.expos:0.92+mulberry32(900+k)()*0.2,readings:[],depth:0,rate:0,status:"ok",fresh:!!p.fresh};});
   if(PLANNER.sel!=null&&!HOUSEHOLD[PLANNER.sel])PLANNER.sel=null;
   selected=PLANNER.sel!=null?HOUSEHOLD[PLANNER.sel]:null;
   PLANNER.net=null;lastEmit=-999;step(0,true);planPanel();}
+// the selected unit: name, street, ground, peak in this weather, base station distance, links
+function planPanelSel(){const sel=PLANNER.sel!=null?HOUSEHOLD[PLANNER.sel]:null;if(!sel)return;
+  const net=planNet(),i=PLANNER.sel,hp=net.hops[i],B=PLANNER.base;
+    $("plan-sel-h").textContent=planName(sel)+(sel.fresh||planName(sel)===sel.id?"":" · "+sel.id);
+    const ln=[];if(sel.street&&sel.street!==planName(sel))ln.push(sel.street);
+    ln.push(`Ground: ${sel.gElev.toFixed(1)} m above sea level`,`Peak in this weather: ${Math.round(planPeak(sel)*100)} cm`,`Base station: ${planFmtM(distM(B.lat,B.lon,sel.lat,sel.lon))} away`);
+    if(PLANNER.mesh){const nb=net.links.filter(l=>l[0]===i||l[1]===i).length;ln.push(`Links to other sensors: ${nb}`,hp===null?"No link to base station":`Hops to base station: ${hp}`);}
+    else ln.push(hp===null?"No link to base station":"Reaches the base station");
+    $("plan-sel-dl").innerHTML=ln.map(t=>`<p>${esc(t)}</p>`).join("");}
 function planPanel(){
   const n=HOUSEHOLD.length,net=planNet(),c=net.connected,k=n-c;
   $("plan-sum").textContent=n+(n===1?" sensor":" sensors")+(n?` · ${c} reach${c===1?"es":""} the base station`+(k?` · ${k} ${k===1?"has":"have"} no link`:""):"");
@@ -5798,13 +5814,8 @@ function planPanel(){
   const lost=HOUSEHOLD.filter((h,i)=>net.hops[i]===null).map(planName);$("plan-nolink").hidden=!lost.length;
   $("plan-nolink").textContent=lost.length?"No link to base station: "+lost.join(", "):"";
   const sel=PLANNER.sel!=null?HOUSEHOLD[PLANNER.sel]:null;$("plan-sel").hidden=!sel;
-  if(sel){const i=PLANNER.sel,hp=net.hops[i],B=PLANNER.base;
-    $("plan-sel-h").textContent=planName(sel)+(sel.fresh?"":" · "+sel.id);
-    const ln=[];if(sel.street&&sel.street!==planName(sel))ln.push(sel.street);
-    ln.push(`Ground: ${sel.gElev.toFixed(1)} m above sea level`,`Peak in this weather: ${Math.round(planPeak(sel)*100)} cm`,`Base station: ${planFmtM(distM(B.lat,B.lon,sel.lat,sel.lon))} away`);
-    if(PLANNER.mesh){const nb=net.links.filter(l=>l[0]===i||l[1]===i).length;ln.push(`Links to other sensors: ${nb}`,hp===null?"No link to base station":`Hops to base station: ${hp}`);}
-    else ln.push(hp===null?"No link to base station":"Reaches the base station");
-    $("plan-sel-dl").innerHTML=ln.map(t=>`<p>${esc(t)}</p>`).join("");}
+  if(!sel||sel.id!==PLANNER.confirmId)$("plan-confirm").hidden=true;
+  planPanelSel();
   const list=$("plan-list"),had=list.contains(document.activeElement);
   list.innerHTML=HOUSEHOLD.map((h,i)=>`<li><button type="button" data-i="${i}" aria-current="${i===PLANNER.sel}"><span>${esc(planName(h))}</span><span>${Math.round(h.depth*100)} cm</span></button></li>`).join("");
   if(had&&PLANNER.sel!=null){const b=list.querySelector(`[data-i="${PLANNER.sel}"]`);if(b)b.focus({preventScroll:true});}}
@@ -5833,7 +5844,7 @@ function planAdd(x,y){if(PLANNER.sensors.length>=PLAN.MAX_SENSORS){planSay("A pl
 // a published unit asks first (spec: Reset brings it back); a new one goes at once
 function planRemove(i,sure){const o=PLANNER.sensors[i];if(!o)return;
   if(!o.fresh&&!sure){const h=HOUSEHOLD[i];$("plan-confirm-q").textContent="Remove "+o.id+(h&&h.street?" ("+h.street+")":"")+" from this plan? Reset brings it back.";
-    $("plan-confirm").hidden=false;$("plan-confirm-no").focus();return;}
+    PLANNER.confirmId=o.id;$("plan-confirm").hidden=false;$("plan-confirm-no").focus();return;}
   if(!o.fresh)PLANNER.removed.push(o.id);PLANNER.sensors.splice(i,1);PLANNER.sel=null;planApply();planSave();}
 function planSelect(i){PLANNER.sel=i==null||!HOUSEHOLD[i]?null:i;selected=PLANNER.sel==null?null:HOUSEHOLD[PLANNER.sel];$("plan-confirm").hidden=true;drawMap();planPanel();}
 function planAddMode(on){PLANNER.adding=on;$("plan-add").setAttribute("aria-pressed",on?"true":"false");planSay(on?"Tap the map where the new sensor goes.":"");}
@@ -5861,7 +5872,8 @@ function planPtrUp(e,p){const d=PLANNER.drag;
   planSelect(null);}
 $("plan-add").addEventListener("click",()=>planAddMode(!PLANNER.adding));
 $("plan-remove").addEventListener("click",()=>{if(PLANNER.sel!=null)planRemove(PLANNER.sel);});
-$("plan-confirm-yes").addEventListener("click",()=>{if(PLANNER.sel!=null){planRemove(PLANNER.sel,true);$("plan-h").focus({preventScroll:true});}});
+$("plan-confirm-yes").addEventListener("click",()=>{const i=PLANNER.sensors.findIndex(o=>o.id===PLANNER.confirmId);$("plan-confirm").hidden=true;   // the unit the question named
+  if(i>=0){planRemove(i,true);$("plan-h").focus({preventScroll:true});}});
 $("plan-confirm-no").addEventListener("click",()=>{$("plan-confirm").hidden=true;$("plan-remove").focus();});
 // the list: Tab to a unit; arrows move it one model cell (Shift: five) and it snaps when the key is let go; Escape deselects
 $("plan-list").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)planSelect(+b.dataset.i);});
@@ -5922,12 +5934,22 @@ function drawPlan(ctx,wx,wy,P,over){
   ctx.fillStyle=P.markerInk;ctx.fillText("Base station",bx+16,by);
   ctx.restore();mapDrawn.planBase=true;}
 
+// the name of the nearest named road within 100 m of a map spot, else ""
+function planStreetAt(x,y){const lim=PLAN.SNAP_M*W/(GW*CELL_M);let best="",bd=lim;
+  for(const r of DATA.roads){if(!r.n)continue;const q=r.p;for(let k=1;k<q.length;k++){const[ax,ay]=q[k-1],[bx,by]=q[k],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;
+    const t=L?Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/L)):0,d=Math.hypot(x-ax-t*dx,y-ay-t*dy);if(d<bd){bd=d;best=r.n;}}}
+  return best;}
+// each emit while planning: the listed readings in place (no rebuild, focus stays), and the selected unit's lines
+function planTick(){if(!PLANNER.on)return;
+  for(const b of $("plan-list").querySelectorAll("button[data-i]")){const h=HOUSEHOLD[+b.dataset.i];if(h)b.lastElementChild.textContent=Math.round(h.depth*100)+" cm";}
+  planPanelSel();}
+
 function planExit(){
   if(!PLANNER.on)return;
   Object.assign(PLANNER,{on:false,sel:null});HOUSEHOLD=PLANNER.published;selected=null;
   delete document.body.dataset.plan;$("plan-bar").hidden=true;$("plan-panel").hidden=true;v3dPaint();
   lastEmit=-999;step(0,true);
-  const b=$("p-plan");if(b.offsetParent)b.focus({preventScroll:true});}
+  const b=$("p-plan");(b.offsetParent?b:$("p-menu")).focus({preventScroll:true});}   // on phones the button sits in the closed menu
 $("plan-exit").addEventListener("click",planExit);
 window.bwPlanLeave=()=>{if(PLANNER.on)planExit();};   // switchSite() calls it before the next place loads
 window.addEventListener("hashchange",()=>{if(PLANNER.on&&location.hash.replace(/^#/,"").split("/")[0]!==PLANNER.site)planExit();});

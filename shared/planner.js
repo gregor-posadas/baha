@@ -74,8 +74,9 @@ export function network(sensors, base, { mesh, baseM, meshM }) {
 }
 
 // A saved plan, checked against today's data: null for anything unreadable; sensors outside the box, unknown
-// published ids and duplicates dropped; ranges clamped; at most MAX_SENSORS.
-export function parsePlan(text, publishedIds, bbox) {
+// published ids, new ids not shaped BW-N<number> and duplicates dropped; ranges clamped; at most MAX_SENSORS. With the
+// map size, x/y come from lon/lat (lon/lat is the record: a data rebuild can change the map's size or box).
+export function parsePlan(text, publishedIds, bbox, size) {
   let p;
   try { p = JSON.parse(text); } catch (e) { return null; }
   if (!p || typeof p !== 'object' || p.v !== 1) return null;
@@ -87,9 +88,10 @@ export function parsePlan(text, publishedIds, bbox) {
   for (const s of Array.isArray(p.sensors) ? p.sensors : []) {
     if (sensors.length >= PLAN.MAX_SENSORS) break;
     if (!s || typeof s.id !== 'string' || seen.has(s.id) || !inBox(s) || !Number.isFinite(s.x) || !Number.isFinite(s.y)) continue;
-    if (!s.fresh && !known.has(s.id)) continue;
+    if (s.fresh ? !/^BW-N\d+$/.test(s.id) : !known.has(s.id)) continue;
     seen.add(s.id);
-    sensors.push(s.fresh ? { id: s.id, x: s.x, y: s.y, lon: s.lon, lat: s.lat, fresh: true } : { id: s.id, x: s.x, y: s.y, lon: s.lon, lat: s.lat });
+    const { x, y } = size ? lonLatToMap(bbox, size.W, size.H, s.lon, s.lat) : s;
+    sensors.push(s.fresh ? { id: s.id, x, y, lon: s.lon, lat: s.lat, fresh: true } : { id: s.id, x, y, lon: s.lon, lat: s.lat });
   }
   return {
     v: 1, sensors,

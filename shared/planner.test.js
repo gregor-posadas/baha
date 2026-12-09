@@ -81,12 +81,12 @@ test('parsePlan rejects bad JSON and other versions', () => {
 
 test('parsePlan drops sensors outside the box and unknown published ids; keeps new ones', () => {
   const p = parsePlan(plan({ sensors: [inBox, { ...inBox, id: 'BW-H01', lon: 120 }, { ...inBox, id: 'BW-OLD' },
-    { ...inBox, id: 'new-1', fresh: true }] }), IDS, TV.bbox);
-  assert.deepEqual(p.sensors.map((s) => s.id), ['BW-H01', 'new-1']);
+    { ...inBox, id: 'BW-N01', fresh: true }] }), IDS, TV.bbox);
+  assert.deepEqual(p.sensors.map((s) => s.id), ['BW-H01', 'BW-N01']);
 });
 
 test('parsePlan clamps ranges and keeps at most 40 sensors', () => {
-  const many = Array.from({ length: 45 }, (_, i) => ({ ...inBox, id: 'new-' + i, fresh: true }));
+  const many = Array.from({ length: 45 }, (_, i) => ({ ...inBox, id: 'BW-N' + String(i + 1).padStart(2, '0'), fresh: true }));
   const p = parsePlan(plan({ sensors: many, baseM: 99999, meshM: 1 }), IDS, TV.bbox);
   assert.equal(p.sensors.length, 40); assert.equal(p.baseM, 5000); assert.equal(p.meshM, 100);
 });
@@ -95,4 +95,17 @@ test('parsePlan keeps a base station inside the box and the removed list of know
   const p = parsePlan(plan({ base: { lon: 121.05, lat: 14.64 }, removed: ['BW-H02', 'BW-XX'], mesh: true }), IDS, TV.bbox);
   assert.deepEqual(p.base, { lon: 121.05, lat: 14.64 }); assert.deepEqual(p.removed, ['BW-H02']); assert.equal(p.mesh, true);
   assert.equal(parsePlan(plan({ base: { lon: 0, lat: 0 } }), IDS, TV.bbox).base, null);
+});
+
+test('parsePlan drops new sensors whose id is not BW-N<number>', () => {
+  const p = parsePlan(plan({ sensors: [{ ...inBox, id: 'BW-N07', fresh: true }, { ...inBox, id: 'x', fresh: true },
+    { ...inBox, id: 'BW-Nab', fresh: true }] }), IDS, TV.bbox);
+  assert.deepEqual(p.sensors.map((s) => s.id), ['BW-N07']);
+});
+
+test('parsePlan, given the map size, places sensors from lon/lat and ignores saved x/y', () => {
+  const W = 1000, H = 800, m = lonLatToMap(TV.bbox, W, H, inBox.lon, inBox.lat);
+  const p = parsePlan(plan({ sensors: [{ ...inBox, x: -50, y: 99999 }] }), IDS, TV.bbox, { W, H });
+  assert.equal(p.sensors.length, 1);
+  assert.ok(Math.abs(p.sensors[0].x - m.x) < 1e-9 && Math.abs(p.sensors[0].y - m.y) < 1e-9);
 });
