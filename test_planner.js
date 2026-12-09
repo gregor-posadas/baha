@@ -333,6 +333,31 @@ async function details3(b){
   assert(!m.errs.length,"no page errors (375): "+m.errs.join(" | "));await m.ctx.close();
 }
 
+const TIPS={"About reach to base station":"How far a sensor's radio can send to the base station. In a city, LoRaWAN often reaches 1 to 3 km, less between tall buildings. Sensors beyond this get a dashed ring.",
+  "About sensors relay for each other (mesh)":"Sensors pass messages along to each other, so a sensor too far from the base station can still get through by way of a nearer one. Plain LoRaWAN doesn't do this; some sensor networks do.",
+  "About reach between sensors":"How far one sensor's radio reaches another. Usually shorter than the reach to the base station: sensors sit low on gate posts with small antennas."};
+async function details4(b,w){
+  const {ctx,pg,errs}=await planCtx(b,w);
+  await pg.goto(U+'#tv');await up(pg);await pg.evaluate(()=>localStorage.removeItem('bw-plan-tv'));if(w<900)await menu(pg);await pg.click('#p-plan');await pg.waitForTimeout(300);
+  await pg.evaluate(()=>{const m=document.getElementById('plan-mesh');if(!m.checked)m.click();});   // shows the third control
+  let s=await pg.evaluate(()=>[...document.querySelectorAll('#plan-panel .plan-info')].map(b=>{const r=b.getBoundingClientRect(),t=document.getElementById(b.getAttribute('aria-describedby'));
+    return {n:b.getAttribute('aria-label'),w:r.width,h:r.height,role:t&&t.getAttribute('role'),t:t&&t.textContent.trim(),inLabel:!!b.closest('label')};}));
+  assert(s.length===3&&s.every(x=>TIPS[x.n]===x.t&&x.role==="tooltip"&&x.w>=48&&x.h>=48&&!x.inLabel),`${w}px: three ⓘ buttons, 48 px, named "About …", each described by its tip with the spec's copy, none inside a label: `+JSON.stringify(s));
+  const tipOf='#plan-panel .plan-info[aria-label="About sensors relay for each other (mesh)"]';
+  const shown=()=>pg.evaluate(sel=>{const b=document.querySelector(sel),t=document.getElementById(b.getAttribute('aria-describedby')),cs=getComputedStyle(t),r=t.getBoundingClientRect();
+    return {vis:cs.visibility==="visible"&&+cs.opacity>0,exp:b.getAttribute('aria-expanded'),in:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,mesh:document.getElementById('plan-mesh').checked};},tipOf);
+  await pg.locator(tipOf).scrollIntoViewIfNeeded();
+  await pg.click(tipOf);s=await shown();
+  assert(s.vis&&s.exp==="true"&&s.in&&s.mesh,`${w}px: a tap opens the tip inside the viewport and leaves the mesh box ticked: `+JSON.stringify(s));
+  await pg.click(tipOf);s=await shown();assert(!s.vis&&s.exp==="false",`${w}px: a second tap closes it: `+JSON.stringify(s));
+  await pg.click(tipOf);await pg.click('#plan-h');s=await shown();assert(!s.vis,`${w}px: a tap elsewhere closes it`);
+  await pg.focus(tipOf);await pg.keyboard.press('Escape');
+  s=await pg.evaluate(sel=>({f:document.activeElement===document.querySelector(sel),on:PLANNER.on}),tipOf);const v=await shown();
+  assert(s.f&&s.on&&!v.vis,`${w}px: Escape closes the tip, keeps focus on its button and stays in the planner: `+JSON.stringify([s,v]));
+  if(w>=900){await pg.hover(tipOf);s=await shown();assert(s.vis,"hover shows the tip");}
+  assert(!errs.length,"no page errors: "+errs.join(" | "));await ctx.close();
+}
+
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.BW_CHROMIUM||'/opt/pw-browsers/chromium',args:['--no-sandbox']});
   assert(!new RegExp('\\b'+WORD+'\\b','i').test(fs.readFileSync(__dirname+'/bahawatch_dashboard.html','utf8')),"the page holds only the password's hash, not the word (not even in a comment)");
@@ -343,5 +368,6 @@ async function details3(b){
   await reviewFixes(b);
   for(const w of [375,1280])await details2(b,w);
   await details3(b);
+  for(const w of [375,1280])await details4(b,w);
   await b.close();
 })();
