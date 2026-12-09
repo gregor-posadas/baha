@@ -6256,7 +6256,8 @@ function planReset(){try{localStorage.removeItem("bw-plan-"+PLANNER.site);}catch
   Object.assign(PLANNER,{sensors:PLANNER.published.map(h=>({id:h.id,x:h.x,y:h.y,lon:h.lon,lat:h.lat})),removed:[],base:planBaseDefault(),
     mesh:false,baseM:PLAN.BASE_M.def,meshM:PLAN.MESH_M.def,fresh:0,sel:null,selBase:false,caretakers:{},baseInfo:{name:"",operator:""},careFor:null});planSay("");planSliders();planApply();}
 $("plan-reset").addEventListener("click",()=>{const n=PLANNER.published.length;
-  $("plan-reset-q").textContent=`Replace your plan with the ${n} proposed spot${n===1?"":"s"}?`;$("plan-reset-confirm").hidden=false;$("plan-reset-no").focus();});
+  const named=Object.values(PLANNER.caretakers).some(v=>v&&v.trim())||PLANNER.baseInfo.name.trim()||PLANNER.baseInfo.operator.trim();
+  $("plan-reset-q").textContent=`Replace your plan with the ${n} proposed spot${n===1?"":"s"}?`+(named?" The names you typed are cleared too.":"");$("plan-reset-confirm").hidden=false;$("plan-reset-no").focus();});
 $("plan-reset-yes").addEventListener("click",()=>{$("plan-reset-confirm").hidden=true;planReset();$("plan-h").focus({preventScroll:true});});
 $("plan-reset-no").addEventListener("click",()=>{$("plan-reset-confirm").hidden=true;$("plan-reset").focus();});
 // lines under the markers (base links 3 px, sensor links 1.5 px, ink at reduced opacity); over them a dashed ring on each
