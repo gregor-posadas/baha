@@ -5978,6 +5978,30 @@ $("plan-reset-yes").addEventListener("click",()=>{$("plan-reset-confirm").hidden
 $("plan-reset-no").addEventListener("click",()=>{$("plan-reset-confirm").hidden=true;$("plan-reset").focus();});
 // lines under the markers (base links 3 px, sensor links 1.5 px, ink at reduced opacity); over them a dashed ring on each
 // unit with no path to the base station, then the base station: a small mast with two radio arcs and a halo label
+// packets: one dot per reading, along the sensor's route to the base station (spec: planner packets). Positions come
+// from the simulation clock, so pausing freezes them; under reduced motion nothing is drawn. Dots go under the
+// markers (they come out of the sensor); the arrival rings at the mast go over them.
+function planPackets(ctx,wx,wy,P,net,bx,by,over){
+  if(reducedMotion)return;
+  const B=PLANNER.base,t=((tMin/10)%1+1)%1,tr=packetTravel(speed),routes=[];let maxM=0;
+  HOUSEHOLD.forEach((h,i)=>{if(net.next[i]==null){routes.push(null);return;}
+    const pts=[[wx(h.x),wy(h.y)]],legs=[];let k=i,o=h,guard=0;
+    while(net.next[k]!==-1&&guard++<PLAN.MAX_SENSORS){const j=net.next[k],q=HOUSEHOLD[j];legs.push(distM(o.lat,o.lon,q.lat,q.lon));pts.push([wx(q.x),wy(q.y)]);o=q;k=j;}
+    legs.push(distM(o.lat,o.lon,B.lat,B.lon));pts.push([bx,by]);
+    const m=legs.reduce((a,b)=>a+b,0);if(m>maxM)maxM=m;routes.push({pts,legs,m});});
+  const dots=[];let rings=0;
+  ctx.save();
+  const dot=(x,y,a)=>{ctx.globalAlpha=a;ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.lineWidth=3;ctx.strokeStyle=P.labelHalo;ctx.stroke();ctx.fillStyle=P.markerInk;ctx.fill();};
+  HOUSEHOLD.forEach((h,i)=>{const ph=packetPhase(h.id),r=routes[i];
+    if(!r){if(over)return;const e=(t-ph+1)%1;if(e>=0.15)return;   // no link: it sets out and fades before the dashed ring
+      const f=e/0.15,X=wx(h.x),Y=wy(h.y),dl=Math.hypot(bx-X,by-Y)||1,x=X+(bx-X)/dl*17*f,y=Y+(by-Y)/dl*17*f;dot(x,y,1-f);dots.push({i,x,y});return;}
+    const q=packetAt(t,ph,r.legs,maxM?tr*r.m/maxM:tr);if(!q)return;
+    if(q.ring!=null){if(over){ctx.globalAlpha=0.5*(1-q.ring);ctx.lineWidth=2;ctx.strokeStyle=P.markerInk;ctx.beginPath();ctx.arc(bx,by,12+14*q.ring,0,7);ctx.stroke();rings++;}return;}
+    if(over)return;
+    const a=r.pts[q.leg],b=r.pts[q.leg+1],x=a[0]+(b[0]-a[0])*q.f,y=a[1]+(b[1]-a[1])*q.f;dot(x,y,1);dots.push({i,x,y});});
+  ctx.restore();
+  if(over)mapDrawn.planRings=(mapDrawn.planRings||0)+rings;
+  else{mapDrawn.planPackets=(mapDrawn.planPackets||0)+dots.length;window.__planPackets=dots;}}
 function drawPlan(ctx,wx,wy,P,over){
   if(!PLANNER.on||!PLANNER.base)return;
   const net=planNet(),b=lonLatToMap(DATA.bbox,W,H,PLANNER.base.lon,PLANNER.base.lat),bx=wx(b.x),by=wy(b.y);
@@ -5985,7 +6009,7 @@ function drawPlan(ctx,wx,wy,P,over){
   if(!over){ctx.globalAlpha=0.55;
     ctx.lineWidth=1.5;ctx.beginPath();for(const[i,j]of net.links){const a=HOUSEHOLD[i],c=HOUSEHOLD[j];if(a&&c){ctx.moveTo(wx(a.x),wy(a.y));ctx.lineTo(wx(c.x),wy(c.y));}}ctx.stroke();
     ctx.lineWidth=3;ctx.beginPath();for(const i of net.baseLinks){const a=HOUSEHOLD[i];if(a){ctx.moveTo(bx,by);ctx.lineTo(wx(a.x),wy(a.y));}}ctx.stroke();
-    ctx.restore();return;}
+    ctx.restore();planPackets(ctx,wx,wy,P,net,bx,by,false);return;}
   ctx.setLineDash([4,4]);ctx.lineWidth=2;
   net.hops.forEach((hp,i)=>{const a=HOUSEHOLD[i];if(hp!==null||!a)return;ctx.beginPath();ctx.arc(wx(a.x),wy(a.y),17,0,7);ctx.stroke();});   // inside the label gap (labels start 22 px out)
   ctx.setLineDash([]);
@@ -5996,7 +6020,7 @@ function drawPlan(ctx,wx,wy,P,over){
   ctx.font="700 12.5px "+CANVAS_FONT;ctx.textAlign="left";ctx.textBaseline="middle";
   ctx.lineWidth=5;ctx.strokeStyle=P.labelHalo;ctx.strokeText("Base station",bx+16,by);
   ctx.fillStyle=P.markerInk;ctx.fillText("Base station",bx+16,by);
-  ctx.restore();mapDrawn.planBase=true;}
+  ctx.restore();mapDrawn.planBase=true;planPackets(ctx,wx,wy,P,net,bx,by,true);}
 
 // the name of the nearest named road within 100 m of a map spot, else ""
 function planStreetAt(x,y){const lim=PLAN.SNAP_M*W/(GW*CELL_M);let best="",bd=lim;

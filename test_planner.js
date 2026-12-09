@@ -259,7 +259,7 @@ async function reviewFixes(b){
 }
 
 // planner details (2026-12-08, second round)
-async function planCtx(b,w){const ctx=await b.newContext({viewport:{width:w,height:w<900?812:900},reducedMotion:'reduce'});   // tips fade 150 ms; reduce turns that off
+async function planCtx(b,w,motion='reduce'){const ctx=await b.newContext({viewport:{width:w,height:w<900?812:900},reducedMotion:motion});   // tips fade 150 ms; reduce turns that off
   await ctx.addInitScript(()=>{try{for(const k of ["tv","pup"]){localStorage.setItem("bw-asked:"+k,"1");}sessionStorage.setItem("bw-plan-unlocked","1");}catch(e){}});
   const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));return {ctx,pg,errs};}
 async function details2(b,w){
@@ -403,6 +403,34 @@ async function detailsFixes(b){
   assert(!errs.length,"no page errors: "+errs.join(" | "));await ctx.close();
 }
 
+// packets: one dot per reading, travelling to the base station (2026-12-08)
+async function packets(b){
+  const {ctx,pg,errs}=await planCtx(b,1280,'no-preference');
+  await pg.goto(U+'#tv');await up(pg);await pg.evaluate(()=>localStorage.removeItem('bw-plan-tv'));await pg.click('#p-plan');await pg.waitForTimeout(300);
+  const run=n=>pg.evaluate(n=>{const a={p:mapDrawn.planPackets||0,r:mapDrawn.planRings||0};setPlay(true);for(let k=0;k<n;k++)step(16,false);return {p:(mapDrawn.planPackets||0)-a.p,r:(mapDrawn.planRings||0)-a.r};},n);
+  for(const sp of[60,240,720]){await pg.evaluate(sp=>{speed=sp;},sp);const s=await run(sp===60?400:120);
+    assert(s.p>0&&s.r>0,`at ${sp}× dots travel and the mast shows rings: `+JSON.stringify(s));}
+  let s=await pg.evaluate(()=>{setPlay(false);step(0,true);const a=JSON.stringify(window.__planPackets);step(0,true);return {a,b:JSON.stringify(window.__planPackets),n:window.__planPackets.length};});
+  assert(s.a===s.b,"paused, the dots stay where they are: "+JSON.stringify(s));
+  s=await pg.evaluate(()=>{const e=document.getElementById('plan-base-m');e.value=200;e.dispatchEvent(new Event('input',{bubbles:true}));
+    for(const [a,b] of [[0.05,0.05],[0.95,0.05],[0.05,0.95],[0.95,0.95]])if(planBaseTo(W*a,H*b)&&planNet().next.every(x=>x===null))break;   // a corner out of everyone's reach
+    const n=planNet();
+    const r0=mapDrawn.planRings||0;setPlay(true);let fromLinked=0;for(let k=0;k<200;k++){step(16,false);for(const q of window.__planPackets)if(n.next[q.i]!==null)fromLinked++;}
+    return {rings:(mapDrawn.planRings||0)-r0,fromLinked,linked:n.next.filter(x=>x!==null).length};});
+  assert(s.linked===0&&s.rings===0&&s.fromLinked===0,"with nothing in reach, no rings and only no-link dots: "+JSON.stringify(s));
+  s=await pg.evaluate(()=>{const B=PLANNER.base,m=lonLatToMap(DATA.bbox,W,H,B.lon,B.lat);planBaseTo(m.x+40,m.y);planRemove(0,true);
+    const e=document.getElementById('plan-base-m');e.value=1500;e.dispatchEvent(new Event('input',{bubbles:true}));for(let k=0;k<30;k++)step(16,false);return true;});
+  assert(!errs.length,"the network changing mid-trip throws nothing: "+errs.join(" | "));
+  s=await pg.evaluate(()=>{planExit();const a=mapDrawn.planPackets||0;for(let k=0;k<60;k++)step(16,false);return (mapDrawn.planPackets||0)-a;});
+  assert(s===0,"after leaving the planner no dots are drawn: "+s);
+  await ctx.close();
+  // reduce motion: none at all
+  const m=await planCtx(b,1280);await m.pg.goto(U+'#tv');await up(m.pg);await m.pg.click('#p-plan');await m.pg.waitForTimeout(300);
+  s=await m.pg.evaluate(()=>{speed=240;setPlay(true);for(let k=0;k<200;k++)step(16,false);return {p:mapDrawn.planPackets||0,r:mapDrawn.planRings||0};});
+  assert(s.p===0&&s.r===0,"with reduce motion on, no dots and no rings: "+JSON.stringify(s));
+  await m.ctx.close();
+}
+
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.BW_CHROMIUM||'/opt/pw-browsers/chromium',args:['--no-sandbox']});
   assert(!new RegExp('\\b'+WORD+'\\b','i').test(fs.readFileSync(__dirname+'/bahawatch_dashboard.html','utf8')),"the page holds only the password's hash, not the word (not even in a comment)");
@@ -415,5 +443,6 @@ async function detailsFixes(b){
   await details3(b);
   for(const w of [375,1280])await details4(b,w);
   await detailsFixes(b);
+  await packets(b);
   await b.close();
 })();
