@@ -1768,25 +1768,26 @@ body[data-plan="1"] #p-plan,body[data-plan="1"] #p-details,body[data-plan="1"] #
 .plan-msg:empty{display:none}
 .plan-note,.plan-nolink{margin:0 0 12px}
 .plan-note[hidden],.plan-nolink[hidden],.plan-range[hidden]{display:none}
-.plan-sub{margin:20px 0 4px; font-size:15px}
+.plan-sub{margin:20px 0 4px; font-size:15px; font-weight:600}
 .plan-range label{display:flex; justify-content:space-between; gap:12px; font-weight:600; padding-top:8px}
 .plan-range input{display:block; width:100%; height:48px; margin:0; accent-color:var(--ink)}
-.plan-check{display:flex; align-items:center; gap:10px; min-height:48px; font-weight:600; cursor:pointer}
+.plan-check{display:flex; align-items:center; gap:8px; min-height:48px; font-weight:600; cursor:pointer}
 .plan-check input{width:20px; height:20px; margin:0; accent-color:var(--ink)}
 .plan-assume,.plan-hint{margin:4px 0 12px; color:var(--ink-2); font-size:14px}
-.plan-sel-dl p{margin:0 0 4px}
+.plan-sel-dl p{margin:0 0 4px; line-height:1.5}
+#plan-panel input:focus-visible,#plan-pw input:focus-visible{outline:3px solid var(--brand); outline-offset:2px}
 .plan-reset{margin-top:20px}
 .plan-acts{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px}
 #plan-add[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--panel)}
 .plan-sel{margin:0 0 16px; padding:16px; border:1px solid var(--edge); border-radius:16px; background:var(--panel)}
 .plan-sel[hidden],.plan-confirm[hidden]{display:none}
-.plan-sel h3{margin:0 0 8px; font-size:17px}
+.plan-sel h3{margin:0 0 8px; font-size:17px; font-weight:600}
 .plan-sel-dl{margin:0 0 12px}
 .plan-confirm{margin-top:12px}
 .plan-confirm p{margin:0 0 8px; font-weight:600}
-.plan-list-h{margin:16px 0 8px; font-size:15px}
-.plan-list{list-style:none; margin:0; padding:0; display:grid; gap:6px}
-.plan-list button{width:100%; min-height:48px; padding:0 14px; display:flex; justify-content:space-between; gap:12px; align-items:center; border:1px solid var(--edge); border-radius:12px; background:var(--panel); color:var(--ink); font:inherit; text-align:left; cursor:pointer}
+.plan-list-h{margin:16px 0 8px; font-size:15px; font-weight:600}
+.plan-list{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.plan-list button{width:100%; min-height:48px; padding:0 16px; display:flex; justify-content:space-between; gap:12px; align-items:center; border:1px solid var(--edge); border-radius:12px; background:var(--panel); color:var(--ink); font:inherit; text-align:left; cursor:pointer}
 .plan-list button[aria-current="true"]{border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)}
 </style>
 </head>
@@ -2768,7 +2769,7 @@ body[data-plan="1"] #p-plan,body[data-plan="1"] #p-details,body[data-plan="1"] #
     <div class="plan-range" id="plan-mesh-row" hidden><label for="plan-mesh-m">Reach between sensors <span id="plan-mesh-v"></span></label>
       <input type="range" id="plan-mesh-m" min="100" max="1000" step="50" value="300"></div>
     <p class="plan-assume">Assumed ranges. Replace them with the radio's tested range.</p>
-    <button class="plan-btn" id="plan-base-btn" type="button" aria-describedby="plan-base-hint">Base station</button>
+    <button class="plan-btn" id="plan-base-btn" type="button" aria-describedby="plan-base-hint">Move base station</button>
     <p class="plan-hint" id="plan-base-hint">Drag it on the map, or select it here and use the arrow keys.</p>
     <h3 class="plan-list-h" id="plan-list-h">Sensors</h3>
     <ul class="plan-list" id="plan-list" aria-labelledby="plan-list-h"></ul>
@@ -5741,7 +5742,7 @@ function applySiteLang(){
 $("p-details").addEventListener("click",()=>{if(TRY)exitTry();setView("details");});
 /* ---------- sensor planner (spec docs/superpowers/specs/2026-12-08-sensor-planner-design.md) ---------- */
 // The team password keeps casual visitors out; it is not security. Only the word's SHA-256 is here, but anyone can read
-// this code. A new word: python -c "import hashlib;print(hashlib.sha256(b'WORD').hexdigest())"   (placeholder: tanod)
+// this code. A new word: python -c "import hashlib;print(hashlib.sha256(b'WORD').hexdigest())"   (the current word: docs/HANDOFF.md item 16)
 const PLAN_PW_SHA256="2689a8b8d7db12640ab5592f5aa73a07e3c570bd63d671e2d03c3018ac8e5abf";
 const planUnlocked=()=>{try{return sessionStorage.getItem("bw-plan-unlocked")==="1";}catch(e){return false;}};
 async function planHash(w){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(w.trim()));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
@@ -5824,7 +5825,7 @@ function planHit(cx,cy){const m=planXY(cx,cy),rr=20/view.sc*Math.min(view.sc,1.4
 function planMove(i,x,y){const sn=planSnap(x,y);if(!sn){planSay("Sensors go near a street. Drop it closer to one.");return false;}
   const ll=mapToLonLat(DATA.bbox,W,H,x,y);PLANNER.sensors[i]=Object.assign({},PLANNER.sensors[i],{x,y,lon:ll.lon,lat:ll.lat,cx:sn.cx,cy:sn.cy});
   PLANNER.sel=i;planSay("");planApply();planSave();return true;}
-function planAdd(x,y){if(PLANNER.sensors.length>=PLAN.MAX_SENSORS){planSay("A plan can hold up to 40 sensors.");return false;}
+function planAdd(x,y){if(PLANNER.sensors.length>=PLAN.MAX_SENSORS){planSay("A plan can hold up to 40 sensors. Remove one to add another.");return false;}
   const sn=planSnap(x,y);if(!sn){planSay("Sensors go near a street. Drop it closer to one.");return false;}
   const ll=mapToLonLat(DATA.bbox,W,H,x,y),id="BW-N"+String(++PLANNER.fresh).padStart(2,"0");
   PLANNER.sensors.push({id,x,y,lon:ll.lon,lat:ll.lat,fresh:true,cx:sn.cx,cy:sn.cy});
@@ -5867,6 +5868,8 @@ $("plan-list").addEventListener("click",e=>{const b=e.target.closest("button[dat
 $("plan-list").addEventListener("focusin",e=>{const b=e.target.closest("button[data-i]");if(b&&PLANNER.sel!==+b.dataset.i)planSelect(+b.dataset.i);});
 const PLAN_ARROWS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 $("plan-panel").addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!$("plan-confirm").hidden){$("plan-confirm").hidden=true;$("plan-remove").focus();e.preventDefault();return;}
+  if(e.key==="Escape"&&!$("plan-reset-confirm").hidden){$("plan-reset-confirm").hidden=true;$("plan-reset").focus();e.preventDefault();return;}
   if(e.key==="Escape"){if(PLANNER.adding)planAddMode(false);else if(PLANNER.sel!=null)planSelect(null);e.preventDefault();return;}
   if(PLAN_ARROWS[e.key]&&e.target.id==="plan-base-btn"){e.preventDefault();const v=PLAN_ARROWS[e.key],k=e.shiftKey?5:1,b=lonLatToMap(DATA.bbox,W,H,PLANNER.base.lon,PLANNER.base.lat);
     PLANNER.base=mapToLonLat(DATA.bbox,W,H,Math.max(0,Math.min(W,b.x+v[0]*k*W/GW)),Math.max(0,Math.min(H,b.y+v[1]*k*H/GH)));PLANNER.net=null;PLANNER.kbBase=true;drawMap();return;}

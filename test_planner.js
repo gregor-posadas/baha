@@ -127,7 +127,7 @@ async function task4(b){
   s=await pg.evaluate(()=>({n:HOUSEHOLD.length,last:HOUSEHOLD[HOUSEHOLD.length-1].short,finite:HOUSEHOLD.every(h=>Number.isFinite(h.depth))}));
   assert(s.n===9&&s.last==="New sensor 1"&&s.finite,"Add sensor, then a tap, adds New sensor 1: "+JSON.stringify(s));
   s=await pg.evaluate(()=>{const h=HOUSEHOLD[4];let n=0;while(HOUSEHOLD.length<40&&n<60){planAdd(h.x+(n%6)*4,h.y+Math.floor(n/6)*4);n++;}const ok=planAdd(h.x,h.y);return {n:HOUSEHOLD.length,ok,msg:document.getElementById('plan-msg').textContent};});
-  assert(s.n===40&&s.ok===false&&s.msg==="A plan can hold up to 40 sensors.","the 41st sensor is refused: "+JSON.stringify(s));
+  assert(s.n===40&&s.ok===false&&s.msg==="A plan can hold up to 40 sensors. Remove one to add another.","the 41st sensor is refused: "+JSON.stringify(s));
   // remove a published sensor: it asks first; Keep changes nothing
   await pg.evaluate(()=>{planSelect(0);});await pg.click('#plan-remove');
   s=await pg.evaluate(()=>({q:document.getElementById('plan-confirm-q').textContent,btns:[...document.querySelectorAll('#plan-confirm button')].map(b=>b.textContent).join("|")}));
@@ -215,7 +215,7 @@ async function task5(b,w){
 
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.BW_CHROMIUM||'/opt/pw-browsers/chromium',args:['--no-sandbox']});
-  assert(!fs.readFileSync(__dirname+'/bahawatch_dashboard.html','utf8').includes('"'+WORD+'"'),"the page holds only the password's hash, not the word");
+  assert(!new RegExp('\\b'+WORD+'\\b','i').test(fs.readFileSync(__dirname+'/bahawatch_dashboard.html','utf8')),"the page holds only the password's hash, not the word (not even in a comment)");
   for(const w of [375,1280])await task2(b,w);
   await task3(b);
   await task4(b);
