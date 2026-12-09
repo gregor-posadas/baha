@@ -3377,6 +3377,14 @@ function network(sensors, base, { mesh, baseM, meshM }) {
   return { baseLinks, links, hops, connected: hops.filter((h) => h !== null).length };
 }
 
+// A name typed in the planner (caretaker, site name, operator): trimmed, at most 80 characters; anything else is "".
+function cleanName(v) { return typeof v === 'string' ? v.trim().slice(0, 80) : ''; }
+
+// The planner's signal estimate from distance against the reach setting (not a measured reading).
+function signalEstimate(dM, reachM) {
+  return dM <= 0.5 * reachM ? 'Strong' : dM <= 0.8 * reachM ? 'Fair' : dM <= reachM ? 'Weak' : 'No link';
+}
+
 // A saved plan, checked against today's data: null for anything unreadable; sensors outside the box, unknown
 // published ids, new ids not shaped BW-N<number> and duplicates dropped; ranges clamped; at most MAX_SENSORS. With the
 // map size, x/y come from lon/lat (lon/lat is the record: a data rebuild can change the map's size or box).
@@ -3402,6 +3410,8 @@ function parsePlan(text, publishedIds, bbox, size) {
     removed: (Array.isArray(p.removed) ? p.removed : []).filter((id) => known.has(id)),
     base: inBox(p.base) ? { lon: p.base.lon, lat: p.base.lat } : null,
     mesh: p.mesh === true, baseM: clamp(p.baseM, PLAN.BASE_M), meshM: clamp(p.meshM, PLAN.MESH_M),
+    caretakers: Object.fromEntries(sensors.map((s) => [s.id, cleanName(p.caretakers && p.caretakers[s.id])]).filter(([, v]) => v)),
+    baseInfo: { name: cleanName(p.baseInfo && p.baseInfo.name), operator: cleanName(p.baseInfo && p.baseInfo.operator) },
   };
 }
 

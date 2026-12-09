@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PLAN, distM, mapToLonLat, lonLatToMap, snapToStreet, sensorModel, network, parsePlan } from './planner.js';
+import { PLAN, distM, mapToLonLat, lonLatToMap, snapToStreet, sensorModel, network, parsePlan, signalEstimate, cleanName } from './planner.js';
 
 const near = (a, b, eps, m) => assert.ok(Math.abs(a - b) <= eps, `${m}: ${a} vs ${b}`);
 const TV = { bbox: [121.047, 14.63, 121.0755, 14.6545], W: 1200, H: 1059 };
@@ -108,4 +108,32 @@ test('parsePlan, given the map size, places sensors from lon/lat and ignores sav
   const p = parsePlan(plan({ sensors: [{ ...inBox, x: -50, y: 99999 }] }), IDS, TV.bbox, { W, H });
   assert.equal(p.sensors.length, 1);
   assert.ok(Math.abs(p.sensors[0].x - m.x) < 1e-9 && Math.abs(p.sensors[0].y - m.y) < 1e-9);
+});
+
+test('parsePlan keeps caretakers for sensors in the plan only, trimmed and cut to 80', () => {
+  const p = parsePlan(plan({ sensors: [inBox, { ...inBox, id: 'BW-N01', fresh: true }],
+    caretakers: { 'BW-H01': '  Aling Nena  ', 'BW-OLD': 'x', 'BW-N01': 'a'.repeat(120), 'BW-H02': 7 } }), IDS, TV.bbox);
+  assert.deepEqual(p.caretakers, { 'BW-H01': 'Aling Nena', 'BW-N01': 'a'.repeat(80) });
+});
+
+test('parsePlan reads baseInfo and defaults it', () => {
+  assert.deepEqual(parsePlan(plan({ baseInfo: { name: ' PUP Main ', operator: 5 } }), IDS, TV.bbox).baseInfo, { name: 'PUP Main', operator: '' });
+  const old = parsePlan(plan({}), IDS, TV.bbox);
+  assert.deepEqual(old.baseInfo, { name: '', operator: '' });
+  assert.deepEqual(old.caretakers, {});
+});
+
+test('signalEstimate bands', () => {
+  assert.equal(signalEstimate(900, 2000), 'Strong');
+  assert.equal(signalEstimate(1000, 2000), 'Strong');
+  assert.equal(signalEstimate(1500, 2000), 'Fair');
+  assert.equal(signalEstimate(2000, 2000), 'Weak');
+  assert.equal(signalEstimate(2001, 2000), 'No link');
+});
+
+test('cleanName trims, cuts to 80 and refuses non-strings', () => {
+  assert.equal(cleanName('  x  '), 'x');
+  assert.equal(cleanName('b'.repeat(90)).length, 80);
+  assert.equal(cleanName(null), '');
+  assert.equal(cleanName({}), '');
 });
