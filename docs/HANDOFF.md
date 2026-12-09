@@ -71,6 +71,12 @@ Read `.ux-profile.md` first. It holds the design rules this work follows.
     - Windows: `build_data.py` now reads the OSM file as UTF-8 (the cp1252 default garbled ñ); run the tools with `PYTHONUTF8=1` to be safe. `tools/build_places.py` keeps a site's places when its `barangays.geojson` is not on the machine (cdm).
     - Open: Teachers Village (its NOAH shapefiles, `inputs/noah/`), San Joaquin (`inputs/campuses/sjq/outline.geojson`), CDM (no cut on the PC) and UC Berkeley (footbridge sensors, on purpose) were not rebuilt and have no `bridges` yet; the page draws theirs from OpenFreeMap. Rebuilding Teachers Village also means rerunning `tools/build_hero_flood.mjs` and checking the hero card's 80 cm.
 
+15. **Lite mode (2026-12-08).** For slow or costly mobile data (feedback relayed by Gregor). A "Lite" button beside every theme button; `localStorage` `bw-lite` holds the choice ("1"/"0"); with none, a head script turns Lite on when `navigator.connection.saveData` is set or the connection is 2G, and sets `data-lite` on `<html>` before anything loads. Switching reloads the page.
+    - In Lite: `bwMapLib()` rejects, so every map uses its plain drawing (no MapLibre, no tiles); system fonts (`--font`, `--mono`, `CANVAS_FONT`, and SVG `font-family` attributes); no hero map, place previews, team photos, eyebrow logo or hero flood data; partner logos become their names; Flood history photos stay off until "Show the photos".
+    - For everyone: the hero map, logo and place previews now load lazily; the Inter preload moved into the head script (skipped in Lite).
+    - Measured on the test server at 375 px: homepage 1105 KB → 212 KB; PUP 389 KB in Lite. Live PUP in normal mode (before this change) was about 3.6 MB before map tiles for the view.
+    - Open: the style lists all 29 campus tile archives, so every map reads each archive's header (about 450 KB on GitHub Pages; the local test server has no Range support and sends whole files, about 59 MB). Inter Italic (379 KB) downloads for one italic word on the homepage. The hero flood animation in normal mode was checked in code only (the preview pane was hidden).
+
 ## Tests
 
 - Failing before the redesign and still failing: `test_about` (one FAQ link check at 375 px), `test_noaccount`, `test_recent`, `test_report`, `test_try` (favicon request).
