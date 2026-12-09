@@ -85,10 +85,81 @@ async function task3(b){
   await ctx.close();
 }
 
+// screen position of a planned sensor (the overlay canvas's own transform, as endPtr's hit test uses)
+const scr=(pg,i)=>pg.evaluate(i=>{const r=document.getElementById('overlay').getBoundingClientRect(),h=HOUSEHOLD[i];return {x:r.left+view.ox+h.x*view.sc,y:r.top+view.oy+h.y*view.sc};},i);
+async function drag(pg,a,dx,dy){await pg.mouse.move(a.x,a.y);await pg.mouse.down();for(let k=1;k<=6;k++)await pg.mouse.move(a.x+dx*k/6,a.y+dy*k/6);await pg.mouse.up();await pg.waitForTimeout(250);}
+async function task4(b){
+  const ctx=await b.newContext({viewport:{width:1280,height:900}});
+  await ctx.addInitScript(()=>{try{localStorage.setItem("bw-asked:tv","1");localStorage.removeItem("bw-plan-tv");sessionStorage.setItem("bw-plan-unlocked","1");}catch(e){}});
+  const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+  await pg.goto(U+'#tv');await up(pg);await pg.click('#p-plan');await pg.waitForTimeout(300);
+  await pg.evaluate(()=>document.getElementById('overlay').scrollIntoView({block:"center"}));
+  // drag a sensor: only it moves; the map does not pan
+  let z0=await pg.evaluate(()=>[ZOOM.cx,ZOOM.cy,HOUSEHOLD[2].x]);
+  await drag(pg,await scr(pg,2),60,0);
+  let s=await pg.evaluate(()=>[ZOOM.cx,ZOOM.cy,HOUSEHOLD[2].x,document.getElementById('plan-msg').textContent]);
+  assert(s[0]===z0[0]&&s[1]===z0[1]&&(s[2]!==z0[2]||/street/.test(s[3])),"dragging a sensor moves only the sensor, not the map: "+JSON.stringify([z0,s]));
+  // dragging empty map pans and moves no sensor
+  const xs=await pg.evaluate(()=>HOUSEHOLD.map(h=>h.x).join());
+  const r=await pg.evaluate(()=>{const b=document.getElementById('overlay').getBoundingClientRect();return {x:b.left+8,y:b.bottom-8};});
+  await drag(pg,r,40,-30);
+  s=await pg.evaluate(()=>[ZOOM.cx,HOUSEHOLD.map(h=>h.x).join()]);
+  assert(s[0]!==z0[0]&&s[1]===xs,"dragging empty map pans and moves no sensor");
+  // a pinch that starts on a sensor zooms; the sensor stays (Review Focus 3)
+  s=await pg.evaluate(()=>{const o=document.getElementById('overlay');o.setPointerCapture=()=>{};   // synthetic pointers can't be captured
+    const r=o.getBoundingClientRect(),h=HOUSEHOLD[3],x=r.left+view.ox+h.x*view.sc,y=r.top+view.oy+h.y*view.sc,x0=h.x,z=ZOOM.z;
+    const ev=(t,id,px,py)=>o.dispatchEvent(new PointerEvent(t,{pointerId:id,clientX:px,clientY:py,isPrimary:id===1,pointerType:"touch",bubbles:true}));
+    ev("pointerdown",1,x,y);ev("pointerdown",2,x+40,y);for(let k=1;k<=5;k++){ev("pointermove",1,x-8*k,y);ev("pointermove",2,x+40+8*k,y);}ev("pointerup",2,x+80,y);ev("pointerup",1,x-40,y);
+    return {moved:HOUSEHOLD[3].x!==x0,zoomed:ZOOM.z!==z};});
+  assert(!s.moved&&s.zoomed,"a two-finger gesture that starts on a sensor zooms and leaves the sensor: "+JSON.stringify(s));
+  // pick up and drop in place: the reading is unchanged
+  s=await pg.evaluate(()=>HOUSEHOLD[1].depth);
+  const a1=await scr(pg,1);await pg.mouse.move(a1.x,a1.y);await pg.mouse.down();await pg.mouse.up();await pg.waitForTimeout(200);
+  assert(Math.abs((await pg.evaluate(()=>HOUSEHOLD[1].depth))-s)<0.001,"picking a sensor up and dropping it in place leaves its reading");
+  // a drop far from any street goes back, with the plain message
+  s=await pg.evaluate(()=>{let far=null;for(let gy=0;gy<GH&&!far;gy+=3)for(let gx=0;gx<GW&&!far;gx+=3)if(!snapToStreet(STREETMASK,GW,GH,gx,gy,PLAN.SNAP_M/CELL_M))far={x:(gx+0.5)*W/GW,y:(gy+0.5)*H/GH};
+    if(!far)return "no-far-spot";const x0=HOUSEHOLD[0].x,ok=planMove(0,far.x,far.y);return {ok,msg:document.getElementById('plan-msg').textContent,stayed:HOUSEHOLD[0].x===x0};});
+  assert(s==="no-far-spot"||(s.ok===false&&s.stayed&&s.msg==="Sensors go near a street. Drop it closer to one."),"a drop with no street within 100 m is refused with the message: "+JSON.stringify(s));
+  // add: the next tap places "New sensor 1"; the 41st is refused
+  await pg.click('#plan-add');
+  const c=await pg.evaluate(()=>{const r=document.getElementById('overlay').getBoundingClientRect(),h=HOUSEHOLD[4];return {x:r.left+view.ox+(h.x+30)*view.sc,y:r.top+view.oy+h.y*view.sc};});
+  await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(250);
+  s=await pg.evaluate(()=>({n:HOUSEHOLD.length,last:HOUSEHOLD[HOUSEHOLD.length-1].short,finite:HOUSEHOLD.every(h=>Number.isFinite(h.depth))}));
+  assert(s.n===9&&s.last==="New sensor 1"&&s.finite,"Add sensor, then a tap, adds New sensor 1: "+JSON.stringify(s));
+  s=await pg.evaluate(()=>{const h=HOUSEHOLD[4];let n=0;while(HOUSEHOLD.length<40&&n<60){planAdd(h.x+(n%6)*4,h.y+Math.floor(n/6)*4);n++;}const ok=planAdd(h.x,h.y);return {n:HOUSEHOLD.length,ok,msg:document.getElementById('plan-msg').textContent};});
+  assert(s.n===40&&s.ok===false&&s.msg==="A plan can hold up to 40 sensors.","the 41st sensor is refused: "+JSON.stringify(s));
+  // remove a published sensor: it asks first; Keep changes nothing
+  await pg.evaluate(()=>{planSelect(0);});await pg.click('#plan-remove');
+  s=await pg.evaluate(()=>({q:document.getElementById('plan-confirm-q').textContent,btns:[...document.querySelectorAll('#plan-confirm button')].map(b=>b.textContent).join("|")}));
+  assert(s.q==="Remove BW-H01 (Maginhawa Street) from this plan? Reset brings it back."&&s.btns==="Remove|Keep","removing a published sensor asks, naming it: "+JSON.stringify(s));
+  await pg.click('#plan-confirm-no');assert(await pg.evaluate(()=>HOUSEHOLD.length===40&&HOUSEHOLD[0].id==="BW-H01"),"Keep changes nothing");
+  // remove everything: no error, no water; one back brings the flood back (Review Focus 4)
+  s=await pg.evaluate(()=>{while(HOUSEHOLD.length)planRemove(0,true);document.querySelector('.p-scen [data-sc="typhoon"]').click();tMin=300;step(0,true);   // a weather change restarts the clock
+    const wet=()=>{let n=0;for(let i=0;i<depth.length;i++)if(depth[i]>0.01)n++;return n;};const a={n:HOUSEHOLD.length,wet:wet()};
+    const p=PLANNER.published[0];planAdd(p.x,p.y);step(0,true);a.n2=HOUSEHOLD.length;a.wet2=wet();return a;});
+  assert(s.n===0&&s.wet===0&&s.n2===1&&s.wet2>0,"with every sensor removed there is no water and no error; one back brings it back: "+JSON.stringify(s));
+  // keyboard: the list, arrows move one cell, Shift five; Escape deselects
+  await pg.focus('#plan-list button');
+  const k0=await pg.evaluate(()=>HOUSEHOLD[0].x);await pg.keyboard.press('ArrowRight');await pg.waitForTimeout(150);
+  s=await pg.evaluate(k0=>({dx:HOUSEHOLD[0].x-k0,cell:W/GW,sel:PLANNER.sel}),k0);
+  assert(Math.abs(s.dx-s.cell)<1e-6&&s.sel===0,"ArrowRight on a listed sensor moves it one model cell: "+JSON.stringify(s));
+  await pg.keyboard.press('Shift+ArrowLeft');await pg.waitForTimeout(150);
+  s=await pg.evaluate(k0=>({dx:HOUSEHOLD[0].x-k0,cell:W/GW}),k0);
+  assert(Math.abs(s.dx+4*s.cell)<1e-6,"Shift+ArrowLeft moves it five cells: "+JSON.stringify(s));
+  await pg.keyboard.press('Escape');assert(await pg.evaluate(()=>PLANNER.sel===null),"Escape deselects");
+  // outside planning, a tap still opens the sensor card
+  await pg.click('#plan-exit');await pg.waitForTimeout(300);
+  const t=await scr(pg,1);await pg.mouse.click(t.x,t.y);await pg.waitForTimeout(300);
+  assert(await pg.evaluate(()=>!document.getElementById('s-card').hidden),"outside the planner a tap on a sensor opens its card as before");
+  assert(!errs.length,"no page errors: "+errs.join(" | "));
+  await ctx.close();
+}
+
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.BW_CHROMIUM||'/opt/pw-browsers/chromium',args:['--no-sandbox']});
   assert(!fs.readFileSync(__dirname+'/bahawatch_dashboard.html','utf8').includes('"'+WORD+'"'),"the page holds only the password's hash, not the word");
   for(const w of [375,1280])await task2(b,w);
   await task3(b);
+  await task4(b);
   await b.close();
 })();
