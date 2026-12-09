@@ -410,14 +410,19 @@ async function packets(b){
   const run=n=>pg.evaluate(n=>{const a={p:mapDrawn.planPackets||0,r:mapDrawn.planRings||0};setPlay(true);for(let k=0;k<n;k++)step(16,false);return {p:(mapDrawn.planPackets||0)-a.p,r:(mapDrawn.planRings||0)-a.r};},n);
   for(const sp of[60,240,720]){await pg.evaluate(sp=>{speed=sp;},sp);const s=await run(sp===60?400:120);
     assert(s.p>0&&s.r>0,`at ${sp}× dots travel and the mast shows rings: `+JSON.stringify(s));}
-  let s=await pg.evaluate(()=>{setPlay(false);step(0,true);const a=JSON.stringify(window.__planPackets);step(0,true);return {a,b:JSON.stringify(window.__planPackets),n:window.__planPackets.length};});
-  assert(s.a===s.b,"paused, the dots stay where they are: "+JSON.stringify(s));
+  let s=await pg.evaluate(()=>{const net=planNet(),B=PLANNER.base,d=HOUSEHOLD.map((h,i)=>net.next[i]===-1?distM(B.lat,B.lon,h.lat,h.lon):Infinity),near=d.indexOf(Math.min(...d));
+    speed=720;setPlay(true);let f=0;for(let k=0;k<52;k++){step(16,false);if(window.__planPackets.some(q=>q.i===near))f++;}return f;});
+  assert(s>=18,"at 720× the sensor nearest the mast is seen sending for at least 0.3 s per window (frames: "+s+")");
+  s=await pg.evaluate(()=>{setPlay(false);step(0,true);const a=JSON.stringify(window.__planPackets);step(0,true);return {a,b:JSON.stringify(window.__planPackets),n:window.__planPackets.length};});
+  assert(s.n>0&&s.a===s.b,"paused, the dots stay where they are: "+JSON.stringify(s));
   s=await pg.evaluate(()=>{const e=document.getElementById('plan-base-m');e.value=200;e.dispatchEvent(new Event('input',{bubbles:true}));
     for(const [a,b] of [[0.05,0.05],[0.95,0.05],[0.05,0.95],[0.95,0.95]])if(planBaseTo(W*a,H*b)&&planNet().next.every(x=>x===null))break;   // a corner out of everyone's reach
     const n=planNet();
-    const r0=mapDrawn.planRings||0;setPlay(true);let fromLinked=0;for(let k=0;k<200;k++){step(16,false);for(const q of window.__planPackets)if(n.next[q.i]!==null)fromLinked++;}
-    return {rings:(mapDrawn.planRings||0)-r0,fromLinked,linked:n.next.filter(x=>x!==null).length};});
-  assert(s.linked===0&&s.rings===0&&s.fromLinked===0,"with nothing in reach, no rings and only no-link dots: "+JSON.stringify(s));
+    const r0=mapDrawn.planRings||0;setPlay(true);let fromLinked=0,seen=0,minR=99,maxR=0;
+    for(let k=0;k<200;k++){step(16,false);for(const q of window.__planPackets){if(n.next[q.i]!==null)fromLinked++;seen++;const h=HOUSEHOLD[q.i],r=Math.hypot(q.x-(view.ox+h.x*view.sc),q.y-(view.oy+h.y*view.sc));minR=Math.min(minR,r);maxR=Math.max(maxR,r);}}
+    return {rings:(mapDrawn.planRings||0)-r0,fromLinked,linked:n.next.filter(x=>x!==null).length,seen,minR,maxR};});
+  assert(s.linked===0&&s.rings===0&&s.fromLinked===0&&s.seen>0,"with nothing in reach, no rings and only no-link dots: "+JSON.stringify(s));
+  assert(s.minR>=12.5&&s.maxR>=28,"a no-link dot starts outside its marker and crosses the dashed ring (17 px): "+JSON.stringify(s));
   s=await pg.evaluate(()=>{const B=PLANNER.base,m=lonLatToMap(DATA.bbox,W,H,B.lon,B.lat);planBaseTo(m.x+40,m.y);planRemove(0,true);
     const e=document.getElementById('plan-base-m');e.value=1500;e.dispatchEvent(new Event('input',{bubbles:true}));for(let k=0;k<30;k++)step(16,false);return true;});
   assert(!errs.length,"the network changing mid-trip throws nothing: "+errs.join(" | "));

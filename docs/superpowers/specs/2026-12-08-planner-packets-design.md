@@ -43,3 +43,9 @@ In planning mode, the lines show which sensor reaches the base station, but they
 
 - The exact hash used for each sensor's phase.
 - Easing within a hop (none or a gentle ease-out).
+
+## Amended after review (2026-12-08)
+
+At real distances, two numbers above defeated the aim of seeing data leave and arrive:
+- **Short routes blinked.** With pace even per metre and the ring a quarter of the trip, a sensor 100–200 m from the mast showed for about 0.1 s, with a one-frame ring. Now no trip is shorter than 0.3 s of real time, the ring lasts 0.25 s, and the longest trip takes at most 70 % of the window.
+- **No-link dots were hidden.** The marker covers 12.5 px and the dashed ring sits at 17 px, so the dot faded out under its own marker. Now it is drawn over the markers, goes from the marker's edge (13 px) out past the dashed ring to 32 px, fading over the second half, and lasts at least 0.3 s.

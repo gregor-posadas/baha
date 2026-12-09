@@ -5979,29 +5979,36 @@ $("plan-reset-no").addEventListener("click",()=>{$("plan-reset-confirm").hidden=
 // lines under the markers (base links 3 px, sensor links 1.5 px, ink at reduced opacity); over them a dashed ring on each
 // unit with no path to the base station, then the base station: a small mast with two radio arcs and a halo label
 // packets: one dot per reading, along the sensor's route to the base station (spec: planner packets). Positions come
-// from the simulation clock, so pausing freezes them; under reduced motion nothing is drawn. Dots go under the
-// markers (they come out of the sensor); the arrival rings at the mast go over them.
+// from the simulation clock, so pausing freezes them; under reduced motion nothing is drawn. Linked dots go under the
+// markers (they come out of the sensor); no-link dots and the arrival rings go over them. The frame's work is done in
+// the under pass and drawn from in the over pass.
+let planPk=null;
 function planPackets(ctx,wx,wy,P,net,bx,by,over){
   if(reducedMotion)return;
-  const B=PLANNER.base,t=((tMin/10)%1+1)%1,tr=packetTravel(speed),routes=[];let maxM=0;
-  HOUSEHOLD.forEach((h,i)=>{if(net.next[i]==null){routes.push(null);return;}
-    const pts=[[wx(h.x),wy(h.y)]],legs=[];let k=i,o=h,guard=0;
-    while(net.next[k]!==-1&&guard++<PLAN.MAX_SENSORS){const j=net.next[k],q=HOUSEHOLD[j];legs.push(distM(o.lat,o.lon,q.lat,q.lon));pts.push([wx(q.x),wy(q.y)]);o=q;k=j;}
-    legs.push(distM(o.lat,o.lon,B.lat,B.lon));pts.push([bx,by]);
-    const m=legs.reduce((a,b)=>a+b,0);if(m>maxM)maxM=m;routes.push({pts,legs,m});});
-  const dots=[];let rings=0;
+  if(!over){
+    const B=PLANNER.base,t=((tMin/10)%1+1)%1,routes=[];let maxM=0;
+    HOUSEHOLD.forEach((h,i)=>{if(net.next[i]==null){routes.push(null);return;}
+      const pts=[[wx(h.x),wy(h.y)]],legs=[];let k=i,o=h,guard=0;
+      while(net.next[k]!==-1&&guard++<PLAN.MAX_SENSORS){const j=net.next[k],q=HOUSEHOLD[j];if(!q)break;legs.push(distM(o.lat,o.lon,q.lat,q.lon));pts.push([wx(q.x),wy(q.y)]);o=q;k=j;}
+      legs.push(distM(o.lat,o.lon,B.lat,B.lon));pts.push([bx,by]);
+      const m=legs.reduce((x,y)=>x+y,0);if(m>maxM)maxM=m;routes.push({pts,legs,m});});
+    const dots=[],free=[],rings=[];
+    HOUSEHOLD.forEach((h,i)=>{const ph=packetPhase(h.id),r=routes[i];
+      if(!r){const q=packetNoLink(t,ph,speed);if(!q)return;   // no link: from the marker's edge out past the dashed ring, fading
+        const X=wx(h.x),Y=wy(h.y),dl=Math.hypot(bx-X,by-Y)||1,d=13+19*q.f;free.push({i,x:X+(bx-X)/dl*d,y:Y+(by-Y)/dl*d,a:q.f<0.5?1:2-2*q.f});return;}
+      const sh=packetShare(r.m,maxM,speed),q=packetAt(t,ph,r.legs,sh.travel,sh.ring);if(!q)return;
+      if(q.ring!=null){rings.push(q.ring);return;}
+      const a=r.pts[q.leg],b=r.pts[q.leg+1];dots.push({i,x:a[0]+(b[0]-a[0])*q.f,y:a[1]+(b[1]-a[1])*q.f,a:1});});
+    planPk={dots,free,rings};
+    mapDrawn.planPackets=(mapDrawn.planPackets||0)+dots.length+free.length;window.__planPackets=dots.concat(free);}
+  const k=planPk;if(!k)return;
   ctx.save();
-  const dot=(x,y,a)=>{ctx.globalAlpha=a;ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.lineWidth=3;ctx.strokeStyle=P.labelHalo;ctx.stroke();ctx.fillStyle=P.markerInk;ctx.fill();};
-  HOUSEHOLD.forEach((h,i)=>{const ph=packetPhase(h.id),r=routes[i];
-    if(!r){if(over)return;const e=(t-ph+1)%1;if(e>=0.15)return;   // no link: it sets out and fades before the dashed ring
-      const f=e/0.15,X=wx(h.x),Y=wy(h.y),dl=Math.hypot(bx-X,by-Y)||1,x=X+(bx-X)/dl*17*f,y=Y+(by-Y)/dl*17*f;dot(x,y,1-f);dots.push({i,x,y});return;}
-    const q=packetAt(t,ph,r.legs,maxM?tr*r.m/maxM:tr);if(!q)return;
-    if(q.ring!=null){if(over){ctx.globalAlpha=0.5*(1-q.ring);ctx.lineWidth=2;ctx.strokeStyle=P.markerInk;ctx.beginPath();ctx.arc(bx,by,12+14*q.ring,0,7);ctx.stroke();rings++;}return;}
-    if(over)return;
-    const a=r.pts[q.leg],b=r.pts[q.leg+1],x=a[0]+(b[0]-a[0])*q.f,y=a[1]+(b[1]-a[1])*q.f;dot(x,y,1);dots.push({i,x,y});});
-  ctx.restore();
-  if(over)mapDrawn.planRings=(mapDrawn.planRings||0)+rings;
-  else{mapDrawn.planPackets=(mapDrawn.planPackets||0)+dots.length;window.__planPackets=dots;}}
+  const dot=d=>{ctx.globalAlpha=d.a;ctx.beginPath();ctx.arc(d.x,d.y,3.5,0,7);ctx.lineWidth=3;ctx.strokeStyle=P.labelHalo;ctx.stroke();ctx.fillStyle=P.markerInk;ctx.fill();};
+  if(!over)k.dots.forEach(dot);
+  else{k.free.forEach(dot);ctx.lineWidth=2;ctx.strokeStyle=P.markerInk;
+    for(const g of k.rings){ctx.globalAlpha=0.5*(1-g);ctx.beginPath();ctx.arc(bx,by,12+14*g,0,7);ctx.stroke();}
+    mapDrawn.planRings=(mapDrawn.planRings||0)+k.rings.length;planPk=null;}
+  ctx.restore();}
 function drawPlan(ctx,wx,wy,P,over){
   if(!PLANNER.on||!PLANNER.base)return;
   const net=planNet(),b=lonLatToMap(DATA.bbox,W,H,PLANNER.base.lon,PLANNER.base.lat),bx=wx(b.x),by=wy(b.y);

@@ -113,18 +113,30 @@ export function parsePlan(text, publishedIds, bbox, size) {
 
 // Packets on the planner map: one dot per reading. A sensor sends once per window (10 simulated minutes) at its own
 // phase; the dot walks the route's legs at an even pace per metre for `travel` of the window, then the base station
-// shows a ring for travel/4. t and phase are 0-1 within the window.
-export function packetAt(t, phase, legsM, travel) {
+// shows a ring for `ring` of the window (default travel/4). t and phase are 0-1 within the window.
+export function packetAt(t, phase, legsM, travel, ring = travel / 4) {
   const e = (t - phase + 1) % 1;
-  if (e >= travel) { const k = (e - travel) / (travel / 4); return k < 1 ? { ring: k } : null; }
+  if (e >= travel) { const k = (e - travel) / ring; return k < 1 ? { ring: k } : null; }
   const total = legsM.reduce((a, b) => a + b, 0);
   let d = e / travel * total;
   for (let leg = 0; leg < legsM.length; leg++) { if (d < legsM[leg] || leg === legsM.length - 1) return { leg, f: legsM[leg] ? Math.min(d / legsM[leg], 1) : 1 }; d -= legsM[leg]; }
   return null;
 }
 // The share of the window the longest route takes: about 0.9 s of real time (speed is simulated minutes per real minute,
-// so a window lasts 600/speed s), at least 35 % at slow speeds, at most 80 % at fast ones.
-export function packetTravel(speed) { return Math.min(0.8, Math.max(0.35, 0.9 * speed / 600)); }
+// so a window lasts 600/speed s), at least 35 % at slow speeds, at most 70 % at fast ones (the ring needs the rest).
+export function packetTravel(speed) { return Math.min(0.7, Math.max(0.35, 0.9 * speed / 600)); }
+// One route's shares of the window. Pace is even per metre, but no trip is shorter than 0.3 s of real time and the
+// ring lasts 0.25 s, so a sensor next to the mast is still seen to send (the window lasts 600/speed s).
+export function packetShare(routeM, maxM, speed) {
+  const sec = speed / 600, long = packetTravel(speed);
+  return { travel: Math.max(maxM ? long * routeM / maxM : long, 0.3 * sec), ring: 0.25 * sec };
+}
+// A sensor with no link: its dot sets out for 0.3 s of real time or 15 % of the window, whichever is longer.
+// Returns { f } (0-1 along its short path) or null.
+export function packetNoLink(t, phase, speed) {
+  const share = Math.max(0.15, 0.3 * speed / 600), e = (t - phase + 1) % 1;
+  return e < share ? { f: e / share } : null;
+}
 // Each sensor's fixed send time within the window, from its id (FNV-1a, then a murmur3 finaliser so similar ids spread).
 export function packetPhase(id) {
   let h = 0x811c9dc5;

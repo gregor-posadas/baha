@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PLAN, distM, mapToLonLat, lonLatToMap, snapToStreet, sensorModel, network, parsePlan, signalEstimate, cleanName, packetAt, packetTravel, packetPhase } from './planner.js';
+import { PLAN, distM, mapToLonLat, lonLatToMap, snapToStreet, sensorModel, network, parsePlan, signalEstimate, cleanName, packetAt, packetTravel, packetPhase, packetShare, packetNoLink } from './planner.js';
 
 const near = (a, b, eps, m) => assert.ok(Math.abs(a - b) <= eps, `${m}: ${a} vs ${b}`);
 const TV = { bbox: [121.047, 14.63, 121.0755, 14.6545], W: 1200, H: 1059 };
@@ -162,7 +162,7 @@ test('packetAt wraps across the window', () => {
 test('packetTravel limits', () => {
   assert.equal(packetTravel(60), 0.35);
   assert.ok(Math.abs(packetTravel(240) - 0.36) < 1e-9);
-  assert.equal(packetTravel(720), 0.8);
+  assert.equal(packetTravel(720), 0.7);   // leaves room for the arrival ring inside the window
 });
 
 test('packetPhase is stable and spread', () => {
@@ -170,4 +170,27 @@ test('packetPhase is stable and spread', () => {
   const ps = Array.from({ length: 40 }, (_, k) => packetPhase('BW-H' + String(k + 1).padStart(2, '0')));
   assert.ok(ps.every((p) => p >= 0 && p < 1));
   assert.ok(new Set(ps.map((p) => p.toFixed(2))).size >= 30);
+});
+
+test('packetAt takes the ring length when given', () => {
+  sameAs(packetAt(0.45, 0.1, [100], 0.3, 0.2), { ring: 0.25 });
+});
+
+test('packetShare: short routes still take 0.3 s; the ring lasts 0.25 s', () => {
+  // a window lasts 600/speed s; at 720× that is 0.83 s
+  const s720 = packetShare(109, 1268, 720);
+  assert.ok(Math.abs(s720.travel - 0.36) < 1e-9 && Math.abs(s720.ring - 0.3) < 1e-9, JSON.stringify(s720));
+  const long720 = packetShare(1268, 1268, 720);
+  assert.ok(Math.abs(long720.travel - 0.7) < 1e-9 && long720.travel + long720.ring <= 1 + 1e-9, JSON.stringify(long720));
+  const s60 = packetShare(109, 1268, 60);   // a window lasts 10 s
+  assert.ok(Math.abs(s60.travel - Math.max(0.35 * 109 / 1268, 0.03)) < 1e-9 && Math.abs(s60.ring - 0.025) < 1e-9, JSON.stringify(s60));
+  assert.deepEqual(packetShare(0, 0, 240), { travel: Math.max(packetTravel(240), 0.12), ring: 0.1 });   // no routes yet: the longest share
+});
+
+test('packetNoLink: sets out for 0.3 s or 15 % of the window, whichever is longer', () => {
+  assert.equal(packetNoLink(0.5, 0.9, 720), null);
+  const q = packetNoLink(0.18, 0, 720);   // share 0.36 at 720×
+  assert.ok(Math.abs(q.f - 0.5) < 1e-9, JSON.stringify(q));
+  assert.ok(Math.abs(packetNoLink(0.075, 0, 60).f - 0.5) < 1e-9);   // share 0.15 at 60×
+  assert.equal(packetNoLink(0.2, 0, 60), null);
 });
