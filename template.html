@@ -1757,6 +1757,13 @@ body[data-try="1"] #p-plan{display:none}
 .plan-pw div{display:flex; flex-wrap:wrap; gap:8px}
 .plan-btn,.plan-pw button{min-height:48px; padding:0 18px; border:1px solid var(--edge); border-radius:999px; background:var(--panel); color:var(--ink); font:inherit; font-weight:600; cursor:pointer}
 .plan-btn.primary,.plan-pw button[type=submit]{background:var(--ink); border-color:var(--ink); color:var(--panel)}
+body[data-plan="1"] #p-panel-in > :not(#plan-pw):not(#plan-panel){display:none !important}   /* the public answer never shows a plan */
+body[data-plan="1"] #p-plan,body[data-plan="1"] #p-details,body[data-plan="1"] #to-country,body[data-plan="1"] #p-coach,body[data-plan="1"] #p-where,body[data-plan="1"] #s-card{display:none !important}
+.plan-bar{position:absolute; z-index:6; left:50%; top:16px; transform:translateX(-50%); display:flex; align-items:center; gap:12px; max-width:calc(100% - 32px); padding:6px 6px 6px 18px; border-radius:999px; background:var(--panel); color:var(--ink); font-weight:600; box-shadow:0 2px 12px rgba(15,27,45,.18)}
+.plan-bar[hidden]{display:none}
+@media (max-width:899px){.plan-bar{top:96px; font-size:14px}}
+.plan-panel h2{margin:0 0 8px; font-size:20px}
+.plan-sum{margin:0 0 12px; font-weight:600}
 </style>
 </head>
 <body data-view="public">
@@ -2714,6 +2721,10 @@ body[data-try="1"] #p-plan{display:none}
     <p class="plan-pw-msg" id="plan-pw-msg" role="alert"></p>
     <div><button type="submit">Open planner</button><button type="button">Cancel</button></div>
   </form>
+  <section class="plan-panel" id="plan-panel" aria-labelledby="plan-h" hidden>
+    <h2 id="plan-h" tabindex="-1">Sensor plan</h2>
+    <p class="plan-sum" id="plan-sum"></p>
+  </section>
 <div class="c-bar" data-cbar hidden>
   <a href="#ph" class="c-back"></a><span aria-hidden="true">·</span><button class="c-pick"></button>
   <p class="c-sim"></p>
@@ -2911,6 +2922,10 @@ body[data-try="1"] #p-plan{display:none}
     <div class="p-coach" id="p-coach" role="note"></div>
     <div class="map-attr">Map data © OpenStreetMap contributors · Terrain: Copernicus GLO-30 © ESA/DLR/Airbus via OpenTopography · Hazard: UP Project NOAH (ODbL)</div>
     <div class="map-note"><span class="tt" data-term="the map controls"><span class="tt-t">Map help</span>Scroll or pinch to zoom, drag to pan, and point at the water for its depth. Keys: + and − zoom, the arrow keys pan, 0 resets the view.</span></div>
+    <div class="plan-bar" id="plan-bar" hidden>
+      <span>Planning mode — only you see this</span>
+      <button class="plan-btn primary" id="plan-exit" type="button">Exit planner</button>
+    </div>
     <button id="v3d-btn" class="v3d-btn" aria-pressed="false" aria-label="3D buildings view" hidden>3D</button>
     <fieldset class="p-layers closed" id="p-layers"><legend><button type="button" id="lay-btn" aria-expanded="false" aria-controls="p-layers"><svg class="ua ua-layers" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="ua-l1" d="M12 2 2 7l10 5 10-5-10-5z"/><path class="ua-l2" d="M2 12l10 5 10-5"/><path class="ua-l3" d="M2 17l10 5 10-5"/></svg><span>Map layers</span></button></legend>
       <label><input type="checkbox" id="lay-flood" checked><span>Flood depth</span></label>
@@ -3406,7 +3421,7 @@ function siteGLSync(){
    the buildings are context. The 2D canvases are hidden while 3D is on, and the detailed map takes the gestures. */
 const V3D={on:false,marks:[],t:0};
 const V3D_H=["dragPan","scrollZoom","touchZoomRotate","doubleClickZoom","dragRotate","keyboard","touchPitch"];
-const v3dOK=()=>glOn()&&ROUTE==="site"&&!liveSimple()&&siteFade()>=1;
+const v3dOK=()=>glOn()&&ROUTE==="site"&&!liveSimple()&&siteFade()>=1&&document.body.dataset.plan!=="1";   // the sensor planner is flat only
 function v3dPaint(){
   const btn=$("v3d-btn");if(!btn)return;
   if(!V3D.on){btn.hidden=!v3dOK();return;}
@@ -5619,6 +5634,7 @@ function syncLiveUI(){
   $("d-live-banner").hidden=!(LIVE&&VIEW==="details");
 }
 function switchSite(id){
+  if(window.bwPlanLeave)bwPlanLeave();          // a plan never follows you to another place
   if(!DATA_ALL[id])id="tv";
   countryBack(true);zoomAnim=0;
   setTimeout(siteGLStyle,0);setTimeout(siteGLStart,800);   // after the flood map is up: it never waits for the detailed map
@@ -5680,7 +5696,54 @@ $("plan-pw").addEventListener("submit",async e=>{e.preventDefault();const m=$("p
 $("plan-pw").querySelector("button[type=button]").addEventListener("click",planAskClose);
 $("plan-pw").addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();planAskClose();}});
 $("p-plan").addEventListener("click",planAsk);
-function planEnter(){document.body.dataset.plan="1";}
+// Planning works on a copy: HOUSEHOLD is swapped for the planned units while planning and the published array comes
+// back on exit, so the public answer, street list and saved street never see a plan.
+const PLANNER={on:false,site:null,published:null,sensors:[],removed:[],base:null,mesh:false,baseM:PLAN.BASE_M.def,meshM:PLAN.MESH_M.def,sel:null,gRef:0,fresh:0};
+function planBaseDefault(){const c=SITE_CFG.campus;if(c&&Number.isFinite(c.lat)&&Number.isFinite(c.lon))return {lon:c.lon,lat:c.lat};
+  const b=DATA.bbox;return {lon:(b[0]+b[2])/2,lat:(b[1]+b[3])/2};}   // no university in the data: the middle, until it is dragged
+function planEnter(){
+  if(PLANNER.on)return;
+  if(SCARD&&SCARD.s)sCardClose();selected=null;
+  document.body.dataset.plan="1";if(window.V3D&&V3D.on)v3dSet(false);v3dPaint();   // planning is on the flat map (v3dOK)
+  Object.assign(PLANNER,{on:true,site:SITE,published:HOUSEHOLD,gRef:HOUSEHOLD.length?HOUSEHOLD[0].gRef:0,sel:null});
+  const pub=HOUSEHOLD.map(h=>({id:h.id,x:h.x,y:h.y,lon:h.lon,lat:h.lat}));
+  let p=null;try{const t=localStorage.getItem("bw-plan-"+SITE);if(t)p=parsePlan(t,pub.map(h=>h.id),DATA.bbox);}catch(e){}
+  if(p){const have=new Set([...p.sensors.map(s=>s.id),...p.removed]);   // units added to the data since the plan was saved join it
+    Object.assign(PLANNER,{sensors:p.sensors.concat(pub.filter(h=>!have.has(h.id))).slice(0,PLAN.MAX_SENSORS),removed:p.removed,
+      base:p.base||planBaseDefault(),mesh:p.mesh,baseM:p.baseM,meshM:p.meshM});}
+  else Object.assign(PLANNER,{sensors:pub,removed:[],base:planBaseDefault(),mesh:false,baseM:PLAN.BASE_M.def,meshM:PLAN.MESH_M.def});
+  PLANNER.fresh=PLANNER.sensors.reduce((m,s)=>{const k=+((/^BW-N(\d+)$/.exec(s.id)||[])[1]||0);return k>m?k:m;},0);
+  document.body.dataset.plan="1";$("plan-bar").hidden=false;$("plan-panel").hidden=false;
+  planApply();if(window.bwSetSheet&&innerWidth<900)bwSetSheet(true);$("plan-h").focus({preventScroll:true});}
+// HOUSEHOLD from the plan: an unmoved published unit is a copy of itself; a moved or new one is rebuilt as initSite()
+// builds it, its model cell snapped to a street (spec: the marker stays where it was dropped), gRef frozen.
+function planApply(){
+  const byId=new Map(PLANNER.published.map(h=>[h.id,h]));
+  HOUSEHOLD=PLANNER.sensors.map((p,k)=>{
+    const pub=byId.get(p.id),same=pub&&pub.x===p.x&&pub.y===p.y;
+    if(same){p.cx=pub.cx;p.cy=pub.cy;return Object.assign({},pub,{idx:k,readings:[],el:null,_hs:1});}
+    if(p.cx==null){const gx=Math.min((p.x/W*GW)|0,GW-1),gy=Math.min((p.y/H*GH)|0,GH-1),sn=snapToStreet(STREETMASK,GW,GH,gx,gy,PLAN.SNAP_M/CELL_M);p.cx=sn?sn.cx:gx;p.cy=sn?sn.cy:gy;}
+    const m=sensorModel({x:p.x,y:p.y,cx:p.cx,cy:p.cy,W,H,GW,GH,elev,noah5:NOAH["5"],noah25:NOAH["25"],noah100:NOAH["100"],nb:NB,gRef:PLANNER.gRef});
+    const lab=p.fresh?"New sensor "+(+p.id.slice(4)):p.id;
+    return {id:p.id,idx:k,name:p.fresh?lab:"Household unit · "+p.id+" (moved)",street:pub?pub.street:"",bld:null,x:p.x,y:p.y,cx:p.cx,cy:p.cy,lon:p.lon,lat:p.lat,
+      gElev:m.gElev,gRef:PLANNER.gRef,hn:"",near:null,short:lab,labelPos:"right",noahCls:m.noahCls,sus:m.sus,
+      expos:pub?pub.expos:0.92+mulberry32(900+k)()*0.2,readings:[],depth:0,rate:0,status:"ok",fresh:!!p.fresh};});
+  if(PLANNER.sel!=null&&!HOUSEHOLD[PLANNER.sel])PLANNER.sel=null;
+  selected=PLANNER.sel!=null?HOUSEHOLD[PLANNER.sel]:null;
+  lastEmit=-999;step(0,true);planPanel();}
+function planPanel(){$("plan-sum").textContent=HOUSEHOLD.length+(HOUSEHOLD.length===1?" sensor":" sensors");}
+function planSave(){if(!PLANNER.on)return;
+  try{localStorage.setItem("bw-plan-"+PLANNER.site,JSON.stringify({v:1,sensors:PLANNER.sensors.map(s=>s.fresh?{id:s.id,x:s.x,y:s.y,lon:s.lon,lat:s.lat,fresh:true}:{id:s.id,x:s.x,y:s.y,lon:s.lon,lat:s.lat}),
+    removed:PLANNER.removed,base:PLANNER.base,mesh:PLANNER.mesh,baseM:PLANNER.baseM,meshM:PLANNER.meshM}));}catch(e){}}
+function planExit(){
+  if(!PLANNER.on)return;
+  Object.assign(PLANNER,{on:false,sel:null});HOUSEHOLD=PLANNER.published;selected=null;
+  delete document.body.dataset.plan;$("plan-bar").hidden=true;$("plan-panel").hidden=true;v3dPaint();
+  lastEmit=-999;step(0,true);
+  const b=$("p-plan");if(b.offsetParent)b.focus({preventScroll:true});}
+$("plan-exit").addEventListener("click",planExit);
+window.bwPlanLeave=()=>{if(PLANNER.on)planExit();};   // switchSite() calls it before the next place loads
+window.addEventListener("hashchange",()=>{if(PLANNER.on&&location.hash.replace(/^#/,"").split("/")[0]!==PLANNER.site)planExit();});
 $("d-simple").addEventListener("click",()=>setView("public"));
 $("p-theme").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark",true));
 
