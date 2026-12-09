@@ -284,17 +284,17 @@ async function details3(b){
   const rows=sel=>pg.evaluate(sel=>Object.fromEntries([...document.querySelectorAll(sel+' dt')].map(d=>[d.textContent,d.nextElementSibling.textContent])),sel);
   await pg.goto(U+'#tv');await up(pg);await pg.evaluate(()=>localStorage.removeItem('bw-plan-tv'));await pg.click('#p-plan');await pg.waitForTimeout(300);
   // an installed sensor
-  await pg.evaluate(()=>planSelect(0));let r=await rows('#plan-sel-dl');
-  let want=await pg.evaluate(()=>{const h=HOUSEHOLD[0],B=PLANNER.base;const d=distM(B.lat,B.lon,h.lat,h.lon);return signalEstimate(d,PLANNER.baseM)+" · "+Math.round(d).toLocaleString("en-US")+" m to the base station";});
-  assert(r["Status"]&&r["Mount"]==="Gate post"&&/^(Good|Low|Replace soon) · \d\.\d\d V$/.test(r["Battery"])&&r["Signal (estimate)"]===want&&r["Location"]&&r["Ground"]&&r["Peak in this weather"],"an installed sensor's rows: "+JSON.stringify(r));
+  await pg.evaluate(()=>planSelect(HOUSEHOLD.findIndex(h=>h.id==="BW-H01")));let r=await rows('#plan-sel-dl');
+  let want=await pg.evaluate(()=>{const h=HOUSEHOLD.find(o=>o.id==="BW-H01"),B=PLANNER.base;const d=distM(B.lat,B.lon,h.lat,h.lon);return {sig:signalEstimate(d,PLANNER.baseM)+" · "+Math.round(d).toLocaleString("en-US")+" m to the base station",mount:h.bld?"Post":"Gate post"};});
+  assert(r["Status"]&&r["Mount"]===want.mount&&/^(Good|Low|Replace soon) · \d\.\d\d V$/.test(r["Battery"])&&r["Signal (estimate)"]===want.sig&&r["Location"]&&r["Ground"]&&r["Peak in this weather"],"an installed sensor's rows: "+JSON.stringify(r));
   // a new sensor
-  await pg.evaluate(()=>{const h=HOUSEHOLD[4];planAdd(h.x+30,h.y);});r=await rows('#plan-sel-dl');
+  s=await pg.evaluate(()=>{const h=HOUSEHOLD[4];return planAdd(h.x+30,h.y);});assert(s===true,"the planned sensor was added");r=await rows('#plan-sel-dl');
   assert(/^Planned, not installed/.test(r["Status"])&&r["Mount"]==="Not installed"&&!("Battery" in r),"a planned sensor says it is not installed and has no battery: "+JSON.stringify(r));
   // a moved sensor
   await pg.evaluate(()=>{const p=PLANNER.published[2],f=PLANNER.published[6];planMove(2,f.x+6,f.y);});r=await rows('#plan-sel-dl');
   assert(/\(simulated here\)/.test(r["Status"])&&"Battery" in r,"a moved sensor's reading is simulated at its new spot and it keeps its battery: "+JSON.stringify(r));
   // caretaker: typing survives the clock; saved; back after reload
-  await pg.evaluate(()=>planSelect(0));await pg.fill('#plan-care','Aling Nena');
+  await pg.evaluate(()=>planSelect(HOUSEHOLD.findIndex(h=>h.id==="BW-H01")));await pg.fill('#plan-care','Aling Nena');
   let s=await pg.evaluate(()=>{for(let k=0;k<5;k++)step(0,true);return {v:document.getElementById('plan-care').value,f:document.activeElement.id};});
   assert(s.v==="Aling Nena"&&s.f==="plan-care","typing a caretaker survives the clock's redraws: "+JSON.stringify(s));
   await pg.locator('#plan-care').blur();
@@ -323,9 +323,9 @@ async function details3(b){
   assert(!errs.length,"no page errors: "+errs.join(" | "));await ctx.close();
   // 375: a long name doesn't widen the page; a tap on a sensor opens the sheet
   const m=await planCtx(b,375);await m.pg.goto(U+'#tv');await up(m.pg);await m.pg.evaluate(()=>localStorage.removeItem('bw-plan-tv'));await menu(m.pg);await m.pg.click('#p-plan');await m.pg.waitForTimeout(300);
-  await m.pg.evaluate(()=>planSelect(0));await m.pg.fill('#plan-care','x'.repeat(80));
-  s=await m.pg.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:innerWidth,pw:Math.round(document.getElementById('plan-panel').getBoundingClientRect().width)}));
-  assert(s.sw<=s.iw&&s.pw<=s.iw,"375px: an 80-character name doesn't widen the page: "+JSON.stringify(s));
+  await m.pg.click('#plan-base-btn');await m.pg.fill('#plan-site','x'.repeat(80));
+  s=await m.pg.evaluate(()=>{const p=document.getElementById('plan-panel');return {h:document.getElementById('plan-base-h').textContent.length,sw:document.documentElement.scrollWidth,iw:innerWidth,psw:p.scrollWidth,pcw:p.clientWidth};});
+  assert(s.h===80&&s.sw<=s.iw&&s.psw<=s.pcw,"375px: an 80-character site name (shown as the heading) widens neither the page nor the panel: "+JSON.stringify(s));
   s=await m.pg.evaluate(async()=>{bwSetSheet(false);await new Promise(r=>setTimeout(r,400));const o=document.getElementById('overlay');o.setPointerCapture=()=>{};const r=o.getBoundingClientRect(),h=HOUSEHOLD[2],x=r.left+view.ox+h.x*view.sc,y=r.top+view.oy+h.y*view.sc;
     const ev=t=>o.dispatchEvent(new PointerEvent(t,{pointerId:1,clientX:x,clientY:y,isPrimary:true,pointerType:"touch",bubbles:true}));ev("pointerdown");ev("pointerup");await new Promise(r=>setTimeout(r,400));
     return {sel:PLANNER.sel,open:document.getElementById('p-panel').classList.contains('open')};});
@@ -379,6 +379,27 @@ async function detailsFixes(b){
   await pg.evaluate(()=>planSelect(0));await pg.click('#plan-care');await pg.keyboard.type('Aling Nena');await pg.keyboard.press('Escape');
   s=await pg.evaluate(()=>({sel:PLANNER.sel,hidden:document.getElementById('plan-sel').hidden,f:document.activeElement.id}));
   assert(s.sel===0&&!s.hidden&&s.f==="plan-care","Escape in the caretaker field keeps the sensor's block and the focus: "+JSON.stringify(s));
+  // a name typed just before leaving is kept
+  s=await pg.evaluate(()=>{const id=HOUSEHOLD[0].id;planSelect(0);const c=document.getElementById('plan-care');c.value='Aling Rosa';c.dispatchEvent(new Event('input',{bubbles:true}));planExit();
+    return (JSON.parse(localStorage.getItem('bw-plan-tv')).caretakers||{})[id];});
+  assert(s==="Aling Rosa","exiting right after typing keeps the name: "+s);
+  await pg.click('#p-plan');await pg.waitForTimeout(300);
+  // the base station deselects like a sensor
+  s=await pg.evaluate(()=>{const o=document.getElementById('overlay');o.setPointerCapture=()=>{};const r=o.getBoundingClientRect(),m=lonLatToMap(DATA.bbox,W,H,PLANNER.base.lon,PLANNER.base.lat);
+    const tap=(x,y)=>{for(const t of["pointerdown","pointerup"])o.dispatchEvent(new PointerEvent(t,{pointerId:1,clientX:x,clientY:y,isPrimary:true,pointerType:"mouse",bubbles:true}));};
+    const bx=r.left+view.ox+m.x*view.sc,by=r.top+view.oy+m.y*view.sc,out={};tap(bx,by);out.one=PLANNER.selBase;tap(bx,by);out.two=PLANNER.selBase;
+    tap(bx,by);const ex=r.right-40,ey=r.bottom-40;out.empty=planHit(ex,ey)===null;tap(ex,ey);out.afterEmpty=PLANNER.selBase;return out;});
+  assert(s.one&&!s.two&&s.empty&&!s.afterEmpty,"a second tap, or a tap on empty map, deselects the base station: "+JSON.stringify(s));
+  // Reset only mentions names that would be saved
+  s=await pg.evaluate(()=>{const i=HOUSEHOLD.findIndex(h=>!PLANNER.caretakers[h.id]);planSelect(i);const c=document.getElementById('plan-care');c.value='Mang Tomas';c.dispatchEvent(new Event('input',{bubbles:true}));
+    for(const id of Object.keys(PLANNER.caretakers))planRemove(HOUSEHOLD.findIndex(h=>h.id===id),true);document.getElementById('plan-reset').click();const q=document.getElementById('plan-reset-q').textContent;document.getElementById('plan-reset-no').click();return q;});
+  assert(!/names/.test(s),"Reset doesn't mention names when only removed sensors had them: "+s);
+  // with relaying on, every reachable sensor says how
+  s=await pg.evaluate(()=>{const m=document.getElementById('plan-mesh');if(!m.checked)m.click();const n=planNet(),i=n.hops.findIndex(h=>h===1);planSelect(i);
+    return [...document.querySelectorAll('#plan-sel-dl dt')].find(d=>d.textContent==='Signal (estimate)').nextElementSibling.textContent;});
+  assert(/^(Strong|Fair|Weak) · direct · [\d,]+ m to the base station$/.test(s),"with relaying on, a direct sensor says direct: "+s);
+  s=await pg.evaluate(()=>{const b=document.getElementById('plan-back');return {hidden:b.querySelector('[aria-hidden="true"]')?.textContent.trim(),name:[...b.childNodes].filter(n=>!(n.nodeType===1&&n.getAttribute('aria-hidden'))).map(n=>n.textContent).join('').trim()};});
+  assert(s.hidden==="‹"&&s.name==="Back to the map","screen readers hear Back to the map, not the arrow: "+JSON.stringify(s));
   assert(!errs.length,"no page errors: "+errs.join(" | "));await ctx.close();
 }
 
