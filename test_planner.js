@@ -259,7 +259,7 @@ async function reviewFixes(b){
 }
 
 // planner details (2026-12-08, second round)
-async function planCtx(b,w){const ctx=await b.newContext({viewport:{width:w,height:w<900?812:900}});
+async function planCtx(b,w){const ctx=await b.newContext({viewport:{width:w,height:w<900?812:900},reducedMotion:'reduce'});   // tips fade 150 ms; reduce turns that off
   await ctx.addInitScript(()=>{try{for(const k of ["tv","pup"]){localStorage.setItem("bw-asked:"+k,"1");}sessionStorage.setItem("bw-plan-unlocked","1");}catch(e){}});
   const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));return {ctx,pg,errs};}
 async function details2(b,w){
@@ -351,10 +351,34 @@ async function details4(b,w){
   assert(s.vis&&s.exp==="true"&&s.in&&s.mesh,`${w}px: a tap opens the tip inside the viewport and leaves the mesh box ticked: `+JSON.stringify(s));
   await pg.click(tipOf);s=await shown();assert(!s.vis&&s.exp==="false",`${w}px: a second tap closes it: `+JSON.stringify(s));
   await pg.click(tipOf);await pg.click('#plan-h');s=await shown();assert(!s.vis,`${w}px: a tap elsewhere closes it`);
-  await pg.focus(tipOf);await pg.keyboard.press('Escape');
+  await pg.click(tipOf);s=await shown();assert(s.vis,`${w}px: the tip is open before Escape`);
+  await pg.keyboard.press('Escape');
   s=await pg.evaluate(sel=>({f:document.activeElement===document.querySelector(sel),on:PLANNER.on}),tipOf);const v=await shown();
   assert(s.f&&s.on&&!v.vis,`${w}px: Escape closes the tip, keeps focus on its button and stays in the planner: `+JSON.stringify([s,v]));
-  if(w>=900){await pg.hover(tipOf);s=await shown();assert(s.vis,"hover shows the tip");}
+  // an open tip closes when focus moves on, so it never covers the next control
+  await pg.click(tipOf);await pg.keyboard.press('Tab');s=await shown();
+  assert(!s.vis&&s.exp==="false",`${w}px: tabbing away from an open tip closes it: `+JSON.stringify(s));
+  // a tip shown by hover closes with Escape wherever focus is
+  if(w>=900){await pg.hover(tipOf);await pg.evaluate(()=>document.activeElement.blur());await pg.keyboard.press('Escape');s=await shown();
+    assert(!s.vis,"Escape hides a tip shown by hover");await pg.mouse.move(0,0);}
+  if(w>=900){await pg.mouse.move(0,0);await pg.hover(tipOf);s=await shown();assert(s.vis,"hover shows the tip");await pg.mouse.move(0,0);}
+  assert(!errs.length,"no page errors: "+errs.join(" | "));await ctx.close();
+}
+
+// final-review fixes (2026-12-08)
+async function detailsFixes(b){
+  const {ctx,pg,errs}=await planCtx(b,1280);
+  await pg.goto(U+'#tv');await up(pg);await pg.evaluate(()=>localStorage.removeItem('bw-plan-tv'));await pg.click('#p-plan');await pg.waitForTimeout(300);
+  let s=await pg.evaluate(()=>{const orig=window.drawMap;let last=null;window.drawMap=function(){last=PLANNER.selBase;return orig.apply(this,arguments);};
+    const out={};planSelectBase();const h=HOUSEHOLD[4];out.added=planAdd(h.x+30,h.y);out.add=last;
+    planSelectBase();last=null;const p=PLANNER.published[2];planMove(2,p.x+6,p.y);out.move=last;window.drawMap=orig;return out;});
+  assert(s.added&&s.add===false&&s.move===false,"adding or moving a sensor after selecting the base station draws one selection only: "+JSON.stringify(s));
+  s=await pg.evaluate(()=>{const o=window.planShow;let n=0;window.planShow=function(){n++;return o.apply(this,arguments);};planSelect(null);
+    document.querySelector('#plan-list button').focus();const list=n;n=0;document.getElementById('plan-base-btn').click();const btn=n;window.planShow=o;return {list,btn};});
+  assert(s.list===0&&s.btn===0,"keyboard selection (sensor list, Move base station) doesn't scroll the panel away from the focused control: "+JSON.stringify(s));
+  await pg.evaluate(()=>planSelect(0));await pg.click('#plan-care');await pg.keyboard.type('Aling Nena');await pg.keyboard.press('Escape');
+  s=await pg.evaluate(()=>({sel:PLANNER.sel,hidden:document.getElementById('plan-sel').hidden,f:document.activeElement.id}));
+  assert(s.sel===0&&!s.hidden&&s.f==="plan-care","Escape in the caretaker field keeps the sensor's block and the focus: "+JSON.stringify(s));
   assert(!errs.length,"no page errors: "+errs.join(" | "));await ctx.close();
 }
 
@@ -369,5 +393,6 @@ async function details4(b,w){
   for(const w of [375,1280])await details2(b,w);
   await details3(b);
   for(const w of [375,1280])await details4(b,w);
+  await detailsFixes(b);
   await b.close();
 })();

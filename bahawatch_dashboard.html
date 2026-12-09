@@ -3783,7 +3783,7 @@ function v3dWaterLayer(){
     "  col=mix(col,u_sky,(1.0-smoothstep(0.0,0.09,F))*0.45);",
     "  float a=smoothstep(0.0,0.035,F)*mix(0.62,0.9,deep);",
     "  gl_FragColor=vec4(clamp(col,0.0,1.0)*a,a);",
-    "}"].join("\r\n");
+    "}"].join("\n");
   let prog=null,buf=null,tex=null,aP=0,aUV=0,map=null;const U={};
   return {id:"bw-water",type:"custom",renderingMode:"2d",
     onAdd(m,gl){map=m;
@@ -6098,7 +6098,7 @@ function planEnter(){
   planSliders();planApply();if(window.bwSetSheet&&innerWidth<900)bwSetSheet(true);$("plan-h").focus({preventScroll:true});}
 // HOUSEHOLD from the plan: an unmoved published unit is a copy of itself; a moved or new one is rebuilt as initSite()
 // builds it, its model cell snapped to a street (spec: the marker stays where it was dropped), gRef frozen.
-function planApply(){
+function planApply(){if(PLANNER.sel!=null)PLANNER.selBase=false;   // one thing selected, before step() draws the map
   const byId=new Map(PLANNER.published.map(h=>[h.id,h]));
   HOUSEHOLD=PLANNER.sensors.map((p,k)=>{
     const pub=byId.get(p.id),cell=o=>Math.min((o.x/W*GW)|0,GW-1)+","+Math.min((o.y/H*GH)|0,GH-1);
@@ -6188,10 +6188,9 @@ function planRemove(i,sure){const o=PLANNER.sensors[i];if(!o)return;
   if(!o.fresh&&!sure){const h=HOUSEHOLD[i];$("plan-confirm-q").textContent="Remove "+o.id+(h&&h.street?" ("+h.street+")":"")+" from this plan? Reset brings it back.";
     PLANNER.confirmId=o.id;$("plan-confirm").hidden=false;$("plan-confirm-no").focus();return;}
   if(!o.fresh)PLANNER.removed.push(o.id);PLANNER.sensors.splice(i,1);PLANNER.sel=null;planApply();planSave();}
-function planSelect(i){PLANNER.sel=i==null||!HOUSEHOLD[i]?null:i;if(PLANNER.sel!=null)PLANNER.selBase=false;selected=PLANNER.sel==null?null:HOUSEHOLD[PLANNER.sel];$("plan-confirm").hidden=true;drawMap();planPanel();
-  if(PLANNER.sel!=null)planShow($("plan-sel"));}
-function planSelectBase(){PLANNER.sel=null;selected=null;PLANNER.selBase=true;$("plan-confirm").hidden=true;
-  $("plan-site").value=PLANNER.baseInfo.name;$("plan-op").value=PLANNER.baseInfo.operator;drawMap();planPanel();planShow($("plan-base"));}
+function planSelect(i){PLANNER.sel=i==null||!HOUSEHOLD[i]?null:i;if(PLANNER.sel!=null)PLANNER.selBase=false;selected=PLANNER.sel==null?null:HOUSEHOLD[PLANNER.sel];$("plan-confirm").hidden=true;drawMap();planPanel();}
+function planSelectBase(show){PLANNER.sel=null;selected=null;PLANNER.selBase=true;$("plan-confirm").hidden=true;
+  $("plan-site").value=PLANNER.baseInfo.name;$("plan-op").value=PLANNER.baseInfo.operator;drawMap();planPanel();if(show)planShow($("plan-base"));}
 // bring a details block into view: on phones the sheet opens to it
 function planShow(el){if(innerWidth<900&&window.bwSetSheet)bwSetSheet(true);requestAnimationFrame(()=>el.scrollIntoView({block:"nearest"}));}
 function planAddMode(on){PLANNER.adding=on;$("plan-add").setAttribute("aria-pressed",on?"true":"false");planSay(on?"Tap the map where the new sensor goes.":"");}
@@ -6211,11 +6210,11 @@ function planPtrUp(e,p){const d=PLANNER.drag;
   if(e.type!=="pointerup"){planDragCancel();return;}
   PLANNER.drag=null;
   if(d&&d.h.kind==="base"){if(d.moved){const m=planXY(e.clientX,e.clientY);
-      if(!planBaseTo(m.x,m.y)){PLANNER.drag=d;planDragCancel();}}else planSelectBase();return;}
-  if(d){if(!d.moved){planSelect(PLANNER.sel===d.h.i?null:d.h.i);return;}
+      if(!planBaseTo(m.x,m.y)){PLANNER.drag=d;planDragCancel();}}else planSelectBase(true);return;}
+  if(d){if(!d.moved){planSelect(PLANNER.sel===d.h.i?null:d.h.i);if(PLANNER.sel!=null)planShow($("plan-sel"));return;}
     const m=planXY(e.clientX,e.clientY);if(!planMove(d.h.i,m.x,m.y)){PLANNER.drag=d;planDragCancel();}return;}
   if(dragMoved||ptrs.size)return;                     // the end of a pan or a pinch
-  if(PLANNER.adding){planAddMode(false);const m=planXY(e.clientX,e.clientY);planAdd(m.x,m.y);return;}
+  if(PLANNER.adding){planAddMode(false);const m=planXY(e.clientX,e.clientY);if(planAdd(m.x,m.y))planShow($("plan-sel"));return;}
   planSelect(null);}
 $("plan-add").addEventListener("click",()=>planAddMode(!PLANNER.adding));
 $("plan-remove").addEventListener("click",()=>{if(PLANNER.sel!=null)planRemove(PLANNER.sel);});
@@ -6229,6 +6228,8 @@ const PLAN_ARROWS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0
 $("plan-panel").addEventListener("keydown",e=>{
   if(e.key==="Escape"&&!$("plan-confirm").hidden){$("plan-confirm").hidden=true;$("plan-remove").focus();e.preventDefault();return;}
   if(e.key==="Escape"&&!$("plan-reset-confirm").hidden){$("plan-reset-confirm").hidden=true;$("plan-reset").focus();e.preventDefault();return;}
+  if(e.key==="Escape"&&planInfos.some(b=>b.getAttribute("aria-expanded")==="true")){planInfoClose(null);e.preventDefault();return;}
+  if(e.key==="Escape"&&(e.isComposing||e.target.matches("input[type=text]")))return;
   if(e.key==="Escape"){if(PLANNER.adding)planAddMode(false);else if(PLANNER.sel!=null)planSelect(null);else if(PLANNER.selBase){PLANNER.selBase=false;planPanel();drawMap();}e.preventDefault();return;}
   if(PLAN_ARROWS[e.key]&&e.target.id==="plan-base-btn"){e.preventDefault();const v=PLAN_ARROWS[e.key],k=e.shiftKey?5:1,b=lonLatToMap(DATA.bbox,W,H,PLANNER.base.lon,PLANNER.base.lat);
     PLANNER.base=mapToLonLat(DATA.bbox,W,H,Math.max(0,Math.min(W,b.x+v[0]*k*W/GW)),Math.max(0,Math.min(H,b.y+v[1]*k*H/GH)));PLANNER.net=null;PLANNER.kbBase=true;drawMap();return;}
@@ -6306,9 +6307,12 @@ const planInfoClose=(x)=>{for(const b of planInfos)if(b!==x)b.setAttribute("aria
 for(const b of planInfos){
   b.addEventListener("click",()=>{const o=b.getAttribute("aria-expanded")!=="true";planInfoClose(b);b.setAttribute("aria-expanded",o?"true":"false");if(o)b.removeAttribute("data-quiet");else b.dataset.quiet="1";});
   b.addEventListener("keydown",e=>{if(e.key!=="Escape")return;b.setAttribute("aria-expanded","false");b.dataset.quiet="1";e.preventDefault();e.stopPropagation();});
-  for(const t of["blur","mouseleave","pointerenter"])b.addEventListener(t,()=>b.removeAttribute("data-quiet"));}
+  for(const t of["blur","mouseleave","pointerenter"])b.addEventListener(t,()=>b.removeAttribute("data-quiet"));
+  b.addEventListener("blur",()=>b.setAttribute("aria-expanded","false"));}   // focus moving on closes it, so it never covers the next control
 for(const t of document.querySelectorAll("#plan-panel .plan-tip"))t.addEventListener("click",()=>{const b=t.previousElementSibling;b.setAttribute("aria-expanded","false");b.dataset.quiet="1";});   // an open tip covers the control below: a tap on it closes it
 document.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest(".plan-info,.plan-tip"))planInfoClose(null);});
+// a tip shown by hover closes with Escape wherever focus is (WCAG 1.4.13)
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;for(const b of planInfos)if(b.matches(":hover")||b.nextElementSibling.matches(":hover"))b.dataset.quiet="1";});
 // the bar sits below the place header, at the map's own top inset (at a fixed 16 px the header covered it)
 function planBarPlace(){const b=$("plan-bar");if(b.hidden)return;b.style.top=Math.round(viewInset().t)+"px";}
 addEventListener("resize",()=>{if(PLANNER.on)planBarPlace();});
