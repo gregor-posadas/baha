@@ -3106,6 +3106,7 @@ const SyntheticSensorAPI={
 
 /* ---------- flood model: sensor-seeded terrain fill, with buildings and sea as obstacles (shared/flood.js) ---------- */
 /*__FLOOD_JS__*/
+/*__PLANNER_JS__*/
 let FS=null;                          // the fill's scratch buffers, sized per site in initSite()
 function computeFlood(t){fillFlood({elev,block:BLOCK,GW,GH,cellM:CELL_M},HOUSEHOLD,FS);}
 const depthAtWorld=(x,y)=>(x<0||y<0||x>=W||y>=H)?0:depth[cellAt(x,y)];

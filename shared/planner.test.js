@@ -1,0 +1,98 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { PLAN, distM, mapToLonLat, lonLatToMap, snapToStreet, sensorModel, network, parsePlan } from './planner.js';
+
+const near = (a, b, eps, m) => assert.ok(Math.abs(a - b) <= eps, `${m}: ${a} vs ${b}`);
+const TV = { bbox: [121.047, 14.63, 121.0755, 14.6545], W: 1200, H: 1059 };
+
+test('constants match the spec', () => {
+  assert.deepEqual(PLAN, { MAX_SENSORS: 40, SNAP_M: 100, BASE_M: { def: 2000, min: 200, max: 5000, step: 100 },
+    MESH_M: { def: 300, min: 100, max: 1000, step: 50 } });
+});
+
+test('distM: 0.01 deg of longitude at 14.63 N is about 1075.9 m', () => {
+  near(distM(14.63, 121.05, 14.63, 121.06), 1075.9, 0.5, 'distance');   // 111195 m × 0.01 × cos 14.63°
+});
+
+test('map and lon/lat convert both ways; the map origin is the north-west corner', () => {
+  const ll = mapToLonLat(TV.bbox, TV.W, TV.H, 0, 0);
+  near(ll.lon, 121.047, 1e-9, 'lon'); near(ll.lat, 14.6545, 1e-9, 'lat');
+  for (const [x, y] of [[616.9, 758.7], [0, 1059], [1200, 0]]) {
+    const a = mapToLonLat(TV.bbox, TV.W, TV.H, x, y), b = lonLatToMap(TV.bbox, TV.W, TV.H, a.lon, a.lat);
+    near(b.x, x, 1e-6, 'x'); near(b.y, y, 1e-6, 'y');
+  }
+});
+
+test('snapToStreet finds the nearest street cell within the limit', () => {
+  const m = new Uint8Array(25); m[2 * 5 + 4] = 1;
+  assert.deepEqual(snapToStreet(m, 5, 5, 0, 2, 5), { cx: 4, cy: 2 });
+  assert.equal(snapToStreet(m, 5, 5, 0, 2, 3), null);
+  assert.deepEqual(snapToStreet(m, 5, 5, 4, 2, 0), { cx: 4, cy: 2 });
+});
+
+test('snapToStreet: equal distances resolve to the lowest cell index', () => {
+  const m = new Uint8Array(9); m[1] = 1; m[3] = 1;          // (1,0) and (0,1), both 1 cell from (1,1)... and (0,0) is not street
+  assert.deepEqual(snapToStreet(m, 3, 3, 0, 0, 2), { cx: 1, cy: 0 });
+});
+
+test('sensorModel: ground from the model cell, NOAH from the marker cell, sus clamped', () => {
+  const GW = 4, GH = 4, elev = new Float32Array(16).fill(50); elev[2 * 4 + 3] = 42;   // model cell (3,2)
+  const z = () => new Uint8Array(16), n5 = z(); n5[0] = 3;                            // hazard only at marker cell (0,0)
+  const base = { W: 400, H: 400, GW, GH, elev, noah5: n5, noah25: z(), noah100: z(), nb: 0 };
+  const a = sensorModel({ ...base, x: 10, y: 10, cx: 3, cy: 2, gRef: 50 });
+  assert.equal(a.gElev, 42); assert.equal(a.noahCls, 3);
+  near(a.sus, Math.min(2.6, 0.35 + 0.5 * (50 - 42) / 4 + 0.45 * 3 * 0.5), 1e-9, 'sus');
+  const b = sensorModel({ ...base, x: 350, y: 350, cx: 3, cy: 2, gRef: 50 });       // marker cell (3,3): no hazard
+  assert.equal(b.noahCls, 0);
+  assert.equal(sensorModel({ ...base, x: 350, y: 350, cx: 3, cy: 2, gRef: 0 }).sus, 0.15);
+  assert.equal(sensorModel({ ...base, x: 10, y: 10, cx: 3, cy: 2, gRef: 100 }).sus, 2.6);
+});
+
+// the base at (14.63, 121.05); sensors due east at 150, 400, 650 and 1,200 m
+const BASE = { lat: 14.63, lon: 121.05 };
+const east = (m) => ({ lat: 14.63, lon: 121.05 + m / distM(14.63, 121.05, 14.63, 121.06) * 0.01 });
+const ROW = [150, 400, 650, 1200].map(east);
+
+test('network, LoRaWAN only: a sensor is linked when it reaches the base directly', () => {
+  assert.deepEqual(network(ROW, BASE, { mesh: false, baseM: 200, meshM: 300 }),
+    { baseLinks: [0], links: [], hops: [1, null, null, null], connected: 1 });
+});
+
+test('network, mesh: sensors relay; hops counted from the base', () => {
+  assert.deepEqual(network(ROW, BASE, { mesh: true, baseM: 200, meshM: 300 }),
+    { baseLinks: [0], links: [[0, 1], [1, 2]], hops: [1, 2, 3, null], connected: 3 });
+});
+
+test('network: no sensors, or no base station', () => {
+  assert.deepEqual(network([], BASE, { mesh: true, baseM: 2000, meshM: 300 }), { baseLinks: [], links: [], hops: [], connected: 0 });
+  const r = network(ROW, null, { mesh: true, baseM: 2000, meshM: 300 });
+  assert.deepEqual(r.hops, [null, null, null, null]); assert.equal(r.connected, 0); assert.deepEqual(r.baseLinks, []);
+});
+
+const IDS = ['BW-H01', 'BW-H02'];
+const inBox = { id: 'BW-H01', x: 600, y: 500, lon: 121.06, lat: 14.64 };
+const plan = (o) => JSON.stringify({ v: 1, sensors: [inBox], removed: [], base: null, mesh: false, baseM: 2000, meshM: 300, ...o });
+
+test('parsePlan rejects bad JSON and other versions', () => {
+  assert.equal(parsePlan('{', IDS, TV.bbox), null);
+  assert.equal(parsePlan('{"v":2}', IDS, TV.bbox), null);
+  assert.equal(parsePlan('null', IDS, TV.bbox), null);
+});
+
+test('parsePlan drops sensors outside the box and unknown published ids; keeps new ones', () => {
+  const p = parsePlan(plan({ sensors: [inBox, { ...inBox, id: 'BW-H01', lon: 120 }, { ...inBox, id: 'BW-OLD' },
+    { ...inBox, id: 'new-1', fresh: true }] }), IDS, TV.bbox);
+  assert.deepEqual(p.sensors.map((s) => s.id), ['BW-H01', 'new-1']);
+});
+
+test('parsePlan clamps ranges and keeps at most 40 sensors', () => {
+  const many = Array.from({ length: 45 }, (_, i) => ({ ...inBox, id: 'new-' + i, fresh: true }));
+  const p = parsePlan(plan({ sensors: many, baseM: 99999, meshM: 1 }), IDS, TV.bbox);
+  assert.equal(p.sensors.length, 40); assert.equal(p.baseM, 5000); assert.equal(p.meshM, 100);
+});
+
+test('parsePlan keeps a base station inside the box and the removed list of known ids only', () => {
+  const p = parsePlan(plan({ base: { lon: 121.05, lat: 14.64 }, removed: ['BW-H02', 'BW-XX'], mesh: true }), IDS, TV.bbox);
+  assert.deepEqual(p.base, { lon: 121.05, lat: 14.64 }); assert.deepEqual(p.removed, ['BW-H02']); assert.equal(p.mesh, true);
+  assert.equal(parsePlan(plan({ base: { lon: 0, lat: 0 } }), IDS, TV.bbox).base, null);
+});

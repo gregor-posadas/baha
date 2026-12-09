@@ -3215,6 +3215,107 @@ function fineElev(coarseDm, EW, EH, GW, GH, street, carve, win = 3) {
   return out;
 }
 
+// The sensor planner's arithmetic (spec docs/superpowers/specs/2026-12-08-sensor-planner-design.md). Pure: no DOM,
+// no clock. Inlined into the page by build_html.py (which strips `export `); tested by planner.test.js under Deno.
+const PLAN = {
+  MAX_SENSORS: 40,                                   // the flood fill keeps the source sensor in an Int8Array
+  SNAP_M: 100,                                       // a sensor's model cell snaps to a street within this distance
+  BASE_M: { def: 2000, min: 200, max: 5000, step: 100 },   // assumed LoRaWAN reach to a rooftop base station
+  MESH_M: { def: 300, min: 100, max: 1000, step: 50 },     // assumed reach between sensors at street height
+};
+
+// Great-circle distance in metres.
+function distM(lat1, lon1, lat2, lon2) {
+  const R = 6371008.8, r = Math.PI / 180, dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+// Map units (W×H, y down from the north edge) and lon/lat, linear in the site's bbox [west, south, east, north].
+function mapToLonLat(bbox, W, H, x, y) {
+  return { lon: bbox[0] + (x / W) * (bbox[2] - bbox[0]), lat: bbox[3] - (y / H) * (bbox[3] - bbox[1]) };
+}
+function lonLatToMap(bbox, W, H, lon, lat) {
+  return { x: ((lon - bbox[0]) / (bbox[2] - bbox[0])) * W, y: ((bbox[3] - lat) / (bbox[3] - bbox[1])) * H };
+}
+
+// The nearest street cell (mask value 1) to (gx, gy) within maxCells, by straight-line cell distance; ties go to the
+// lowest cell index. null when there is none.
+function snapToStreet(mask, GW, GH, gx, gy, maxCells) {
+  let best = null, bd = Infinity, bi = Infinity;
+  const r = Math.floor(maxCells);
+  for (let y = Math.max(0, gy - r); y <= Math.min(GH - 1, gy + r); y++)
+    for (let x = Math.max(0, gx - r); x <= Math.min(GW - 1, gx + r); x++) {
+      const i = y * GW + x;
+      if (mask[i] !== 1) continue;
+      const d = Math.hypot(x - gx, y - gy);
+      if (d > maxCells) continue;
+      if (d < bd || (d === bd && i < bi)) { bd = d; bi = i; best = { cx: x, cy: y }; }
+    }
+  return best;
+}
+
+// A sensor's model inputs at a new spot, as the page's initSite() builds them: ground height from the model cell
+// (cx, cy); the NOAH hazard from the marker's own cell, its highest class within nb cells; gRef frozen by the caller.
+function sensorModel({ x, y, cx, cy, W, H, GW, GH, elev, noah5, noah25, noah100, nb, gRef }) {
+  const gx = Math.min(Math.floor((x / W) * GW), GW - 1), gy = Math.min(Math.floor((y / H) * GH), GH - 1);
+  const around = (g) => {
+    let m = 0;
+    for (let dy = -nb; dy <= nb; dy++) for (let dx = -nb; dx <= nb; dx++) {
+      const X = gx + dx, Y = gy + dy;
+      if (X >= 0 && Y >= 0 && X < GW && Y < GH) m = Math.max(m, g[Y * GW + X]);
+    }
+    return m;
+  };
+  const h5 = around(noah5), h25 = around(noah25), h100 = around(noah100), gElev = elev[cy * GW + cx];
+  const sus = Math.min(2.6, Math.max(0.15, 0.35 + 0.5 * (gRef - gElev) / 4 + 0.45 * (h5 * 0.5 + h25 * 0.3 + h100 * 0.2)));
+  return { gElev, sus, noahCls: Math.max(h5, h25, h100) };
+}
+
+// Who can talk to whom. LoRaWAN: each sensor needs its own link to the base station (hops 1 or null). Mesh: sensors
+// within meshM relay for each other; hops by breadth-first search from the base. Distances are straight-line.
+function network(sensors, base, { mesh, baseM, meshM }) {
+  const n = sensors.length, hops = new Array(n).fill(null), baseLinks = [], links = [];
+  if (base) for (let i = 0; i < n; i++) if (distM(base.lat, base.lon, sensors[i].lat, sensors[i].lon) <= baseM) baseLinks.push(i);
+  if (mesh)
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++)
+      if (distM(sensors[i].lat, sensors[i].lon, sensors[j].lat, sensors[j].lon) <= meshM) links.push([i, j]);
+  const q = [];
+  for (const i of baseLinks) { hops[i] = 1; q.push(i); }
+  if (mesh) {
+    const adj = Array.from({ length: n }, () => []);
+    for (const [i, j] of links) { adj[i].push(j); adj[j].push(i); }
+    while (q.length) { const i = q.shift(); for (const j of adj[i]) if (hops[j] === null) { hops[j] = hops[i] + 1; q.push(j); } }
+  }
+  return { baseLinks, links, hops, connected: hops.filter((h) => h !== null).length };
+}
+
+// A saved plan, checked against today's data: null for anything unreadable; sensors outside the box, unknown
+// published ids and duplicates dropped; ranges clamped; at most MAX_SENSORS.
+function parsePlan(text, publishedIds, bbox) {
+  let p;
+  try { p = JSON.parse(text); } catch (e) { return null; }
+  if (!p || typeof p !== 'object' || p.v !== 1) return null;
+  const known = new Set(publishedIds), seen = new Set();
+  const inBox = (o) => o && Number.isFinite(o.lon) && Number.isFinite(o.lat) &&
+    o.lon >= bbox[0] && o.lon <= bbox[2] && o.lat >= bbox[1] && o.lat <= bbox[3];
+  const clamp = (v, r) => (Number.isFinite(v) ? Math.min(r.max, Math.max(r.min, v)) : r.def);
+  const sensors = [];
+  for (const s of Array.isArray(p.sensors) ? p.sensors : []) {
+    if (sensors.length >= PLAN.MAX_SENSORS) break;
+    if (!s || typeof s.id !== 'string' || seen.has(s.id) || !inBox(s) || !Number.isFinite(s.x) || !Number.isFinite(s.y)) continue;
+    if (!s.fresh && !known.has(s.id)) continue;
+    seen.add(s.id);
+    sensors.push(s.fresh ? { id: s.id, x: s.x, y: s.y, lon: s.lon, lat: s.lat, fresh: true } : { id: s.id, x: s.x, y: s.y, lon: s.lon, lat: s.lat });
+  }
+  return {
+    v: 1, sensors,
+    removed: (Array.isArray(p.removed) ? p.removed : []).filter((id) => known.has(id)),
+    base: inBox(p.base) ? { lon: p.base.lon, lat: p.base.lat } : null,
+    mesh: p.mesh === true, baseM: clamp(p.baseM, PLAN.BASE_M), meshM: clamp(p.meshM, PLAN.MESH_M),
+  };
+}
+
 let FS=null;                          // the fill's scratch buffers, sized per site in initSite()
 function computeFlood(t){fillFlood({elev,block:BLOCK,GW,GH,cellM:CELL_M},HOUSEHOLD,FS);}
 const depthAtWorld=(x,y)=>(x<0||y<0||x>=W||y>=H)?0:depth[cellAt(x,y)];
