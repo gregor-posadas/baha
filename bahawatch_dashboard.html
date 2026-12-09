@@ -1761,7 +1761,9 @@ body[data-plan="1"] #p-panel-in > :not(#plan-pw):not(#plan-panel){display:none !
 body[data-plan="1"] #p-plan,body[data-plan="1"] #p-details,body[data-plan="1"] #to-country,body[data-plan="1"] #p-coach,body[data-plan="1"] #p-where,body[data-plan="1"] #s-card{display:none !important}
 .plan-bar{position:absolute; z-index:6; left:50%; top:16px; transform:translateX(-50%); display:flex; align-items:center; gap:12px; max-width:calc(100% - 32px); padding:6px 6px 6px 18px; border-radius:999px; background:var(--panel); color:var(--ink); font-weight:600; box-shadow:0 2px 12px rgba(15,27,45,.18)}
 .plan-bar[hidden]{display:none}
-@media (max-width:899px){.plan-bar{top:96px; font-size:14px}}
+.plan-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin-bottom:8px}
+.plan-head h2{margin:0}
+@media (max-width:899px){.plan-bar{display:none !important}}   /* phones: the sheet's own top row ("Sensor plan", "‹ Back to the map") is always in view; the bar sat under the sheet */
 .plan-panel h2{margin:0 0 8px; font-size:20px}
 .plan-sum{margin:0 0 12px; font-weight:600}
 .plan-msg{margin:0 0 12px; font-weight:600}
@@ -2747,7 +2749,7 @@ body[data-plan="1"] #p-plan,body[data-plan="1"] #p-details,body[data-plan="1"] #
     <div><button type="submit">Open planner</button><button type="button">Cancel</button></div>
   </form>
   <section class="plan-panel" id="plan-panel" aria-labelledby="plan-h" hidden>
-    <h2 id="plan-h" tabindex="-1">Sensor plan</h2>
+    <div class="plan-head"><h2 id="plan-h" tabindex="-1">Sensor plan</h2><button class="plan-btn" id="plan-back" type="button">‹ Back to the map</button></div>
     <p class="plan-sum" id="plan-sum"></p>
     <p class="plan-note" id="plan-note" hidden>Drag the base station to where it will be installed.</p>
     <p class="plan-nolink" id="plan-nolink" hidden></p>
@@ -6065,7 +6067,7 @@ function planEnter(){
       base:p.base||planBaseDefault(),mesh:p.mesh,baseM:p.baseM,meshM:p.meshM});}
   else Object.assign(PLANNER,{sensors:pub,removed:[],base:planBaseDefault(),mesh:false,baseM:PLAN.BASE_M.def,meshM:PLAN.MESH_M.def});
   PLANNER.fresh=PLANNER.sensors.reduce((m,s)=>{const k=+((/^BW-N(\d+)$/.exec(s.id)||[])[1]||0);return k>m?k:m;},0);
-  document.body.dataset.plan="1";$("plan-bar").hidden=false;$("plan-panel").hidden=false;
+  document.body.dataset.plan="1";$("plan-bar").hidden=false;$("plan-panel").hidden=false;planBarPlace();
   planSliders();planApply();if(window.bwSetSheet&&innerWidth<900)bwSetSheet(true);$("plan-h").focus({preventScroll:true});}
 // HOUSEHOLD from the plan: an unmoved published unit is a copy of itself; a moved or new one is rebuilt as initSite()
 // builds it, its model cell snapped to a street (spec: the marker stays where it was dropped), gRef frozen.
@@ -6237,6 +6239,10 @@ function planExit(){
   lastEmit=-999;step(0,true);
   const b=$("p-plan");(b.offsetParent?b:$("p-menu")).focus({preventScroll:true});}   // on phones the button sits in the closed menu
 $("plan-exit").addEventListener("click",planExit);
+$("plan-back").addEventListener("click",planExit);
+// the bar sits below the place header, at the map's own top inset (at a fixed 16 px the header covered it)
+function planBarPlace(){const b=$("plan-bar");if(b.hidden)return;b.style.top=Math.round(viewInset().t)+"px";}
+addEventListener("resize",()=>{if(PLANNER.on)planBarPlace();});
 window.bwPlanLeave=()=>{if(PLANNER.on)planExit();};   // switchSite() calls it before the next place loads
 window.addEventListener("hashchange",()=>{if(PLANNER.on&&location.hash.replace(/^#/,"").split("/")[0]!==PLANNER.site)planExit();});
 $("d-simple").addEventListener("click",()=>setView("public"));

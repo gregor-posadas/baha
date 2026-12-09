@@ -258,6 +258,27 @@ async function reviewFixes(b){
   await m.close();
 }
 
+// planner details (2026-12-08, second round)
+async function planCtx(b,w){const ctx=await b.newContext({viewport:{width:w,height:w<900?812:900}});
+  await ctx.addInitScript(()=>{try{for(const k of ["tv","pup"]){localStorage.setItem("bw-asked:"+k,"1");}sessionStorage.setItem("bw-plan-unlocked","1");}catch(e){}});
+  const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));return {ctx,pg,errs};}
+async function details2(b,w){
+  const {ctx,pg,errs}=await planCtx(b,w);
+  await pg.goto(U+'#tv');await up(pg);await pg.evaluate(()=>localStorage.removeItem('bw-plan-tv'));await menu(pg);await pg.click('#p-plan');await pg.waitForTimeout(300);
+  const over=id=>pg.evaluate(id=>{const e=document.getElementById(id).getBoundingClientRect(),t=document.elementFromPoint(e.left+e.width/2,e.top+e.height/2);return t&&t.id;},id);
+  if(w>=900){const s=await over('plan-exit');assert(s==="plan-exit",`${w}px: nothing covers Exit planner (top element: ${s})`);}
+  else{await pg.evaluate(()=>window.bwSetSheet&&bwSetSheet(false));await pg.waitForTimeout(400);
+    const s=await over('plan-back');assert(s==="plan-back",`${w}px: with the sheet lowered, Back to the map is in view and uncovered (top element: ${s})`);
+    await pg.evaluate(()=>window.bwSetSheet&&bwSetSheet(true));await pg.waitForTimeout(400);}
+  let s;
+  s=await pg.evaluate(()=>{const b=document.getElementById('plan-back');return b&&{t:b.textContent.trim(),h:b.getBoundingClientRect().height,inPanel:!!b.closest('#plan-panel')};});
+  assert(s&&s.t==="‹ Back to the map"&&s.h>=48&&s.inPanel,`${w}px: the panel has "‹ Back to the map", 48 px or taller: `+JSON.stringify(s));
+  await pg.click('#plan-back');await pg.waitForTimeout(300);
+  s=await pg.evaluate(()=>({on:PLANNER.on,f:document.activeElement.id}));
+  assert(!s.on&&(s.f==="p-plan"||s.f==="p-menu"),`${w}px: Back leaves planning and focus returns to Plan sensors or ☰: `+JSON.stringify(s));
+  assert(!errs.length,"no page errors: "+errs.join(" | "));await ctx.close();
+}
+
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.BW_CHROMIUM||'/opt/pw-browsers/chromium',args:['--no-sandbox']});
   assert(!new RegExp('\\b'+WORD+'\\b','i').test(fs.readFileSync(__dirname+'/bahawatch_dashboard.html','utf8')),"the page holds only the password's hash, not the word (not even in a comment)");
@@ -266,5 +287,6 @@ async function reviewFixes(b){
   await task4(b);
   for(const w of [375,1280])await task5(b,w);
   await reviewFixes(b);
+  for(const w of [375,1280])await details2(b,w);
   await b.close();
 })();
